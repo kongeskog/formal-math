@@ -12,7 +12,15 @@
     109,
     131
   ],
-  "judged": {},
+  "judged": {
+    "245@57c61245dc3b67088e8de3f86f873af90d08dd35": {
+      "at": "2026-11-28T22:00:31Z",
+      "names": null,
+      "on": [],
+      "contains": true,
+      "has_merged": null
+    }
+  },
   "told": [],
   "turn": null,
   "turns_voided": {},
