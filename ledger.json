@@ -1,6 +1,11 @@
 {
-  "claims": {},
-  "comments_seen_until": "2026-11-28T17:06:40Z",
+  "claims": {
+    "233": {
+      "login": "kongeskog",
+      "at": "2026-11-28T17:59:41Z"
+    }
+  },
+  "comments_seen_until": "2026-11-28T17:59:41Z",
   "dispatched": {},
   "lines": {},
   "line_bases": {},
@@ -12,7 +17,15 @@
     109,
     131
   ],
-  "judged": {},
+  "judged": {
+    "234@df340a0c18400af711f5affe0755cd078395d4b2": {
+      "at": "2026-11-28T18:00:58Z",
+      "names": null,
+      "on": [],
+      "contains": true,
+      "has_merged": null
+    }
+  },
   "told": [],
   "turn": null,
   "turns_voided": {},
