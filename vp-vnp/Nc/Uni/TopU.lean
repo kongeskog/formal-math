@@ -3,7 +3,7 @@ Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-import Nc.Uni.EvThm3
+import Nc.Uni.EvThm
 
 /-!
 # The universal machine: input and result
@@ -23,205 +23,130 @@ def word : Tree → List Bool
   | .cons a b => true :: (word a ++ word b)
 
 /-- A step that reads a bracket. -/
-theorem bstep {σ : St supp} (hσ : OKs σ) (hm : σ.mode = .P) (b : Bool) {rest : List Bool} (hi : σ.inp = b :: rest) {S : A}
-    {B : ℤ} (h : Mach.SumTo (UM θ supp) (nx θ σ (.inl (if b then .pr1 else .pr0)) 0 0 0) S (B - 1)) :
+theorem bstep {σ : St supp} (hσ : OKs σ) (hm : σ.mode = .P) (b : Bool) {rest : List Bool}
+    (hi : σ.inp = b :: rest) {d : SD (Nm supp)} (h0 : step supp .P .N b = some d)
+    {S : A} {B : ℤ} (h : Mach.SumTo (UM θ supp) (nx σ d 0 0 0) S (B - 1)) :
     Mach.SumTo (UM θ supp) σ S B := by
-  have hz : σ.mode ≠ (UM θ supp).mh := by
-    rw [hm]
-    change Md.P ≠ .Z
-    simp
-  have hfire : ∀ st' : (UM θ supp).Step, Mach.Fire σ st' ↔ st' = (.inl (if b then .pr1 else .pr0), envOf σ 0 0 0) := by
-    intro st'
-    rw [fire_iff hσ (heap_laM hm hσ.r0 rfl hσ.nil), hm, hi]
+  let r : Ru supp := ⟨(.P, .N, b), by simp [h0]⟩
+  have hfire : ∀ st' : (UM θ supp).Step, Mach.Fire σ st' ↔ st' = (r, envOf σ 0 0 0) := fun st' => by
+    rw [fire_iff hσ (by rw [hm]; change (.N, ![σ.regs 0, 0, 0, 0]) ∈ _; rw [hσ.r0]; exact hσ.nil),
+      hm, hi]
     constructor
-    · rintro ⟨h1, h2, h3, h4⟩
-      refine Prod.ext ?_ h4
-      have hsp : Sp st'.1 := by
-        by_contra hsp
-        have h6 := nextR_of (θ := θ) st'.1 hsp
-        rw [h1, h2] at h6
-        exact absurd h6 (by simp [nextR])
-      rcases hsp with e | e | ⟨c, e⟩
-      · rw [e] at h3
-        cases b
-        · exact e
-        · exfalso
-          simp [rule, ruleA, rl] at h3
-      · rw [e] at h3
-        cases b
-        · exfalso
-          simp [rule, ruleA, rl] at h3
-        · exact e
-      · exfalso
-        rw [e] at h1
-        cases c
-        · exact absurd h1 (by simp [rule, ruleA, rl])
-        · exact absurd h1 (by simp [rule, ruleA, rl])
+    · rcases st' with ⟨⟨⟨m', k', b'⟩, hb'⟩, env⟩
+      rintro ⟨hs, hk, hr, he⟩
+      change m' = .P at hs; change k' = .N at hk; subst m' k'
+      have hbb : b' = b := by
+        cases b' <;> cases b <;> simp [sdOf, step, sd, mkSD] at hr <;> rfl
+      subst hbb
+      exact Prod.ext (Subtype.ext rfl) he
     · rintro rfl
-      cases b
-      · refine ⟨rfl, rfl, ?_, rfl⟩
-        simp [rule, ruleA, rl]
-      · refine ⟨rfl, rfl, ?_, rfl⟩
-        simp [rule, ruleA, rl]
-  have h9 := Mach.SumTo.one hz _ hfire h
-  have hw : (UM θ supp).wt (.inl (if b then .pr1 else .pr0)) = 1 := wtA _
+      refine ⟨rfl, rfl, ?_, rfl⟩
+      cases b <;> simp [r, sdOf, step, sd, mkSD]
+  have h9 := Mach.SumTo.one (P := UM θ supp) (by rw [hm]; simp [UM]) (r, envOf σ 0 0 0) hfire
+    (by rwa [nxt_eq h0])
+  have hw : (UM θ supp).wt r = 1 := rfl
   rw [hw, one_mul] at h9
   exact h9.mono (by omega)
 
 /-- **Reading a tree.** -/
-theorem parse {S : A} (a : Tree) : ∀ (B : ℤ) (σ : St supp) (k : ℕ) (rest : List Bool), OKs σ → σ.mode = .P → σ.regs 1 = k →
-    σ.inp = word a ++ rest → KS θ supp .PR σ.heap k rest a S B → Mach.SumTo (UM θ supp) σ S (B + 3 * a.size) := by
+theorem parse {S : A} (a : Tree) : ∀ (B : ℤ) (σ : St supp) (k : ℕ) (rest : List Bool), OKs σ →
+    σ.mode = .P → σ.regs 1 = k → σ.inp = word a ++ rest → KS θ supp .PR σ.heap k rest a S B →
+    Mach.SumTo (UM θ supp) σ S (B + 3 * a.size) := by
   induction a with
   | nil =>
     intro B σ k rest hσ hm h1 hi hk
-    refine bstep hσ hm false (rest := rest) hi ?_
-    refine (hk (nx θ σ (.inl .pr0) 0 0 0) 0 (hσ.nx _ _ _ _) rfl hσ.r0 h1 (heap_nx _ _ _ _ _) ?_ rfl).mono ?_
-    · rw [inp_nx, hi]
-      rfl
-    · simp only [Tree.size]
-      push_cast
-      linarith
+    refine bstep hσ hm false (rest := rest) hi rfl ?_
+    refine (hk (nx σ (mkSD .PR 0 1 0 0 (rd := some false)) 0 0 0) 0 (hσ.nx _ _ _ _)
+      rfl hσ.r0 h1 (heap_nx _ _ _ _ _) (by simp [nx, hi, word]) rfl).mono ?_
+    simp only [Tree.size]; push_cast; linarith
   | cons a b iha ihb =>
     intro B σ k rest hσ hm h1 hi hk
-    have hi' : σ.inp = true :: (word a ++ (word b ++ rest)) := by
-      rw [hi]
-      simp [word]
-    refine bstep hσ hm true hi' ?_
-    have ok1 := hσ.nx (θ := θ) (.inl .pr1) 0 0 0
-    refine (iha (B + 3 * b.size + 2) (nx θ σ (.inl .pr1) 0 0 0) (σ.n + 1) (word b ++ rest) ok1 rfl rfl ?_ ?_).mono ?_
-    · rw [inp_nx, hi']
-      rfl
-    · intro σ2 v ok2 hm2 h21 h22 hh2 hi2 hv
-      refine rstep ok2 hm2 rfl h22 (hh2 (new_nx (θ := θ) σ (.inl .pr1) 0 0 0)) .pa rfl rfl rfl ?_
+    have hi' : σ.inp = true :: (word a ++ (word b ++ rest)) := by rw [hi]; simp [word]
+    refine bstep hσ hm true hi' rfl ?_
+    set σ1 := nx σ (mkSD .P 8 0 0 0 .PA 1 0 0 (some true)) 0 0 0
+    refine (iha (B + 3 * b.size + 2) σ1 (σ.n + 1) (word b ++ rest) (hσ.nx _ _ _ _) rfl rfl
+      (by simp [σ1, nx, hi']) fun σ2 v ok2 hm2 h21 h22 hh2 hi2 hv => ?_).mono ?_
+    · refine step1 ok2 hm2 h22 (hh2 (new_nx σ _ 0 0 0)) rfl rfl rfl rfl ?_
       subst h21
-      have ok3 := ok2.nx (θ := θ) (.inl .pa) (σ.regs 1) (σ.regs 0) (σ.regs 0)
-      refine (ihb (B + 1) (nx θ σ2 (.inl .pa) (σ.regs 1) (σ.regs 0) (σ.regs 0)) (σ2.n + 1) rest ok3 rfl rfl ?_ ?_).mono
-        (by linarith)
-      · rw [inpA, hi2]
-      · intro σ4 v' ok4 hm4 h41 h42 hh4 hi4 hv'
-        refine rstep ok4 hm4 rfl h42
-          (hh4 (new_nx (θ := θ) σ2 (.inl .pa) (σ.regs 1) (σ.regs 0) (σ.regs 0))) .pb rfl rfl rfl ?_
-        subst h41
-        refine (hk (nx θ σ4 (.inl .pb) (σ2.regs 1) (σ.regs 1) (σ2.regs 0)) (σ4.n + 1) (ok4.nx _ _ _ _) rfl rfl h1
-          (fun _ hc => heap_nx _ _ _ _ _ (hh4 (heap_nx _ _ _ _ _ (hh2 (heap_nx _ _ _ _ _ hc))))) ?_ ?_).mono (by linarith)
-        · rw [inpA, hi4]
-        · refine ⟨σ2.regs 1, σ4.regs 1, σ4.regs 0, new_nx (θ := θ) σ4 (.inl .pb) (σ2.regs 1) (σ.regs 1) (σ2.regs 0), ?_, ?_⟩
-          · exact ((hv.mono (heap_nx _ _ _ _ _)).mono hh4).mono (heap_nx _ _ _ _ _)
-          · exact hv'.mono (heap_nx _ _ _ _ _)
-    · simp only [Tree.size]
-      push_cast
-      linarith
+      refine (ihb (B + 1)
+        (nx σ2 (mkSD .P 8 0 0 0 .PB 1 5) (σ.regs 1) (σ.regs 0) (σ.regs 0))
+        (σ2.n + 1) rest (ok2.nx _ _ _ _) rfl rfl hi2
+        fun σ4 v' ok4 hm4 h41 h42 hh4 hi4 hv' => ?_).mono (by linarith)
+      refine step1 ok4 hm4 h42 (hh4 (new_nx σ2 _ (σ.regs 1) (σ.regs 0) (σ.regs 0)))
+        rfl rfl rfl rfl ?_
+      subst h41
+      refine (hk (nx σ4 (mkSD .PR 8 6 0 0 .C 5 1) (σ2.regs 1) (σ.regs 1) (σ2.regs 0))
+        (σ4.n + 1) (ok4.nx _ _ _ _) rfl rfl h1
+        (fun _ hc => heap_nx _ _ _ _ _ (hh4 (heap_nx _ _ _ _ _ (hh2 (heap_nx _ _ _ _ _ hc)))))
+        hi4 ⟨σ2.regs 1, σ4.regs 1, σ4.regs 0, new_nx σ4 _ (σ2.regs 1) (σ.regs 1) (σ2.regs 0),
+          ((hv.mono (heap_nx _ _ _ _ _)).mono hh4).mono (heap_nx _ _ _ _ _),
+          hv'.mono (heap_nx _ _ _ _ _)⟩).mono (by linarith)
+    · simp only [Tree.size]; push_cast; linarith
 
 variable (supp) in
 /-- The first state. -/
 def σ0 (z : Tree) : St supp := ⟨.S0, fun _ => 0, [(.N, ![0, 0, 0, 0])], 0, word z⟩
 
 theorem ok_σ0 (z : Tree) : OKs (σ0 supp z) := by
-  refine ⟨by simp [σ0], ?_, ?_, rfl⟩
-  · intro c hc
-    simp only [σ0, List.mem_singleton] at hc
-    subst hc
-    exact le_rfl
-  · intro c hc c' hc' _
-    simp only [σ0, List.mem_singleton] at hc hc'
-    rw [hc, hc']
+  refine ⟨by simp [σ0], fun c hc => ?_, fun c hc c' hc' _ => ?_, rfl⟩
+  · simp only [σ0, List.mem_singleton] at hc; subst hc; exact le_rfl
+  · simp only [σ0, List.mem_singleton] at hc hc'; rw [hc, hc']
 
 theorem closed_σ0 (z : Tree) : Mach.Closed (σ0 supp z) := by
-  refine ⟨?_, ?_, fun _ => le_rfl⟩
-  · intro c hc i
-    simp only [σ0, List.mem_singleton] at hc
-    subst hc
-    fin_cases i <;> exact le_rfl
-  · intro j hj
-    have : j = 0 := Nat.le_zero.1 hj
-    subst this
-    exact ⟨(.N, ![0, 0, 0, 0]), by simp [σ0], rfl⟩
-
-/-- A step that loads the record of register 0. -/
-theorem zstep {σ : St supp} (hσ : OKs σ) {md : Md (Nm supp)} (hm : σ.mode = md) (hla : laM md = 0) (r : Ra)
-    (hr : nextR supp md .N = some (.inl r)) (hP : md ≠ .P) (hD : md ≠ .D 7) (hs : (ruleA r : RD A (Nm supp)).src = md)
-    (hk : (ruleA r : RD A (Nm supp)).lk = .N) {S : A} {B : ℤ}
-    (h : Mach.SumTo (UM θ supp) (nx θ σ (.inl r) 0 0 0) S (B - 1)) : Mach.SumTo (UM θ supp) σ S B := by
-  exact (sumTo_ruleA hσ hm (heap_laM hm hσ.r0 hla hσ.nil) r hr hP (fun e => hD e.1) hs hk
-    h).mono (by omega)
+  refine ⟨fun c hc i => ?_, fun j hj => ?_, fun _ => le_rfl⟩
+  · simp only [σ0, List.mem_singleton] at hc; subst hc; fin_cases i <;> exact le_rfl
+  · have : j = 0 := Nat.le_zero.1 hj; subst this; exact ⟨(.N, ![0, 0, 0, 0]), by simp [σ0], rfl⟩
 
 /-- The end of a run. -/
 theorem KS_halt {H : List (Rec Kd)} {k : ℕ} (hk : ((.HT, ![k, 0, 0, 0]) : Rec Kd) ∈ H) (o : Tree) :
     KS θ supp .R H k [] o 1 1 := by
   intro σ v ok hm h1 h2 hh hi hv
-  refine rstep ok hm rfl h2 (hh hk) .rht rfl rfl rfl ?_
-  refine (Mach.SumTo.halt (P := UM θ supp) rfl ?_ (fun r => src_ne r)).mono (by norm_num)
-  rw [inpA, hi]
+  refine step1 ok hm h2 (hh hk) rfl rfl rfl rfl ?_
+  exact (Mach.SumTo.halt (P := UM θ supp) (σ := nx σ (mkSD .Z 0 0 0 0) 0 0 0)
+    rfl hi src_ne).mono (by norm_num)
 
 theorem pv_eq (z : Tree) : pv θ z = tot (fun _ => 1) (evl θ (Fm.ofTree z.hd) z.tl) := by
   simp [pv, tot, pval]
 
 /-- After the tree has been read. -/
-theorem KS_eval (hθ : ∀ q, q ∉ supp → θ q = 0) {τ : ℕ} {z : Tree} (h : Plain θ τ z) {H : List (Rec Kd)} {k j s0 s1 : ℕ}
-    (hj : ((.PE, ![j, k, s0, s1]) : Rec Kd) ∈ H) (hk : ((.HT, ![k, 0, 0, 0]) : Rec Kd) ∈ H) :
+theorem KS_eval (hθ : ∀ q, q ∉ supp → θ q = 0) {τ : ℕ} {z : Tree} (h : Plain θ τ z)
+    {H : List (Rec Kd)} {k j s0 s1 : ℕ} (hj : ((.PE, ![j, k, s0, s1]) : Rec Kd) ∈ H)
+    (hk : ((.HT, ![k, 0, 0, 0]) : Rec Kd) ∈ H) :
     KS θ supp .PR H j [] z (pv θ z) (Cc supp * τ + 3) := by
   intro σ3 v ok3 hm3 h31 h32 hh3 hi3 hv
   have hev := evOK (supp := supp) hθ h.1.ev
-  refine rstep ok3 hm3 rfl h32 (hh3 hj) .pe rfl rfl rfl ?_
+  refine step1 ok3 hm3 h32 (hh3 hj) rfl rfl rfl rfl ?_
   subst h31
-  have ok4 := ok3.nx (θ := θ) (.inl .pe) k s0 s1
-  obtain ⟨p, q, s, hrec, hp', hq'⟩ := (hv.mono (heap_nx (θ := θ) σ3 (.inl .pe) k s0 s1)).load ok4
-  have hi4 : (nx θ σ3 (.inl .pe) k s0 s1).inp = [] := (inpA).trans hi3
-  have hh4 : H ⊆ (nx θ σ3 (.inl .pe) k s0 s1).heap := fun _ hc => heap_nx _ _ _ _ _ (hh3 hc)
-  have hr4 : (nx θ σ3 (.inl .pe) k s0 s1).regs 2 = k := rfl
-  have hrec4 : ((kb (decide (z ≠ .nil)), ![(nx θ σ3 (.inl .pe) k s0 s1).regs 1, p, q, s]) : Rec Kd) ∈
-    (nx θ σ3 (.inl .pe) k s0 s1).heap := hrec
-  have hm4 : (nx θ σ3 (.inl .pe) k s0 s1).mode = .S2 := rfl
-  generalize nx θ σ3 (.inl .pe) k s0 s1 = σ4 at *
+  set σ4 := nx σ3 (mkSD .S2 1 5 0 0) k s0 s1
+  have ok4 : OKs σ4 := ok3.nx _ _ _ _
+  obtain ⟨p, q, s, hrec4, hp', hq'⟩ := (hv.mono (heap_nx σ3 _ k s0 s1)).load ok4
+  have hh4 : H ⊆ σ4.heap := fun _ hc => heap_nx _ _ _ _ _ (hh3 hc)
   generalize decide (z ≠ .nil) = b at hrec4
-  refine lstep ok4 hm4 rfl rfl hrec4 (.s2 b) (by cases b <;> rfl) (by simp) (by simp) rfl rfl ?_
+  refine step1 ok4 rfl rfl hrec4 (by cases b <;> rfl) (by cases b <;> rfl) rfl
+    (by cases b <;> rfl) ?_
   rw [pv_eq z]
-  refine (hev (nx θ σ4 (.inl (.s2 b)) p q s) ⟨ok4.nx _ _ _ _, rfl, ⟨z.hd, hp'.mono (heap_nx _ _ _ _ _), rfl⟩,
-    hq'.mono (heap_nx _ _ _ _ _)⟩ (fun _ => 1) (fun _ => 1) (Cc supp * τ + 1) ?_).mono (by linarith)
-  intro r hr
+  refine (hev (nx σ4 (mkSD .E 5 6 2 0) p q s)
+    ⟨ok4.nx _ _ _ _, rfl, ⟨z.hd, hp'.mono (heap_nx _ _ _ _ _), rfl⟩,
+    hq'.mono (heap_nx _ _ _ _ _)⟩ (fun _ => 1) (fun _ => 1) (Cc supp * τ + 1) fun r hr => ?_).mono
+    (by linarith)
   refine ⟨?_, ?_⟩
-  · have e1 : (nx θ σ4 (.inl (.s2 b)) p q s).regs 3 = k := hr4
-    have e2 : (nx θ σ4 (.inl (.s2 b)) p q s).inp = [] := (inpA).trans hi4
-    rw [e1, e2]
+  · rw [show (nx σ4 (mkSD .E 5 6 2 0) p q s).inp = [] from hi3]
     exact KS_halt (heap_nx _ _ _ _ _ (hh4 hk)) _
   · have hC := Cc_ge (supp := supp)
     have h9 : (r.cost : ℤ) ≤ τ := by exact_mod_cast h.2 r hr
     have h10 : Cc supp * r.cost ≤ Cc supp * τ := mul_le_mul_of_nonneg_left h9 (by linarith)
     linarith
 
-/-- The first step. -/
-theorem start0 {σ : St supp} (ok : OKs σ) (hm : σ.mode = .S0) {S : A} {B : ℤ}
-    (h : ∀ (σ' : St supp) (j : ℕ), OKs σ' → σ'.mode = .S1 → σ'.regs 1 = j → ((.HT, ![j, 0, 0, 0]) : Rec Kd) ∈ σ'.heap →
-      σ'.inp = σ.inp → Mach.SumTo (UM θ supp) σ' S (B - 1)) : Mach.SumTo (UM θ supp) σ S B := by
-  refine zstep ok hm rfl .s0 rfl (by simp) (by simp) rfl rfl ?_
-  refine h (nx θ σ (.inl .s0) 0 0 0) (σ.n + 1) (ok.nx _ _ _ _) rfl rfl ?_ inpA
-  have h1 : ((.HT, ![σ.n + 1, σ.regs 0, σ.regs 0, σ.regs 0]) : Rec Kd) ∈ (nx θ σ (.inl .s0) 0 0 0).heap :=
-    new_nx (θ := θ) σ (.inl .s0) 0 0 0
-  rw [ok.r0] at h1
-  exact h1
-
-/-- The second step. -/
-theorem start1 {σ : St supp} (ok : OKs σ) (hm : σ.mode = .S1) {S : A} {B : ℤ}
-    (h : ∀ (σ' : St supp) (j s0 s1 : ℕ), OKs σ' → σ'.mode = .P → σ'.regs 1 = j →
-      ((.PE, ![j, σ.regs 1, s0, s1]) : Rec Kd) ∈ σ'.heap → σ.heap ⊆ σ'.heap →
-      σ'.inp = σ.inp → Mach.SumTo (UM θ supp) σ' S (B - 1)) : Mach.SumTo (UM θ supp) σ S B := by
-  refine zstep ok hm rfl .s1 rfl (by simp) (by simp) rfl rfl ?_
-  exact h (nx θ σ (.inl .s1) 0 0 0) (σ.n + 1) (σ.regs 0) (σ.regs 0) (ok.nx _ _ _ _) rfl rfl
-    (new_nx (θ := θ) σ (.inl .s1) 0 0 0) (heap_nx _ _ _ _ _) inpA
-
-/-- From the first state. -/
-theorem start (hθ : ∀ q, q ∉ supp → θ q = 0) {τ : ℕ} {z : Tree} (h : Plain θ τ z) {σ : St supp} (ok : OKs σ)
-    (hm : σ.mode = .S0) (hi : σ.inp = word z) :
-    Mach.SumTo (UM θ supp) σ (pv θ z) (3 * z.size + Cc supp * τ + 10) := by
-  refine start0 ok hm fun σ1 j ok1 hm1 hr1 hht hi1 => ?_
-  refine start1 ok1 hm1 fun σ2 k s0 s1 ok2 hm2 hr2 hpe hh2 hi2 => ?_
-  rw [hr1] at hpe
-  refine (parse z (Cc supp * τ + 3) σ2 k [] ok2 hm2 hr2 (by rw [hi2, hi1, hi, List.append_nil])
-    (KS_eval hθ h hpe (hh2 hht))).mono (by linarith)
-
 /-- **The universal machine.** -/
 theorem sum_machine (hθ : ∀ q, q ∉ supp → θ q = 0) {τ : ℕ} {z : Tree} (h : Plain θ τ z) :
-    Mach.SumTo (UM θ supp) (σ0 supp z) (pv θ z) (3 * z.size + Cc supp * τ + 10) :=
-  start hθ h (ok_σ0 z) rfl rfl
+    Mach.SumTo (UM θ supp) (σ0 supp z) (pv θ z) (3 * z.size + Cc supp * τ + 10) := by
+  have ok := ok_σ0 (supp := supp) z
+  refine step1 ok rfl rfl ok.nil rfl rfl rfl rfl ?_
+  set σ1 := nx (σ0 supp z) (mkSD .S1 8 0 0 0 .HT) 0 0 0
+  have ok1 : OKs σ1 := ok.nx _ _ _ _
+  refine step1 ok1 rfl rfl ok1.nil rfl rfl rfl rfl ?_
+  refine (parse z (Cc supp * τ + 3) _ (σ1.n + 1) [] (ok1.nx _ _ _ _) rfl rfl
+    (by simp [σ1, σ0, nx]) (KS_eval hθ h (new_nx σ1 _ 0 0 0)
+      (heap_nx _ _ _ _ _ (new_nx (σ0 supp z) _ 0 0 0)))).mono (by linarith)
 
 end Nc.Uni
