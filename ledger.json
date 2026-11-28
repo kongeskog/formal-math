@@ -1,10 +1,5 @@
 {
-  "claims": {
-    "231": {
-      "login": "kongeskog",
-      "at": "2026-11-28T17:06:40Z"
-    }
-  },
+  "claims": {},
   "comments_seen_until": "2026-11-28T17:06:40Z",
   "dispatched": {},
   "lines": {},

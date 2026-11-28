@@ -46,7 +46,7 @@
       }
     ]
   },
-  "updated_at": "2026-11-28T17:19:34.127904048Z",
+  "updated_at": "2026-11-28T17:33:43.969907409Z",
   "baseline": {
     "sha": "0b4130288a66fa4c0451f239ff9f7a3c236acc97",
     "at": "2026-11-24T00:00:46.348761212Z",
@@ -96,10 +96,10 @@
     {
       "number": 231,
       "title": "Idea: restructure(Paper/Prices): prices on finite subsets given on the whole set; a pointwise limit",
-      "status": "claimed",
+      "status": "done",
       "author": "kongeskog",
-      "claimed_by": "kongeskog",
-      "lease_expires": "2026-11-28T20:06:40Z",
+      "claimed_by": null,
+      "lease_expires": null,
       "pr": 232,
       "result_delta": -519,
       "created_at": "2026-11-28T17:05:15Z",
@@ -1517,11 +1517,6 @@
       "loc": 336
     },
     {
-      "path": "vp-vnp/Paper/Prices.lean",
-      "tokens": 5851,
-      "loc": 333
-    },
-    {
       "path": "vp-vnp/Paper/Rate.lean",
       "tokens": 5842,
       "loc": 353
@@ -1535,6 +1530,11 @@
       "path": "vp-vnp/Nc/Tow/Load0.lean",
       "tokens": 5398,
       "loc": 422
+    },
+    {
+      "path": "vp-vnp/Paper/Prices.lean",
+      "tokens": 5397,
+      "loc": 315
     },
     {
       "path": "vp-vnp/Paper/Laws.lean",
