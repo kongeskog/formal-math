@@ -29,13 +29,6 @@
     131
   ],
   "judged": {
-    "240@7c7895df54dedb689ea7c102b7e73f094c3fceb8": {
-      "at": "2026-11-28T18:34:37Z",
-      "names": null,
-      "on": [],
-      "contains": true,
-      "has_merged": null
-    },
     "242@4293bf7d3800d25a01ac67cbe08b178dca482957": {
       "at": "2026-11-28T19:08:26Z",
       "names": 238,
@@ -54,11 +47,7 @@
     }
   },
   "told": [],
-  "turn": {
-    "id": "240@7c7895df54dedb689ea7c102b7e73f094c3fceb8",
-    "tree": "1d8ac712d913b4f1cb37723943c8c23db09dca4a",
-    "at": "2026-11-28T19:02:08.189671455Z"
-  },
+  "turn": null,
   "turns_voided": {
     "240@7c7895df54dedb689ea7c102b7e73f094c3fceb8": 1
   },
