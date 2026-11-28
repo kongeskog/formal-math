@@ -28,18 +28,18 @@ theorem prop_universal_automaton {S₀ : Series A (Zc K × Sy M K)}
     {bits : List Bool} (hc : Mach.Closed (σi P bits)) (R : Finset (List P.Step))
     (hR : ∀ tr, tr ∈ R ↔ Mach.GV (σi P bits) tr) {Tm : ℕ} (hTm : ∀ tr ∈ R, tr.length ≤ Tm)
     (C : Finset (Tp K → List (Sy M K)))
-    (hC : ∀ W, ∑ s, (W s).length ≤ tU (Fintype.card (Bl K)) Tm (Nat.size (Tm + 1)) → W ∈ C) :
+    (hC : ∀ W, ∑ s, (W s).length ≤ Fintype.card (Tp K) * tU Tm (Nat.size (Tm + 1)) → W ∈ C) :
     ∑ W ∈ C, hat S₀ (tup W fun _ => bits.map .bit) = ∑ tr ∈ R, Mach.wts tr := by
   classical
   have hle : ∀ x : XP P, Mt (emX P) (fun _ => bits.map .bit) x →
-      ∑ s, (emX P x (.tp s true)).length ≤ tU (Fintype.card (Bl K)) Tm (Nat.size (Tm + 1)) := by
+      ∑ s, (emX P x (.tp s true)).length ≤ Fintype.card (Tp K) * tU Tm (Nat.size (Tm + 1)) := by
     intro x hx
     rw [mt_X] at hx
     have h1 : x.2.2.1.length ≤ Tm := by
       have := hTm _ ((hR _).2 hx.gv)
       simpa using this
-    rw [hx.total]
-    refine tU_mono h1 ?_
+    refine (Finset.sum_le_card_nsmul _ _ _ fun s _ => (hx.total s).trans (tU_mono h1 ?_)).trans_eq
+      (smul_eq_mul _ _)
     rw [← hx.size_eq]
     exact Nat.size_le_size (by omega)
   have hex : ∀ tr, ∃ x : XP P, tr ∈ R → MX x bits ∧ x.2.2.1.map nst = tr := by

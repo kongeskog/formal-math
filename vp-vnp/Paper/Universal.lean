@@ -43,7 +43,7 @@ theorem prop_universal (θ : List Bool → A) (hθ : (Function.support θ).Finit
   obtain ⟨Q, iQ, dQ, mu, i, e, h3⟩ := Nc.exists_run h1
   obtain ⟨c, hc⟩ : ∃ c, c = 41 + 2 * Lm supp := ⟨_, rfl⟩
   obtain ⟨d, hd⟩ : ∃ d, d = Nat.size c + 2 := ⟨_, rfl⟩
-  obtain ⟨k, hk⟩ : ∃ k, k = (50 + Fintype.card (Bl Kd)) * (c * d ^ 2) := ⟨_, rfl⟩
+  obtain ⟨k, hk⟩ : ∃ k, k = Fintype.card (Tp Kd) * (18 * (c * d ^ 2)) := ⟨_, rfl⟩
   refine ⟨_, _, Q, inferInstance, inferInstance, inferInstance, inferInstance, iQ, dQ, mu, i, e,
     .bit false, .bit true, 2 * k + 1, fun τ z t hp ht => ?_⟩
   obtain ⟨R, r1, r2, r3⟩ := sum_machine (supp := supp) hs hp
@@ -67,10 +67,10 @@ theorem prop_universal (θ : List Bool → A) (hθ : (Function.support θ).Finit
     have h4 : Nat.size c ≤ Nat.size c * lg N := Nat.le_mul_of_pos_right _ hlg
     rw [hd, add_mul]
     omega
-  have hU : tU (Fintype.card (Bl Kd)) Tm (Nat.size (Tm + 1)) ≤ k * (N * lg N ^ 2) := by
-    refine (tU_le _ _ _).trans ?_
-    calc (50 + Fintype.card (Bl Kd)) * ((Tm + 1) * (Nat.size (Tm + 1) + 1) ^ 2)
-        ≤ (50 + Fintype.card (Bl Kd)) * (c * N * (d * lg N) ^ 2) := by gcongr
+  have hU : Fintype.card (Tp Kd) * tU Tm (Nat.size (Tm + 1)) ≤ k * (N * lg N ^ 2) := by
+    refine (Nat.mul_le_mul_left _ (tU_le _ _)).trans ?_
+    calc Fintype.card (Tp Kd) * (18 * ((Tm + 1) * (Nat.size (Tm + 1) + 1) ^ 2))
+        ≤ Fintype.card (Tp Kd) * (18 * (c * N * (d * lg N) ^ 2)) := by gcongr
       _ = _ := by rw [hk]; ring
   have hY : z.size ≤ N * lg N ^ 2 :=
     le_trans (by omega) (Nat.le_mul_of_pos_right N (Nat.pow_pos hlg))
