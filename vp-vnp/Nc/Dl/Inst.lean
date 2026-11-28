@@ -6,7 +6,6 @@ SPDX-License-Identifier: Apache-2.0
 import Nc.Dl.Does
 import Nc.Dl.SizeDeal
 import Nc.Dl.SizeScript
-import Nc.Dl.Cost
 import Nc.Grp.GroupThm
 
 /-!

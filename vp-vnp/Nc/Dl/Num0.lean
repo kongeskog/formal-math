@@ -73,8 +73,8 @@ theorem bdub : bd * ub * v ^ 256 ≤ τ := by
     _ ≤ τ * m ^ 2 := h.bd_le
 
 /-- **Time of the pieces.** -/
-theorem time {κ : ℕ} (hκ : κ ≤ m) : κ * (2 * (Lc + 1) * (T + ub + 2) + ιb * T + 1000 * (ev + ιb * lh) * (ub + Lc + 1) +
-    X ^ 4 * 1000 * (Lc + 1)) * k ≤ τ * m ^ 10 := by
+theorem time {κ : ℕ} (hκ : κ ≤ m) : κ * (2 * (Lc + 1) * (T + ub + 2) + ιb * T +
+    (ev + ιb * lh) * (1000 * (ub + Lc + 1)) + 1000 * X ^ 3) * k ≤ τ * m ^ 10 := by
   have hm := h.m_pos
   have hm4 := h.m_ge
   have hXk : ∀ a b, a ≤ 5 → b ≤ 20 → X ^ a * m ^ b * k ≤ τ := by
@@ -89,7 +89,7 @@ theorem time {κ : ℕ} (hκ : κ ≤ m) : κ * (2 * (Lc + 1) * (T + ub + 2) + �
   have A2 : ιb * T * k ≤ τ * m ^ 7 := by
     grw [mul_right_comm, h.ιb_le, mul_assoc, h.KT, ← h.mpow (show 2 ≤ 7 by norm_num)]
     ring_nf; rfl
-  have A3 : 1000 * (ev + ιb * lh) * (ub + Lc + 1) * k ≤ τ * m ^ 7 := by
+  have A3 : (ev + ιb * lh) * (1000 * (ub + Lc + 1)) * k ≤ τ * m ^ 7 := by
     have hu : ub + Lc + 1 ≤ ub * (m * 2) := by nlinarith [h.ub_pos, h.Lc_le]
     have e1 : ev * ub * k * m ≤ τ * m ^ 4 := by
       grw [h.ev_le, ← h.mpow (show 3 ≤ 4 by norm_num)]; ring_nf; rfl
@@ -97,8 +97,8 @@ theorem time {κ : ℕ} (hκ : κ ≤ m) : κ * (2 * (Lc + 1) * (T + ub + 2) + �
       grw [h.ιb_le, h.lhub, show m * K * (m * T) * m = m ^ 3 * (K * T) by ring, h.KT]; ring_nf; rfl
     grw [hu]
     linarith [h.mc τ 4 7 4000 (by norm_num) (by norm_num)]
-  have A4 : X ^ 4 * 1000 * (Lc + 1) * k ≤ τ := by
-    grw [h.Lc_le, (by omega : 1000 ≤ m), ← hXk 4 2 (by norm_num) (by norm_num)]; ring_nf; rfl
+  have A4 : 1000 * X ^ 3 * k ≤ τ := by
+    grw [(by omega : 1000 ≤ m), ← hXk 3 1 (by norm_num) (by norm_num)]; ring_nf; rfl
   grw [mul_assoc, add_mul, add_mul, add_mul, A1, A2, A3, A4, hκ]
   linarith [h.mc τ 8 10 4 (by norm_num) (by norm_num),
     Nat.le_mul_of_pos_right (τ * m) (Nat.pow_pos hm (n := 7))]
