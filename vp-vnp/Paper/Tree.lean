@@ -11,8 +11,8 @@ import Paper.Laws
 # The paper, section "Networks are sums of thin trees": Theorem thm:tree
 
 A network is given by numbers of units between pairs of nodes and, at every node, a table of its
-copies of the units at it (a position, `Nc.posVal`). The moves of the tower plan rewrite its value as
-a sum, over good outcomes, of values of networks on trees.
+copies of the units at it (a position, `Nc.posVal`). The moves of the tower plan rewrite its value
+as a sum, over good outcomes, of values of networks on trees.
 -/
 
 set_option linter.unusedSectionVars false
