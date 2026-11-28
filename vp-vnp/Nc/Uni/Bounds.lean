@@ -30,9 +30,6 @@ end General
 
 variable {A : Type} [CommRing A] {θ : List Bool → A} {supp : Finset (List Bool)}
 
-/-- The number of steps. -/
-def stepsU (supp : Finset (List Bool)) (τ s : ℕ) : ℕ := 3 * s + (40 + 2 * Lm supp) * τ + 10
-
 theorem tU_le (b T L : ℕ) : tU b T L ≤ (50 + b) * ((T + 1) * (L + 1) ^ 2) := by
   obtain ⟨t, rfl⟩ : ∃ t, T = t := ⟨T, rfl⟩
   have h3 : L + 2 ≤ 2 * (L + 1) := by omega

@@ -241,22 +241,4 @@ theorem exists_run {P : Series F (Ch S J × Γ)} (hP : Rational P) :
     rw [Matched, emit_idle, hx.2]
     exact ⟨fun s => rfl, fun j => rfl⟩
 
-/-- A bounded program is an automaton. -/
-theorem exists_run_val {P : Series F (Ch S J × Γ)} (hP : Rational P) :
-    ∃ (Q : Type) (_ : Fintype Q) (_ : DecidableEq Q) (mu : Letter S J Γ → Matrix Q Q F) (i e : Q),
-      ∀ (t₀ t : ℕ) (u : J → List Γ), Bdd t₀ P u →
-        2 * t₀ + ∑ j, (u j).length + 1 ≤ t → runVal mu i e t u = val t₀ P u := by
-  obtain ⟨Q, i1, i2, mu, i, e, H⟩ := exists_run hP
-  refine ⟨Q, i1, i2, mu, i, e, fun t₀ t u hb ht => ?_⟩
-  rw [H t (by omega) u, val]
-  symm
-  apply Finset.sum_subset
-  · intro W hW
-    rw [mem_contents] at hW
-    rw [mem_filter, mem_contents]
-    omega
-  · intro W _ hW
-    by_contra hne
-    exact hW (mem_contents.2 (hb W hne))
-
 end Nc
