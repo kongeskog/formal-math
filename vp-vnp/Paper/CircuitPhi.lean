@@ -20,18 +20,20 @@ section Assignments
 
 variable {F : Type*} [Field F] {Γ S Q : Type} [Fintype Γ] [DecidableEq Γ] [Fintype S] [DecidableEq S]
   [Fintype Q] [DecidableEq Q]
-variable {n t M N : ℕ}
+variable {t M N : ℕ}
 
 /-- **Paper: proof of Lemma lem:circuit, one assignment.** "So there is exactly one assignment for each matched sequence
 and each sequence of states": an assignment g that violates no clause gives a matched sequence with the first and last
 state, and each of these comes from exactly one. -/
-theorem lem_circuit_assignment (i e : Q) (u : Fin n → List Γ) (hM : N + t < M)
-    (hN : (wordOf (List.ofFn u)).length ≤ N) (o : Fin t → Letter S (Fin n) Γ) (q : Fin (t + 1) → Q) :
-    ((Matched (List.ofFn o) u ∧ q 0 = i ∧ q (Fin.last t) = e) →
-      ∃! g : ∀ d, RE Γ S Q n t M d, (gEm g = o ∧ gSt g = q) ∧ Good i e (code N u) (gEm g) (gSt g) (gPl g) (gCt g)) ∧
-    ∀ g : ∀ d, RE Γ S Q n t M d, gEm g = o → gSt g = q → Good i e (code N u) (gEm g) (gSt g) (gPl g) (gCt g) →
-      Matched (List.ofFn o) u ∧ q 0 = i ∧ q (Fin.last t) = e := by
-  refine ⟨fun ⟨h, hi, he⟩ => ?_, fun g h1 h2 hg => h1 ▸ h2 ▸ ⟨hg.matched (by omega), hg.first, hg.last⟩⟩
+theorem lem_circuit_assignment (i e : Q) (u : List Γ) (hM : t < M)
+    (hN : u.length < N) (o : Fin t → Letter S Unit Γ) (q : Fin (t + 1) → Q) :
+    ((Matched (List.ofFn o) (fun _ => u) ∧ q 0 = i ∧ q (Fin.last t) = e) →
+      ∃! g : ∀ d, RE Γ S Q t M d,
+        (gEm g = o ∧ gSt g = q) ∧ Good i e (code1 N u) (gEm g) (gSt g) (gPl g) (gCt g)) ∧
+    ∀ g : ∀ d, RE Γ S Q t M d, gEm g = o → gSt g = q →
+      Good i e (code1 N u) (gEm g) (gSt g) (gPl g) (gCt g) →
+      Matched (List.ofFn o) (fun _ => u) ∧ q 0 = i ∧ q (Fin.last t) = e := by
+  refine ⟨fun ⟨h, hi, he⟩ => ?_, fun g h1 h2 hg => h1 ▸ h2 ▸ ⟨hg.matched hM, hg.first, hg.last⟩⟩
   obtain ⟨P, c, hg⟩ := exists_good hM hN h hi he
   refine existsUnique_of_exists_of_unique ⟨fun d => match d with
     | .inl τ => o τ
@@ -46,11 +48,9 @@ theorem lem_circuit_assignment (i e : Q) (u : Fin n → List Γ) (hM : N + t < M
   · exact congrFun h1 τ
   · exact congrFun h2 τ
   · refine Fin.ext ?_
-    have e1 := hg.place z τ
     have e2 := hg'.place z τ
-    rw [hg.place_zero] at e1
-    rw [hg'.place_zero, ← h1] at e2
-    exact e1.trans e2.symm
+    rw [← h1] at e2
+    exact (hg.place z τ).trans e2.symm
   · have e1 := hg.contents s false p
     have e2 := hg'.contents s false p
     rw [← h1] at e2
@@ -58,36 +58,37 @@ theorem lem_circuit_assignment (i e : Q) (u : Fin n → List Γ) (hM : N + t < M
 
 /-- **Paper: proof of Lemma lem:circuit, the value at a code.** The sum over the assignments at the code of an input is
 the value of the automaton on it. -/
-theorem lem_circuit_value (mu : Letter S (Fin n) Γ → Matrix Q Q F) (i e : Q) (u : Fin n → List Γ) (hM : N + t < M)
-    (hN : (wordOf (List.ofFn u)).length ≤ N) :
-    fdSum (rLits (Γ := Γ) (S := S) (n := n) (t := t) (M := M) (N := N) i e) (rWt mu) (code N u) = runVal mu i e t u := by
+theorem lem_circuit_value (mu : Letter S Unit Γ → Matrix Q Q F) (i e : Q) (u : List Γ) (hM : t < M)
+    (hN : u.length < N) :
+    fdSum (rLits (Γ := Γ) (S := S) (t := t) (M := M) (N := N) i e) (rWt mu) (code1 N u) =
+      runVal mu i e t fun _ => u := by
   classical
-  have hl : fdSum (rLits (Γ := Γ) (S := S) (n := n) (t := t) (M := M) (N := N) i e) (rWt mu) (code N u) = ∑ g : ∀ d, RE Γ S Q n t M d,
-      if Good i e (code N u) (gEm g) (gSt g) (gPl g) (gCt g) then
+  have hl : fdSum (rLits (Γ := Γ) (S := S) (t := t) (M := M) (N := N) i e) (rWt mu) (code1 N u) =
+      ∑ g : ∀ d, RE Γ S Q t M d, if Good i e (code1 N u) (gEm g) (gSt g) (gPl g) (gCt g) then
         ∏ τ, mu (gEm g τ) (gSt g (Fin.castSucc τ)) (gSt g (Fin.succ τ)) else 0 := by
     unfold fdSum
     refine Finset.sum_congr rfl fun g _ => ?_
     rw [Fintype.prod_sum_type]
-    have h1 := prod_soft mu (code N u) g
-    have h2 := prod_hard (F := F) i e (code N u) g
+    have h1 := prod_soft mu (code1 N u) g
+    have h2 := prod_hard (F := F) i e (code1 N u) g
     refine Eq.trans (b := (∏ τ, mu (gEm g τ) (gSt g (Fin.castSucc τ)) (gSt g (Fin.succ τ))) *
-      if Good i e (code N u) (gEm g) (gSt g) (gPl g) (gCt g) then 1 else 0) ?_ (by simp)
+      if Good i e (code1 N u) (gEm g) (gSt g) (gPl g) (gCt g) then 1 else 0) ?_ (by simp)
     refine congrArg₂ (· * ·) ?_ ?_
     · exact h1
     · refine Eq.trans ?_ h2
       refine Finset.prod_congr rfl fun r _ => ?_
-      by_cases hr : ∀ l ∈ hLits i e r, Sum.elim (code N u) (hot g) l.1 = l.2
+      by_cases hr : ∀ l ∈ hLits i e r, Sum.elim (code1 N u) (hot g) l.1 = l.2
       · rw [if_pos hr]
         exact if_pos hr
       · rw [if_neg hr]
         exact if_neg hr
-  have hr : runVal mu i e t u = ∑ y : (Fin t → Letter S (Fin n) Γ) × (Fin (t + 1) → Q),
-      if Matched (List.ofFn y.1) u ∧ y.2 0 = i ∧ y.2 (Fin.last t) = e then
+  have hr : runVal mu i e t (fun _ => u) = ∑ y : (Fin t → Letter S Unit Γ) × (Fin (t + 1) → Q),
+      if Matched (List.ofFn y.1) (fun _ => u) ∧ y.2 0 = i ∧ y.2 (Fin.last t) = e then
         ∏ τ, mu (y.1 τ) (y.2 (Fin.castSucc τ)) (y.2 (Fin.succ τ)) else 0 := by
     unfold runVal
     rw [Fintype.sum_prod_type]
     refine Finset.sum_congr rfl fun o _ => ?_
-    by_cases ho : Matched (List.ofFn o) u
+    by_cases ho : Matched (List.ofFn o) fun _ => u
     · rw [if_pos ho, prod_ofFn_apply]
       refine Finset.sum_congr rfl fun q _ => ?_
       simp [ho]
@@ -183,16 +184,13 @@ theorem lem_circuit_phi (mu : Letter S Unit Γ → Matrix Q Q F) (i e : Q) (t N 
   generalize hBdef : t + N + Fintype.card Q + Fintype.card S + Fintype.card Γ + 2 = B
   have hB : 1 ≤ B := by omega
   generalize hMdef : N + t + 1 = M
-  let φ : Fin 1 ≃ Unit := Equiv.ofUnique (Fin 1) Unit
-  let mu' : Letter S (Fin 1) Γ → Matrix Q Q F := fun a => mu (letterEquiv S Γ φ a)
-  have cE := card_RE_le (Γ := Γ) (S := S) (Q := Q) (n := 1) (t := t) (M := M) (B := B) (by omega) (by omega)
-    (by omega) (by omega) (by omega) (by omega) hB
-  have cD := card_RD_le (S := S) (n := 1) (t := t) (M := M) (B := B) (by omega) (by omega)
-    (by omega) (by omega)
-  have cS := card_RS_le (Γ := Γ) (S := S) (Q := Q) (n := 1) (t := t) (B := B) (by omega) (by omega)
+  have cE := card_RE_le (Γ := Γ) (S := S) (Q := Q) (t := t) (M := M) (B := B) (by omega) (by omega)
     (by omega) (by omega) (by omega) hB
-  have cH := card_RH_le (Γ := Γ) (S := S) (n := 1) (t := t) (M := M) (B := B) (by omega) (by omega)
-    (by omega) (by omega) (by omega) hB
+  have cD := card_RD_le (S := S) (t := t) (M := M) (B := B) (by omega) (by omega) (by omega)
+  have cS := card_RS_le (Γ := Γ) (S := S) (Q := Q) (t := t) (B := B) (by omega) (by omega)
+    (by omega) (by omega) hB
+  have cH := card_RH_le (Γ := Γ) (S := S) (t := t) (M := M) (B := B) (by omega) (by omega)
+    (by omega) (by omega) hB
   have cI : Fintype.card (Fin N × Option Γ) ≤ B * B := by
     rw [Fintype.card_prod, Fintype.card_option, Fintype.card_fin]
     exact Nat.mul_le_mul (by omega) (by omega)
@@ -204,15 +202,15 @@ theorem lem_circuit_phi (mu : Letter S Unit Γ → Matrix Q Q F) (i e : Q) (t N 
     calc _ ≤ B * (B * B) + B := by gcongr
       _ = B ^ 3 + B := by ring
       _ ≤ 2 * B ^ 3 := by omega
-  let L := Sum.elim (rLits (Γ := Γ) (S := S) (n := 1) (t := t) (M := M) (N := N) i e) cLits
-  let W : (RS Γ S Q 1 t ⊕ RH Γ S 1 t M) ⊕ RC Γ N → F := Sum.elim (rWt mu') cRWt
+  let L := Sum.elim (rLits (Γ := Γ) (S := S) (t := t) (M := M) (N := N) i e) cLits
+  let W : (RS Γ S Q t ⊕ RH Γ S t M) ⊕ RC Γ N → F := Sum.elim (rWt mu) cRWt
   have hM0 : 0 < M := by omega
-  have hE0 : ∀ d : RD S 1 t M, Nonempty (RE Γ S Q 1 t M d)
-    | .inl _ => ⟨(none : Letter S (Fin 1) Γ)⟩
+  have hE0 : ∀ d : RD S t M, Nonempty (RE Γ S Q t M d)
+    | .inl _ => ⟨(none : Letter S Unit Γ)⟩
     | .inr (.inl _) => ⟨i⟩
     | .inr (.inr (.inl _)) => ⟨⟨0, hM0⟩⟩
     | .inr (.inr (.inr _)) => ⟨(none : Option Γ)⟩
-  have hle : ∀ d, Fintype.card (RE Γ S Q 1 t M d) ≤ Fintype.card (Σ d, RE Γ S Q 1 t M d) := fun d =>
+  have hle : ∀ d, Fintype.card (RE Γ S Q t M d) ≤ Fintype.card (Σ d, RE Γ S Q t M d) := fun d =>
     Fintype.card_le_of_injective (Sigma.mk d) sigma_mk_injective
   generalize hf : fdSum L W = f
   have hphi : clauseSum (withInputs (fdLits L)) (inputWeights (fdWt W)) = mlExtC 0 f := by
@@ -221,7 +219,7 @@ theorem lem_circuit_phi (mu : Letter S Unit Γ → Matrix Q Q F) (i e : Q) (t N 
     ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rintro ((((r | r) | r) | d | ⟨p, q⟩) | b)
     · simp [withInputs, fdLits, L, rLits, sLits]
-    · rcases r with ((_ | _) | z | ⟨z, τ, m, a⟩ | ⟨j, j', m⟩ | ⟨s, b, τ, γ, m⟩ | ⟨s, b, m, p⟩ | ⟨j, τ, γ, m⟩ | ⟨j, m⟩) <;>
+    · rcases r with ((_ | _) | z | ⟨z, τ, m, a⟩ | ⟨s, b, τ, γ, m⟩ | ⟨s, b, m, p⟩ | ⟨τ, γ, m⟩ | m) <;>
         simp [withInputs, fdLits, L, rLits, hLits, hM0]
     · rcases r with ⟨p, y, y'⟩ | p <;> simp [withInputs, fdLits, L, cLits, Finset.univ_eq_empty_iff]
     · have := hE0 d
@@ -234,12 +232,12 @@ theorem lem_circuit_phi (mu : Letter S Unit Γ → Matrix Q Q F) (i e : Q) (t N 
   · rintro (k | b)
     · exact Or.inr ⟨_, rfl⟩
     · exact Or.inl ⟨b, rfl⟩
-  · obtain ⟨IE, hIE⟩ : ∃ x, x = Fintype.card (Fin N × Option Γ) + Fintype.card (Σ d, RE Γ S Q 1 t M d) + 3 := ⟨_, rfl⟩
+  · obtain ⟨IE, hIE⟩ : ∃ x, x = Fintype.card (Fin N × Option Γ) + Fintype.card (Σ d, RE Γ S Q t M d) + 3 := ⟨_, rfl⟩
     have hlen : ∀ κ, (withInputs (fdLits L) κ).length ≤ IE := by
       rintro ((((r | r) | r) | d | ⟨p, q⟩) | b)
       · simp [withInputs, fdLits, L, rLits, sLits]
         omega
-      · rcases r with ((_ | _) | z | ⟨z, τ, m, a⟩ | ⟨j, j', m⟩ | ⟨s, b, τ, γ, m⟩ | ⟨s, b, m, p⟩ | ⟨j, τ, γ, m⟩ | ⟨j, m⟩) <;>
+      · rcases r with ((_ | _) | z | ⟨z, τ, m, a⟩ | ⟨s, b, τ, γ, m⟩ | ⟨s, b, m, p⟩ | ⟨τ, γ, m⟩ | m) <;>
           simp [withInputs, fdLits, L, rLits, hLits] <;> (try split_ifs) <;> (try simp) <;> omega
       · rcases r with ⟨p, y, y'⟩ | p
         · simp [withInputs, fdLits, L, cLits]
@@ -275,18 +273,13 @@ theorem lem_circuit_phi (mu : Letter S Unit Γ → Matrix Q Q F) (i e : Q) (t N 
     · rw [if_neg hx] at hb
       exact absurd rfl hb
   · intro u hu
-    have hv : ∀ b, f b = if VOk b then fdSum (rLits (Γ := Γ) (S := S) (n := 1) (t := t) (M := M) (N := N) i e)
-        (rWt mu') b else 0 := by
+    have hv : ∀ b, f b = if VOk b then fdSum (rLits (Γ := Γ) (S := S) (t := t) (M := M) (N := N) i e)
+        (rWt mu) b else 0 := by
       intro b
       rw [← hf, fdSum_valid]
     rw [hphi]
-    have hcode : code N (fun _ : Fin 1 => u) = code1 N u := by
-      funext b
-      simp [code, code1, wordOf]
     have hval : f (code1 N u) = runVal mu i e t fun _ => u := by
-      rw [hv, if_pos (vOk_code1 u hu), ← hcode, lem_circuit_value mu' i e (fun _ => u) (by omega)
-        (by rw [length_wordOf_ofFn]; simpa using hu)]
-      exact runVal_rename φ mu i e t fun _ => u
+      rw [hv, if_pos (vOk_code1 u hu), lem_circuit_value mu i e u (by omega) hu]
     have hline : Acc.line (fun b => if code1 N u b then (1 : F) else 0) (mlExtC 0 f) =
         Polynomial.C (runVal mu i e t fun _ => u) * Polynomial.X ^ (u.length + 1) := by
       rw [line_mnExt, Finset.sum_eq_single (code1 N u)]

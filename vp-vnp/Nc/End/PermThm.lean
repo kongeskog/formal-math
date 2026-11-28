@@ -37,15 +37,6 @@ theorem exists_root (B Z₀ M : ℕ) (hB : 0 < B) (hM : Z₀ ^ B ≤ M) : ∃ Z,
 
 theorem aux3 {v : ℕ} (hv : 2 ≤ v) : v + 1 ≤ v ^ 2 := by nlinarith
 
-theorem eval_code1 {K : Type} [Field K] {Γ : Type} [DecidableEq Γ] {bt : Bool → Γ}
-    (hb : Function.Injective bt) (N : ℕ) (w : List Bool) (p : MvPolynomial (Fin N × Option Γ) K) :
-    eval (codeB K N w) (aeval (letS K bt N) p) =
-      eval (fun q => if Nc.code1 N (w.map bt) q then (1 : K) else 0) p := by
-  rw [eval_sub hb]
-  congr 2
-  funext q
-  simp [Nc.code, Nc.code1, Nc.wordOf]
-
 /-- A substitution of affine polynomials followed by the naming of letters by bits is affine. -/
 theorem isAffine_aeval_letS {K : Type} [Field K] {Γ : Type} [DecidableEq Γ] (bt : Bool → Γ) (N : ℕ)
     {p : MvPolynomial (Fin N × Option Γ) K} (hp : Nc.IsAffine p) : Nc.IsAffine (aeval (letS K bt N) p) := by
