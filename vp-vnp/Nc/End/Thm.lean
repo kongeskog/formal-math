@@ -29,22 +29,15 @@ noncomputable def letS (K : Type*) [Field K] {Γ : Type*} [DecidableEq Γ] (bt :
 theorem eval_letS {K : Type} [Field K] {Γ : Type} [DecidableEq Γ] {bt : Bool → Γ} (hb : Function.Injective bt)
     (N : ℕ) (w : List Bool) (q : Fin N × Option Γ) :
     eval (codeB K N w) (letS K bt N q) =
-      if Nc.code N (fun _ : Fin 1 => w.map bt) q then (1 : K) else 0 := by
+      if Nc.code1 N (w.map bt) q then (1 : K) else 0 := by
   obtain ⟨p, o⟩ := q
-  have hw : Nc.wordOf (List.ofFn fun _ : Fin 1 => w.map bt) = w.map (some ∘ bt) ++ [none] := by
-    simp [Nc.wordOf]
-  have hcode : Nc.code N (fun _ : Fin 1 => w.map bt) (p, o) =
-      decide ((w.map (some ∘ bt) ++ [none])[(p : ℕ)]? = some o) := by
-    unfold Nc.code
-    rw [hw]
-  have hmap : w.map (some ∘ bt) ++ [none] = (w.map some ++ [none]).map (Option.map bt) := by
+  have hmap : (w.map bt).map some ++ [none] = (w.map some ++ [none]).map (Option.map bt) := by
     simp
-  have hget : ∀ o' : Option Γ, ((w.map (some ∘ bt) ++ [none])[(p : ℕ)]? = some o') ↔
+  have hget : ∀ o' : Option Γ, (((w.map bt).map some ++ [none])[(p : ℕ)]? = some o') ↔
       ∃ x, (w.map some ++ [none])[(p : ℕ)]? = some x ∧ Option.map bt x = o' := by
     intro o'
     rw [hmap, List.getElem?_map, Option.map_eq_some_iff]
-  rw [hcode]
-  simp only [decide_eq_true_eq, hget]
+  simp only [Nc.code1, decide_eq_true_eq, hget]
   rcases o with _ | γ
   · simp only [letS, eval_X, codeB]
     simp
@@ -113,12 +106,12 @@ theorem eval_aeval' {K : Type*} [Field K] {σ τ : Type*} (x : τ → K) (f : σ
     · intro i; simp
   exact DFunLike.congr_fun h p
 
-theorem eval_sub {K : Type} [Field K] {Γ : Type} [DecidableEq Γ] {bt : Bool → Γ}
+theorem eval_code1 {K : Type} [Field K] {Γ : Type} [DecidableEq Γ] {bt : Bool → Γ}
     (hb : Function.Injective bt) (N : ℕ) (w : List Bool) (p : MvPolynomial (Fin N × Option Γ) K) :
     eval (codeB K N w) (aeval (letS K bt N) p) =
-      eval (fun q => if Nc.code N (fun _ : Fin 1 => w.map bt) q then (1 : K) else 0) p := by
+      eval (fun q => if Nc.code1 N (w.map bt) q then (1 : K) else 0) p := by
   have e1 : (fun q => eval (codeB K N w) (letS K bt N q)) =
-      fun q => if Nc.code N (fun _ : Fin 1 => w.map bt) q then (1 : K) else 0 := by
+      fun q => if Nc.code1 N (w.map bt) q then (1 : K) else 0 := by
     funext q
     exact eval_letS hb N w q
   exact (eval_aeval' (codeB K N w) (letS K bt N) p).trans (congrArg (fun g => eval g p) e1)
