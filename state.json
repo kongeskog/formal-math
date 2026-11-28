@@ -46,7 +46,7 @@
       }
     ]
   },
-  "updated_at": "2026-11-28T18:33:08.136241198Z",
+  "updated_at": "2026-11-28T18:34:22.999933621Z",
   "baseline": {
     "sha": "0b4130288a66fa4c0451f239ff9f7a3c236acc97",
     "at": "2026-11-24T00:00:46.348761212Z",
@@ -74,15 +74,15 @@
   "counts": {
     "merged": 131,
     "rejected": 4,
-    "open": 2,
+    "open": 3,
     "contributors": 2,
-    "ideas_open": 3
+    "ideas_open": 2
   },
   "leaderboard": [
     {
       "login": "kongeskog",
       "merged": 124,
-      "attempts": 130,
+      "attempts": 131,
       "saved": 172458
     },
     {
@@ -96,11 +96,11 @@
     {
       "number": 239,
       "title": "Idea: merge(Nc/Uni/EvThm2): the two branches of a conditional are evaluated by one script",
-      "status": "open",
+      "status": "claimed",
       "author": "kongeskog",
-      "claimed_by": null,
-      "lease_expires": null,
-      "pr": null,
+      "claimed_by": "kongeskog",
+      "lease_expires": "2026-11-28T21:33:30Z",
+      "pr": 240,
       "result_delta": null,
       "created_at": "2026-11-28T18:32:23Z",
       "url": "https://github.com/kongeskog/formal-math/issues/239",
@@ -1570,6 +1570,93 @@
       "warnings": [
         "touches files reserved by idea #237 (claimed by @kongeskog): `vp-vnp/Nc/Uni/Bounds.lean`; coordinate there or expect to merge main after it lands"
       ]
+    },
+    {
+      "pr": 240,
+      "title": "merge(Nc/Uni/EvThm2): the two branches of a conditional are evaluated by one script",
+      "author": "kongeskog",
+      "head_sha": "7c7895df54dedb689ea7c102b7e73f094c3fceb8",
+      "base_sha": null,
+      "status": "verifying",
+      "created_at": "2026-11-28T18:33:35Z",
+      "decided_at": null,
+      "metrics": null,
+      "base_metrics": null,
+      "delta": null,
+      "gates": [
+        {
+          "key": "format",
+          "label": "Standard title and description",
+          "status": "pass"
+        },
+        {
+          "key": "frozen",
+          "label": "Frozen files untouched",
+          "status": "pending"
+        },
+        {
+          "key": "scope",
+          "label": "Changes stay in scope",
+          "status": "pending"
+        },
+        {
+          "key": "deny",
+          "label": "No banned constructs",
+          "status": "pending"
+        },
+        {
+          "key": "no_increase",
+          "label": "No more long lines or exceptions",
+          "status": "pending"
+        },
+        {
+          "key": "added_lines",
+          "label": "Added lines are clean",
+          "status": "pending"
+        },
+        {
+          "key": "deleted_names",
+          "label": "No deleted name still mentioned",
+          "status": "pending"
+        },
+        {
+          "key": "conduct",
+          "label": "Automation within the stated limits",
+          "status": "pending"
+        },
+        {
+          "key": "comments",
+          "label": "Added text within limits",
+          "status": "pending"
+        },
+        {
+          "key": "improves",
+          "label": "Score improves",
+          "status": "pending"
+        },
+        {
+          "key": "compiles",
+          "label": "Project compiles",
+          "status": "pending"
+        },
+        {
+          "key": "same_theorems",
+          "label": "Same theorems proved",
+          "status": "pending"
+        },
+        {
+          "key": "fresh",
+          "label": "Verified on current main",
+          "status": "pending"
+        }
+      ],
+      "idea": 239,
+      "url": "https://github.com/kongeskog/formal-math/pull/240",
+      "run_url": null,
+      "merge_sha": null,
+      "reason": null,
+      "technique": "merge",
+      "scope": "Nc/Uni/EvThm2"
     },
     {
       "pr": 238,

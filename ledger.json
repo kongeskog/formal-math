@@ -7,9 +7,13 @@
     "237": {
       "login": "kongeskog",
       "at": "2026-11-28T18:27:23Z"
+    },
+    "239": {
+      "login": "kongeskog",
+      "at": "2026-11-28T18:33:30Z"
     }
   },
-  "comments_seen_until": "2026-11-28T18:27:23Z",
+  "comments_seen_until": "2026-11-28T18:33:30Z",
   "dispatched": {},
   "lines": {},
   "line_bases": {},
@@ -35,6 +39,13 @@
       "on": [
         "236@38f83230b604b128ccc17f2ef2b5906f0d75e13c"
       ],
+      "contains": true,
+      "has_merged": null
+    },
+    "240@7c7895df54dedb689ea7c102b7e73f094c3fceb8": {
+      "at": "2026-11-28T18:34:37Z",
+      "names": null,
+      "on": [],
       "contains": true,
       "has_merged": null
     }
