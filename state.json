@@ -46,7 +46,7 @@
       }
     ]
   },
-  "updated_at": "2026-11-28T17:06:06.503201498Z",
+  "updated_at": "2026-11-28T17:07:44.620411517Z",
   "baseline": {
     "sha": "0b4130288a66fa4c0451f239ff9f7a3c236acc97",
     "at": "2026-11-24T00:00:46.348761212Z",
@@ -74,15 +74,15 @@
   "counts": {
     "merged": 129,
     "rejected": 4,
-    "open": 0,
+    "open": 1,
     "contributors": 2,
-    "ideas_open": 3
+    "ideas_open": 2
   },
   "leaderboard": [
     {
       "login": "kongeskog",
       "merged": 122,
-      "attempts": 126,
+      "attempts": 127,
       "saved": 168199
     },
     {
@@ -96,11 +96,11 @@
     {
       "number": 231,
       "title": "Idea: restructure(Paper/Prices): prices on finite subsets given on the whole set; a pointwise limit",
-      "status": "open",
+      "status": "claimed",
       "author": "kongeskog",
-      "claimed_by": null,
-      "lease_expires": null,
-      "pr": null,
+      "claimed_by": "kongeskog",
+      "lease_expires": "2026-11-28T20:06:40Z",
+      "pr": 232,
       "result_delta": null,
       "created_at": "2026-11-28T17:05:15Z",
       "url": "https://github.com/kongeskog/formal-math/issues/231",
@@ -1424,7 +1424,95 @@
       "scope": "*"
     }
   ],
-  "open": [],
+  "open": [
+    {
+      "pr": 232,
+      "title": "restructure(Paper/Prices): prices on finite subsets given on the whole set; a pointwise limit",
+      "author": "kongeskog",
+      "head_sha": "90321e6d8e6bd00417f22ff31f5052823a994457",
+      "base_sha": null,
+      "status": "verifying",
+      "created_at": "2026-11-28T17:06:44Z",
+      "decided_at": null,
+      "metrics": null,
+      "base_metrics": null,
+      "delta": null,
+      "gates": [
+        {
+          "key": "format",
+          "label": "Standard title and description",
+          "status": "pass"
+        },
+        {
+          "key": "frozen",
+          "label": "Frozen files untouched",
+          "status": "pending"
+        },
+        {
+          "key": "scope",
+          "label": "Changes stay in scope",
+          "status": "pending"
+        },
+        {
+          "key": "deny",
+          "label": "No banned constructs",
+          "status": "pending"
+        },
+        {
+          "key": "no_increase",
+          "label": "No more long lines or exceptions",
+          "status": "pending"
+        },
+        {
+          "key": "added_lines",
+          "label": "Added lines are clean",
+          "status": "pending"
+        },
+        {
+          "key": "deleted_names",
+          "label": "No deleted name still mentioned",
+          "status": "pending"
+        },
+        {
+          "key": "conduct",
+          "label": "Automation within the stated limits",
+          "status": "pending"
+        },
+        {
+          "key": "comments",
+          "label": "Added text within limits",
+          "status": "pending"
+        },
+        {
+          "key": "improves",
+          "label": "Score improves",
+          "status": "pending"
+        },
+        {
+          "key": "compiles",
+          "label": "Project compiles",
+          "status": "pending"
+        },
+        {
+          "key": "same_theorems",
+          "label": "Same theorems proved",
+          "status": "pending"
+        },
+        {
+          "key": "fresh",
+          "label": "Verified on current main",
+          "status": "pending"
+        }
+      ],
+      "idea": 231,
+      "url": "https://github.com/kongeskog/formal-math/pull/232",
+      "run_url": null,
+      "merge_sha": null,
+      "reason": null,
+      "technique": "restructure",
+      "scope": "Paper/Prices"
+    }
+  ],
   "top_files": [
     {
       "path": "vp-vnp/Paper/Tree.lean",
