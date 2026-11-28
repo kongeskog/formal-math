@@ -78,14 +78,9 @@ open Classical in
 C and the list kinds of roles that may occur in moves. An input word is cut into K consecutive parts of ℓ ≤ T symbols;
 ρ gives, for every node and side of a tape, the first and the last node that take the symbols of the node, n gives the
 numbers of units, o the outcomes, and grp says in which piece a node is. At the beginning a node holds at most load
-units. -/
+units. The code cb of the symbols by c bits is fixed with the automaton, before the constants. -/
 structure PieceCut (kinds : List (Σ L : G.Law A, L.Ro)) (mu : Nc.Letter S Unit Γ → Matrix Q Q A)
-    (v K T k C : ℕ) where
-  /-- bits for a symbol -/
-  c : ℕ
-  /-- the code of symbols -/
-  cb : Option Γ → Fin c → Bool
-  c_le : c ≤ C
+    {c : ℕ} (cb : Option Γ → Fin c → Bool) (v K T k C : ℕ) where
   /-- bits of a unit -/
   ub : ℕ
   ub_pos : 0 < ub
@@ -568,9 +563,10 @@ theorem prop_pieces {h : ℕ} [NeZero h] (VL : VLaws A (cNear (h := h)) (dNear (
     (hgain : 4 * (1 + 8 * VL.C₁) ≤ h) :
     ∃ a e : ℕ, 300 ≤ e ∧ ∀ (Γ S Q : Type) [Fintype Γ] [DecidableEq Γ] [Fintype S] [DecidableEq S] [Fintype Q] [DecidableEq Q]
       (mu : Nc.Letter S Unit Γ → Matrix Q Q A),
-      ∃ C v₀ : ℕ, ∀ v, v₀ ≤ v → ∃ K, v ^ e ≤ K ∧ K ≤ C * v ^ e ∧
-        ∀ T k, v ^ a ≤ T → 2 ≤ k → k ≤ v ^ 64 →
-          Nonempty (PieceCut (kindList A ((univ : Finset VL.Di).toList.map VL.L)) mu v K T k C) := by
+      ∃ (c : ℕ) (cb : Option Γ → Fin c → Bool) (C v₀ : ℕ), c ≤ C ∧
+        ∀ v, v₀ ≤ v → ∃ K, v ^ e ≤ K ∧ K ≤ C * v ^ e ∧ ∀ T k, v ^ a ≤ T → 2 ≤ k → k ≤ v ^ 64 →
+          Nonempty
+            (PieceCut (kindList A ((univ : Finset VL.Di).toList.map VL.L)) mu cb v K T k C) := by
   classical
   -- the tree theorem (thm:tree): towers for the nodes, then thin trees on one of them
   have he2 : 2 ≤ ee h := by
@@ -595,7 +591,7 @@ theorem prop_pieces {h : ℕ} [NeZero h] (VL : VLaws A (cNear (h := h)) (dNear (
   have hEe1 : 1 ≤ Ee := hEe ▸ Nat.one_le_pow _ _ (by omega)
   generalize hW : 18 * (C₀ + 1) * (4 * c + 5) * Ee = W
   generalize hC : W + C₀ + (1 + C₀ + 2 ^ ee h * Ee) + 16 * bY + c + 8 + (4 * c + 4) = C
-  refine ⟨C, 8 * c + 2 * σ + 16, fun v hv => ?_⟩
+  refine ⟨c, cb, C, 8 * c + 2 * σ + 16, by omega, fun v hv => ?_⟩
   have hv1 : 1 ≤ v := by omega
   refine ⟨v ^ e, le_rfl, Nat.le_mul_of_pos_left _ (by omega), fun T k hT hk hk' => ?_⟩
   generalize hK : v ^ e = K
@@ -672,9 +668,6 @@ theorem prop_pieces {h : ℕ} [NeZero h] (VL : VLaws A (cNear (h := h)) (dNear (
     (le_trans (by omega) (Nat.le_self_pow (show bY ≠ 0 by omega) v)) (hMN.trans (vp (by omega)))
     (hMv.trans (vp (by omega))) (b6.trans (vp (by omega))) hdY hin
   refine ⟨{
-    c := c
-    cb := cb
-    c_le := by omega
     ub := ub
     ub_pos := b1
     U0 := load

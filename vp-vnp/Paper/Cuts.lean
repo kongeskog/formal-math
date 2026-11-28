@@ -56,22 +56,20 @@ theorem thm_onecut {θ : List Bool → A} (hθ : Generates θ) {h : ℕ} [NeZero
   classical
   obtain ⟨S, Γ, Q, i1, i2, i3, i4, i5, i6, mu, i, e', b0, b1, CU, hCU⟩ := prop_universal θ hθ.1
   obtain ⟨a, e, he, hpieces⟩ := prop_pieces VL h3 hgain
-  obtain ⟨Cp, v₁, hP⟩ := hpieces Γ S Q mu
+  obtain ⟨c, cb, Cp, v₁, hcC, hP⟩ := hpieces Γ S Q mu
   generalize hkinds : Nc.Tow.kindList A ((univ : Finset VL.Di).toList.map VL.L) = kinds
   rw [hkinds] at hP
-  -- one evaluator for each code of symbols
-  choose GR κ hGR using fun (c : Fin (Cp + 1)) (cb : Option Γ → Fin c.1 → Bool) =>
-    Nc.Grp.exists_group (θ := θ) mu cb kinds (fun z q q' => hθ.2 _) (fun z _ i y h => hθ.2 _)
-  obtain ⟨Zg, hZg⟩ : ∃ Z, Z = ∑ c : Fin (Cp + 1), ∑ cb : Option Γ → Fin c.1 → Bool, ((GR c cb).code.size + κ c cb) :=
-    ⟨_, rfl⟩
+  -- the evaluator
+  obtain ⟨GROUP, κ', hG⟩ := Nc.Grp.exists_group (θ := θ) mu cb kinds (fun z q q' => hθ.2 _)
+    (fun z _ i y h => hθ.2 _)
   obtain ⟨ml, hml⟩ : ∃ m, m = (kinds.map fun L : (Σ L : Nc.G.Law A, L.Ro) =>
       Fintype.card L.1.Ro + Fintype.card L.1.Sl + Fintype.card L.1.Cn).sum := ⟨_, rfl⟩
   obtain ⟨cq, hcq⟩ : ∃ cq, ∀ q, (Nc.Grp.qn Q q : ℕ) ≤ cq :=
     ⟨univ.sup fun q => (Nc.Grp.qn Q q : ℕ), fun q => Finset.le_sup (f := fun q => (Nc.Grp.qn Q q : ℕ)) (Finset.mem_univ q)⟩
   generalize hb₁ : 3 * Cp + 3 * e + a + 8 = b₁
   generalize hC1 : Cp + 10 = C1
-  obtain ⟨Z, hZ⟩ : ∃ Z, Z = 20000 + Cp + Zg + ml + cq + Fintype.card S + Fintype.card Q + kinds.length + Nc.Dl.dealC +
-      16 * (CU + 1) + 3 * b₁ + 4 * Cp + 8 := ⟨_, rfl⟩
+  obtain ⟨Z, hZ⟩ : ∃ Z, Z = 20000 + Cp + GROUP.code.size + κ' + ml + cq + Fintype.card S +
+      Fintype.card Q + kinds.length + Nc.Dl.dealC + 16 * (CU + 1) + 3 * b₁ + 4 * Cp + 8 := ⟨_, rfl⟩
   obtain ⟨n1, hn1⟩ := poly_lg 1 C1
   refine ⟨a + e + 6 * b₁ + 400, 10 * C1, 2 ^ (Z + 1) + v₁ + n1,
     fun v hv τ s k τ' hτ hlτ hsτ hk hkv hτ' => ?_⟩
@@ -265,14 +263,14 @@ theorem thm_onecut {θ : List Bool → A} (hθ : Generates θ) {h : ℕ} [NeZero
     refine (Nat.div_mul_le_self _ _).trans ((Nat.mul_le_mul hKT hLm).trans (le_of_eq ?_))
     ring
   have hιK : ιb * k ≤ Cp * K := hιb ▸ Nat.div_mul_le_self _ _
-  have hnums : Nc.Dl.CutNums v K τ s k T ℓ pc.ub pc.load X Lc m pc.c ιb bd ev pc.num :=
+  have hnums : Nc.Dl.CutNums v K τ s k T ℓ pc.ub pc.load X Lc m c ιb bd ev pc.num :=
     { v_pos := hv1, m_ge := by omega, m_le := hmv, k_pos := hk, kK := hkv.trans ((vpow (by norm_num)).trans hvK),
       KT := hKT, ℓeq := hℓ, ub_pos := pc.ub_pos, ub_le := pc.unit_le.1.trans (Nat.le_succ T),
       lhub := by
         refine pc.unit_le.2.trans ?_
         rw [hL, Nat.mul_comm]
         exact Nat.mul_le_mul_right _ hLm
-      Lc_le := hLcm, c_le := by have := pc.c_le; omega, K_X := hKX, X_ge := hX1,
+      Lc_le := hLcm, c_le := by have := hcC; omega, K_X := hKX, X_ge := hX1,
       ιb_le := hιK.trans (Nat.mul_le_mul_right _ (by omega)),
       ιbX := by
         grw [← hιb, Nat.div_le_self, hKe]
@@ -303,26 +301,11 @@ theorem thm_onecut {θ : List Bool → A} (hθ : Generates θ) {h : ℕ} [NeZero
     have h1 := pc.tab.hnum y (n, o)
     simp only at h1
     omega
-  -- the evaluator of this code
-  obtain ⟨ci, hci⟩ : ∃ ci : Fin (Cp + 1), ci.1 = pc.c := ⟨⟨pc.c, Nat.lt_succ_of_le pc.c_le⟩, rfl⟩
-  obtain ⟨cb, hcb⟩ : ∃ cb : Option Γ → Fin ci.1 → Bool, cb = fun z j => pc.cb z (Fin.cast hci j) := ⟨_, rfl⟩
-  obtain ⟨GROUP, κ', hG, hsize⟩ : ∃ (GROUP : Fm) (κ' : ℕ),
-      Nc.Dl.GroupOK θ mu pc.cb kinds (fun z => (Nc.Grp.qn Q z : ℕ)) GROUP κ' ∧
-      GROUP.code.size + κ' ≤ Zg := by
-    obtain ⟨cn, hcn⟩ := ci
-    simp only at hci
-    subst hci
-    refine ⟨GR ⟨pc.c, hcn⟩ pc.cb, κ ⟨pc.c, hcn⟩ pc.cb, hGR ⟨pc.c, hcn⟩ pc.cb, ?_⟩
-    rw [hZg]
-    exact le_trans (Finset.single_le_sum (f := fun cb => (GR ⟨pc.c, hcn⟩ cb).code.size + κ ⟨pc.c, hcn⟩ cb)
-      (fun _ _ => Nat.zero_le _) (mem_univ pc.cb))
-      (Finset.single_le_sum (f := fun c : Fin (Cp + 1) => ∑ cb : Option Γ → Fin c.1 → Bool,
-        ((GR c cb).code.size + κ c cb)) (fun _ _ => Nat.zero_le _) (mem_univ (⟨pc.c, hcn⟩ : Fin (Cp + 1))))
   -- the program G
   have : Nonempty Q := ⟨i⟩
   obtain ⟨G, hGs, hcut⟩ := thm_onecut_program (θ := θ) (mu := mu) (i := i) (e := e') (b0 := b0) (b1 := b1) (τ := τ) (s := s)
     (X := X) (Lc := Lc) (bT := (Nc.Dl.bitsN Lc T).reverse) (bub := (Nc.Dl.bitsN Lc pc.ub).reverse)
-    (nub := Nc.Dl.bitsN Lc pc.ub) (nl := Nc.Dl.bitsN Lc ℓ) (ℓ := ℓ) (cb := pc.cb) (bd := bd) (ιb := ιb)
+    (nub := Nc.Dl.bitsN Lc pc.ub) (nl := Nc.Dl.bitsN Lc ℓ) (ℓ := ℓ) (cb := cb) (bd := bd) (ιb := ιb)
     (tB := 2 * (Lc + 1) * (T + pc.ub + 2) + ιb * T +
       (ev + ιb * pc.load) * (1000 * (pc.ub + Lc + 1)) + 1000 * X ^ 3)
     hK0 hG (fun z hz hpl => by
@@ -347,7 +330,7 @@ theorem thm_onecut {θ : List Bool → A} (hθ : Generates θ) {h : ℕ} [NeZero
         by_contra hlt
         rw [List.getElem?_eq_none (not_lt.1 hlt)] at h1
         simp at h1
-      omega) (by omega) hnums.mmX (by have := pc.c_le; omega) (fun q x ρ n o b g hx hn ho => by
+      omega) (by omega) hnums.mmX (by have := hcC; omega) (fun q x ρ n o b g hx hn ho => by
         have hι : (Nc.Grp.baseList (A' := pc.A') (pc.grp n o) g).length ≤ ιb := by
           refine le_trans (le_of_eq ?_) (hbase n o hn ho g)
           unfold Nc.Grp.baseList
@@ -355,7 +338,7 @@ theorem thm_onecut {θ : List Bool → A} (hθ : Generates θ) {h : ℕ} [NeZero
           congr 1
           ext p
           simp
-        have := Nc.Grp.script_time_le (qn := fun z => (Nc.Grp.qn Q z : ℕ)) (cb := pc.cb) (q := q)
+        have := Nc.Grp.script_time_le (qn := fun z => (Nc.Grp.qn Q z : ℕ)) (cb := cb) (q := q)
           (x := x) (ρ := ρ) (n := n) (o := o) (grp := pc.grp n o) (g := g) (key := Cd.key)
           (tg := tg) rfl rfl t3.le u3.le pc.ok hx hCd.key hSX
           (show K + K ≤ X by omega) hcR
