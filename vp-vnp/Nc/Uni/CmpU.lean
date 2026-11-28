@@ -149,7 +149,7 @@ theorem rk_eq (r : Rk K) : (rk r : List (Sy M K)) = .flag r.1 :: (r.2.map be ++ 
 def rm (r : Rk K) : List (Sy M K) := rw' r.1 (none :: r.2.map some)
 
 theorem rm_eq (r : Rk K) :
-    (rm r : List (Sy M K)) = .flag r.1 :: .mark :: (r.2.map be ++ [.dot]) := by
+    (rm r : List (Sy M K)) = Sy.flag r.1 :: Sy.mark :: (r.2.map be ++ [Sy.dot]) := by
   rw [rm, rw', List.map_cons, List.map_map]; rfl
 
 /-- The copy, written. -/
@@ -178,13 +178,13 @@ attribute [local simp] on emRd rk_eq rm_eq
 theorem runs_rdG : Runs (emRd : RdG (List (Bl K)) → Zc K → List (Sy M K)) (fun _ => (1 : A)) := by
   have h1 := (runs_rk (A := A) (M := M) (K := K) {cT} ⟨cT, by simp⟩).mul
     (((Runs.const (Z := Zc K) fun z =>
-      on {lsT, cF} [(Sy.flag false : Sy M K)] z ++ on {lsT} [.mark] z).mul
+      on {lsT, cF} [(Sy.flag false : Sy M K)] z ++ on {lsT} [Sy.mark] z).mul
     (Runs.wordstar {lsT, cF} ⟨lsT, by simp⟩ (be : Bl K → Sy M K))).mul
     (Runs.const (on {lsT, cF} [(Sy.dot : Sy M K)])))
   have h2 := (((Runs.pick (F := A) (Z := Zc K)
       (fun f : Bool => on {cT} [(Sy.flag f : Sy M K)]) (fun _ => 1)).mul
     (Runs.const (F := A) fun z =>
-      on {lsT, cF} [(Sy.flag true : Sy M K)] z ++ on {lsT} [.mark] z)).mul
+      on {lsT, cF} [(Sy.flag true : Sy M K)] z ++ on {lsT} [Sy.mark] z)).mul
     (Runs.wordstar (F := A) {lsT, cF, cT} ⟨lsT, by simp⟩ (be : Bl K → Sy M K))).mul
     (Runs.const (F := A) (on {lsT, cF, cT} [(Sy.dot : Sy M K)]))
   refine (h1.add h2).congr ⟨Sum.map (fun y => (y.1, (((), y.2), ()))) (fun y => (((y.1, ()), y.2), ())),
@@ -204,12 +204,12 @@ theorem runs_rdG : Runs (emRd : RdG (List (Bl K)) → Zc K → List (Sy M K)) (f
 /-- Emissions of the last reading with the comparison. -/
 def emCm (y : XG (List (Bl K))) : Zc K → List (Sy M K) := fun z =>
   on {lsT} ((PlG y).flatMap rm) z ++ on {cF} ((PlG y).flatMap rk) z ++
-    on {cT} ((QlG y).flatMap rk) z ++ on {lsT} [.bar] z
+    on {cT} ((QlG y).flatMap rk) z ++ on {lsT} [Sy.bar] z
 
 theorem runs_cm : Runs (emCm : XG (List (Bl K)) → Zc K → List (Sy M K)) (fun _ => (1 : A)) := by
   have hk := (runs_rdG (A := A) (M := M) (K := K)).kstar fun d => ⟨lsT, by simp⟩
   have h := (((Runs.const (Z := Zc K) fun z =>
-      on {lsT, cF} [(Sy.flag false : Sy M K)] z ++ on {lsT} [.mark] z).mul
+      on {lsT, cF} [(Sy.flag false : Sy M K)] z ++ on {lsT} [Sy.mark] z).mul
     (Runs.wordstar {lsT, cF} ⟨lsT, by simp⟩ (be : Bl K → Sy M K))).mul
     (Runs.const (on {lsT, cF} [(Sy.dot : Sy M K)]))).mul
     (hk.mul ((runs_rk {cT} ⟨cT, by simp⟩).mul (Runs.const (on {lsT} [(Sy.bar : Sy M K)]))))
