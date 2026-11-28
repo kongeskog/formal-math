@@ -203,14 +203,15 @@ theorem passes_iff {l : List (Rc n (Bl K))} (hl : l ≠ []) (k j : ℕ) (hjk : j
 structure IMU (x : XU M K) (w : List (Sy M K)) : Prop where
   ls : w ++ Sy.bar :: emU x lsF = emU x lsT
   bk : ∀ b, emU x (.tp (.bk b) false) = emU x (.tp (.bk b) true)
-  cm : ∀ k, emU x (.tp (.cm k) false) = emU x (.tp (.cm k) true)
+  cm : emU x (.tp .cm false) = emU x (.tp .cm true)
 
 theorem imu_iff {l : List (Rc n (Bl K))} (hl : l ≠ []) (x : XU M K) :
-    IMU x (encW (recs 0 l)) ↔ x.1 = canon l n 0 ∧ x.2.1 = finL l ∧ PlG x.2.2 = finL l ∧ QlG x.2.2 = finL l := by
-  have h0 := passes_iff hl n 0 (by omega) x.1 x.2.1
+    IMU x (encW (recs 0 l)) ↔ x.1 = canon l n 0 ∧ PlG x.2 = finL l ∧ QlG x.2 = finL l := by
+  have h0 := passes_iff hl n 0 (by omega) x.1 (PlG x.2)
   rw [show srt (bsl K) l 0 = l from rfl] at h0
   have e1 : (encW (recs 0 l) ++ Sy.bar :: emU x lsF = emU x lsT) ↔
-      (encW (recs 0 l) :: x.1.map fun p => cOut p.2) = (x.1.map fun p => encW (dIn p.1)) ++ [encW (fIn x.2.1)] := by
+      (encW (recs 0 l) :: x.1.map fun p => cOut p.2) =
+        (x.1.map fun p => encW (dIn p.1)) ++ [encW (fIn (PlG x.2))] := by
     rw [emU_lsF, emU_lsT, ← blocks_cons]
     constructor
     · intro h
@@ -247,29 +248,22 @@ theorem imu_iff {l : List (Rc n (Bl K))} (hl : l ≠ []) (x : XU M K) :
       · intro h
         rw [List.map_congr_left h]
     exact ⟨fun h p hp b => (e3 b).1 (h b) p hp, fun h b => (e3 b).2 fun p hp => h p hp b⟩
-  have e4 : (∀ k, emU x (.tp (.cm k) false) = emU x (.tp (.cm k) true)) ↔ x.2.1 = PlG x.2.2 ∧ x.2.1 = QlG x.2.2 := by
-    simp only [emU_cm_false, emU_cm_true]
-    constructor
-    · intro h
-      exact ⟨fOut_inj (encW_inj (h false)), fOut_inj (encW_inj (h true))⟩
-    · rintro ⟨h1, h2⟩ k
-      cases k
-      · simp only [Bool.false_eq_true, if_false]; rw [h1]
-      · simp only [if_true]; rw [h2]
+  have e4 : emU x (.tp .cm false) = emU x (.tp .cm true) ↔ PlG x.2 = QlG x.2 := by
+    rw [emU_cm, emU_cm]
+    exact ⟨fun h => fOut_inj (encW_inj h), congrArg fun l => encW (fOut l)⟩
   constructor
   · rintro ⟨h1, h2, h3⟩
     obtain ⟨a1, a2⟩ := h0.1 ⟨e1.1 h1, e2.1 h2⟩
-    obtain ⟨a3, a4⟩ := e4.1 h3
-    exact ⟨a1, a2, by rw [← a3, a2], by rw [← a4, a2]⟩
-  · rintro ⟨a1, a2, a3, a4⟩
+    exact ⟨a1, a2, (e4.1 h3).symm.trans a2⟩
+  · rintro ⟨a1, a2, a3⟩
     obtain ⟨b1, b2⟩ := h0.2 ⟨a1, a2⟩
-    exact ⟨e1.2 b1, e2.2 b2, e4.2 ⟨by rw [a2, a3], by rw [a2, a4]⟩⟩
+    exact ⟨e1.2 b1, e2.2 b2, e4.2 (a2.trans a3.symm)⟩
 
 theorem imu_unique {l : List (Rc n (Bl K))} (hl : l ≠ []) {x x' : XU M K} (h : IMU x (encW (recs 0 l)))
     (h' : IMU x' (encW (recs 0 l))) : x = x' := by
   rw [imu_iff hl] at h h'
-  refine Prod.ext (h.1.trans h'.1.symm) (Prod.ext (h.2.1.trans h'.2.1.symm) ?_)
-  exact cmpG_unique (h.2.2.1.trans h'.2.2.1.symm) (h.2.2.2.trans h'.2.2.2.symm)
+  exact Prod.ext (h.1.trans h'.1.symm)
+    (cmpG_unique (h.2.1.trans h'.2.1.symm) (h.2.2.trans h'.2.2.symm))
 
 theorem imu_exists {l : List (Rc n (Bl K))} (hl : l ≠ []) :
     (∃ x : XU M K, IMU x (encW (recs 0 l))) ↔ chk none (srt (bsl K) l n) := by
@@ -283,11 +277,11 @@ theorem imu_exists {l : List (Rc n (Bl K))} (hl : l ≠ []) :
   constructor
   · rintro ⟨x, h⟩
     rw [imu_iff hl] at h
-    exact ⟨x.2.2, h.2.2.1, h.2.2.2⟩
+    exact ⟨x.2, h.2.1, h.2.2⟩
   · rintro ⟨y, h2, h3⟩
-    refine ⟨(canon l n 0, finL l, y), ?_⟩
+    refine ⟨(canon l n 0, y), ?_⟩
     rw [imu_iff hl]
-    exact ⟨rfl, rfl, h2, h3⟩
+    exact ⟨rfl, h2, h3⟩
 
 /-- First the table, then the lookups: there is a run if and only if every lookup is in the table. -/
 theorem imu_table (T L : List (Fin n → Bl K)) (hT : T ≠ []) :

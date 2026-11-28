@@ -103,7 +103,7 @@ theorem emX_ls_false :
 theorem emX_bk (b : Bl K) (s : Bool) : emX P x (tp (.bk b) s) = emU x.2.2.2.2.2 (tp (.bk b) s) := by
   simp [flatMap_nil']
 
-theorem emX_cm (k s : Bool) : emX P x (tp (.cm k) s) = emU x.2.2.2.2.2 (tp (.cm k) s) := by
+theorem emX_cm (s : Bool) : emX P x (tp .cm s) = emU x.2.2.2.2.2 (tp .cm s) := by
   simp [flatMap_nil']
 
 theorem emX_inp : emX P x (.inp ()) = (x.2.2.1.flatMap fun s => (P.rd s.1).toList).map .bit := by
@@ -132,7 +132,7 @@ theorem mt_X (bits : List Bool) :
       have := h1 .lk
       rw [emX_lk_false, emX_lk_true] at this
       exact this.symm
-    refine ⟨fun i => ?_, ?_, ?_, ?_, hlk, ⟨?_, fun b => ?_, fun k => ?_⟩, ?_⟩
+    refine ⟨fun i => ?_, ?_, ?_, ?_, hlk, ⟨?_, fun b => ?_, ?_⟩, ?_⟩
     · have := h1 (.rg i)
       rw [emX_rg_false, emX_rg_true] at this
       exact bws_inj this
@@ -151,7 +151,7 @@ theorem mt_X (bits : List Bool) :
     · have := h1 (.bk b)
       rw [emX_bk, emX_bk] at this
       exact this
-    · have := h1 (.cm k)
+    · have := h1 .cm
       rw [emX_cm, emX_cm] at this
       exact this
     · have := h2 ()
@@ -168,7 +168,7 @@ theorem mt_X (bits : List Bool) :
       | lk => rw [emX_lk_false, emX_lk_true, h5]
       | ls => rw [emX_ls_false, emX_ls_true, h5, ← List.append_assoc, ← encW_append, h6]
       | bk b => rw [emX_bk, emX_bk, h7]
-      | cm k => rw [emX_cm, emX_cm, h8]
+      | cm => rw [emX_cm, emX_cm, h8]
     · rintro ⟨⟩
       rw [emX_inp, h9]
 

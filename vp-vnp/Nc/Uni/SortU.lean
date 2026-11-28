@@ -108,36 +108,4 @@ theorem runs_ps : Runs (emPs : Ps M K → Zc K → List (Sy M K)) (fun _ => (1 :
     fun p => ?_
   simp
 
-/-- Emissions of the last reading: the marks are in front and are dropped. -/
-def emFi (l : List (Bool × List (Bl K))) : Zc K → List (Sy M K) := fun z =>
-  (l.flatMap fun d => on {lsT} (rw' d.1 (none :: d.2.map some)) z ++
-    on {.tp (.cm false) false, .tp (.cm true) false} (rw' d.1 (d.2.map some)) z) ++ on {lsT} [Sy.bar] z
-
-theorem runs_fi : Runs (emFi : List (Bool × List (Bl K)) → Zc K → List (Sy M K)) (fun _ => (1 : A)) := by
-  have h1 := (((Runs.pick (F := A) (Z := Zc K)
-      (fun f : Bool => on {lsT, .tp (.cm false) false, .tp (.cm true) false} [(Sy.flag f : Sy M K)]) (fun _ => 1)).mul
-    (Runs.const (F := A) (on {lsT} [(Sy.mark : Sy M K)]))).mul
-    (Runs.wordstar (F := A) {lsT, .tp (.cm false) false, .tp (.cm true) false} ⟨lsT, by simp⟩ (be : Bl K → Sy M K))).mul
-    (Runs.const (F := A) (on {lsT, .tp (.cm false) false, .tp (.cm true) false} [(Sy.dot : Sy M K)]))
-  have h2 := h1.congr (em' := fun (d : Bool × List (Bl K)) z => on {lsT} (rw' d.1 (none :: d.2.map some)) z ++
-    on {.tp (.cm false) false, .tp (.cm true) false} (rw' d.1 (d.2.map some)) z) (wt' := fun _ => 1)
-    ⟨fun d => (((d.1, ()), d.2), ()), fun y => (y.1.1.1, y.1.2), fun d => rfl, fun y => rfl⟩ (fun d z => by
-      obtain ⟨f, w⟩ := d
-      have hw : (w.map some).map (ol : Option (Bl K) → Sy M K) = w.map be := by
-        rw [List.map_map]; rfl
-      simp only [Equiv.coe_fn_mk, rw', List.map_cons, hw]
-      by_cases h1 : z = lsT
-      · subst h1
-        simp
-      · by_cases h2 : z = .tp (.cm false) false
-        · subst h2
-          simp
-        · by_cases h3 : z = .tp (.cm true) false
-          · subst h3
-            simp
-          · simp [h1, h2, h3]) (fun d => by simp)
-  have h3 := (h2.kstar fun d => ⟨lsT, by simp [rw']⟩).mul
-    (Runs.const (Z := Zc K) (on {lsT} [(Sy.bar : Sy M K)]))
-  exact h3.congr ⟨fun l => (l, ()), Prod.fst, fun l => rfl, fun y => rfl⟩ (fun l z => rfl) fun l => by simp
-
 end Nc.Uni

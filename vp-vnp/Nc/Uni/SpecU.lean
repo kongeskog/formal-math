@@ -107,17 +107,17 @@ def fOut (l : List (Rk K)) : List (Bool × List (Option (Bl K))) := l.map fun r 
 noncomputable def cOut (m : Bl K → List (NB M K)) : List (Sy M K) := ((bsl K).flatMap m).map Subtype.val
 
 /-- Runs of the sort. -/
-abbrev XU (M K : Type) := List (Ps M K) × List (Rk K) × XG (List (Bl K))
+abbrev XU (M K : Type) := List (Ps M K) × XG (List (Bl K))
 
 /-- Emissions of the sort. -/
 noncomputable def emU (x : XU M K) : Zc K → List (Sy M K) := fun z =>
-  (x.1.flatMap fun p => emPs p z) ++ (emFi x.2.1 z ++ emCm x.2.2 z)
+  (x.1.flatMap fun p => emPs p z) ++ emCm x.2 z
 
 theorem runs_U : Runs (emU : XU M K → Zc K → List (Sy M K)) (fun _ => (1 : A)) := by
   have h := ((runs_ps (A := A) (M := M) (K := K)).kstar fun p => ⟨lsT, by
     intro h
     have := congrArg List.length h
-    simp [emPs, on, barSet] at this⟩).mul ((runs_fi).mul (runs_cm))
+    simp [emPs, on, barSet] at this⟩).mul (runs_cm)
   refine h.congr (Equiv.refl _) (fun y z => rfl) fun y => ?_
   simp
 
@@ -191,33 +191,32 @@ theorem emPs_bk_true (p : Ps M K) (b : Bl K) : emPs p (.tp (.bk b) true) = (p.2 
 theorem emPs_other (p : Ps M K) {z : Zc K} (h1 : z ≠ lsT) (h2 : z ≠ lsF) (h3 : ∀ b s, z ≠ .tp (.bk b) s) : emPs p z = [] := by
   simp [emPs, not_barSet, h1, h2, h3]
 
-theorem emFi_lsT (l : List (Rk K)) : (emFi l lsT : List (Sy M K)) = encW (fIn l) ++ [Sy.bar] := by
-  simp [emFi, fIn]
-
-theorem emFi_cm (l : List (Rk K)) (k : Bool) : (emFi l (.tp (.cm k) false) : List (Sy M K)) = encW (fOut l) := by
-  cases k <;> simp [emFi, fOut]
-
-theorem emFi_other (l : List (Rk K)) {z : Zc K} (h1 : z ≠ lsT) (h2 : ∀ k, z ≠ .tp (.cm k) false) :
-    (emFi l z : List (Sy M K)) = [] := by
-  simp [emFi, h1, h2]
+theorem rm_flatMap (l : List (Rk K)) : (l.flatMap rm : List (Sy M K)) = encW (fIn l) := by
+  rw [encW, fIn, List.flatMap_map]; rfl
 
 theorem rk_flatMap (l : List (Rk K)) : (l.flatMap rk : List (Sy M K)) = encW (fOut l) := by
   rw [encW, fOut, List.flatMap_map]; rfl
 
-theorem emCm_true (y : XG (List (Bl K))) (k : Bool) :
-    (emCm y (.tp (.cm k) true) : List (Sy M K)) = encW (fOut (if k then QlG y else PlG y)) := by
+theorem emCm_lsT (y : XG (List (Bl K))) :
+    (emCm y lsT : List (Sy M K)) = encW (fIn (PlG y)) ++ [Sy.bar] := by
+  -- `encW` is local simp here; keep it folded so `← rm_flatMap` can apply.
+  simp [emCm, -encW, ← rm_flatMap]
+
+theorem emCm_cm (y : XG (List (Bl K))) (k : Bool) :
+    (emCm y (.tp .cm k) : List (Sy M K)) = encW (fOut (bif k then QlG y else PlG y)) := by
   -- `encW` is local simp here; keep it folded so `← rk_flatMap` can apply.
   cases k <;> simp [emCm, -encW, ← rk_flatMap]
 
-theorem emCm_other (y : XG (List (Bl K))) {z : Zc K} (h : ∀ k, z ≠ .tp (.cm k) true) :
+theorem emCm_other (y : XG (List (Bl K))) {z : Zc K} (h1 : z ≠ lsT) (h : ∀ k, z ≠ .tp .cm k) :
     (emCm y z : List (Sy M K)) = [] := by
-  simp [emCm, h]
+  simp [emCm, h1, h]
 
 -- The parts of `emU`, and where the other parts are empty: used by every `emU_*` lemma.
-attribute [local simp] emU blocks emFi_other emCm_other emPs_other
+attribute [local simp] emU blocks emCm_other emPs_other
 
-theorem emU_lsT (x : XU M K) : emU x lsT = blocks Sy.bar (x.1.map (fun p => encW (dIn p.1)) ++ [encW (fIn x.2.1)]) := by
-  simp [emFi_lsT, emPs_lsT]
+theorem emU_lsT (x : XU M K) :
+    emU x lsT = blocks Sy.bar (x.1.map (fun p => encW (dIn p.1)) ++ [encW (fIn (PlG x.2))]) := by
+  simp [emCm_lsT, emPs_lsT]
 
 theorem emU_lsF (x : XU M K) : emU x lsF = blocks Sy.bar (x.1.map fun p => cOut p.2) := by
   simp [emPs_lsF]
@@ -230,15 +229,12 @@ theorem emU_bk_true (x : XU M K) (b : Bl K) :
     emU x (.tp (.bk b) true) = blocks Sy.bar (x.1.map fun p => (p.2 b).map Subtype.val) := by
   simp [emPs_bk_true]
 
-theorem emU_cm_false (x : XU M K) (k : Bool) : emU x (.tp (.cm k) false) = encW (fOut x.2.1) := by
-  simp [emFi_cm]
-
-theorem emU_cm_true (x : XU M K) (k : Bool) :
-    emU x (.tp (.cm k) true) = encW (fOut (if k then QlG x.2.2 else PlG x.2.2)) := by
-  simp [emCm_true]
+theorem emU_cm (x : XU M K) (k : Bool) :
+    emU x (.tp .cm k) = encW (fOut (bif k then QlG x.2 else PlG x.2)) := by
+  simp [emCm_cm]
 
 theorem emU_other (x : XU M K) {z : Zc K} (h1 : z ≠ lsT) (h2 : z ≠ lsF) (h3 : ∀ b s, z ≠ .tp (.bk b) s)
-    (h4 : ∀ k s, z ≠ .tp (.cm k) s) : emU x z = [] := by
+    (h4 : ∀ s, z ≠ .tp .cm s) : emU x z = [] := by
   simp [h1, h2, h3, h4]
 
 end Values
