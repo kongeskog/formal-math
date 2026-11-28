@@ -240,8 +240,8 @@ theorem piece_head {p : Fin P} (h : T.Head giv u M Y k p) : T.piece giv u M Y k 
   rw [piece, hd_head h]
 
 open Classical in
-/-- "A piece is a heavy node, or the subtree of a light node with a heavy parent", in the strength that is used: the
-piece g is a single node, or it lies below a light node. -/
+/-- "A piece is a heavy node, or the subtree of a light node with a heavy parent", in the strength
+that is used: the piece g is a single node, or it lies below a light node. -/
 theorem _root_.Paper.prop_pieces_shape (g : ℕ) (hne : ∃ p, T.piece giv u M Y k p = g) :
     ∃ x, (∀ p, T.piece giv u M Y k p = g → p = x) ∨
       (¬ T.Heavy giv u M Y k x ∧ ∀ p, T.piece giv u M Y k p = g → T.Below p x) := by
@@ -263,13 +263,15 @@ theorem piece_sum_le (f : Fin P → ℕ) (B : ℕ) (hB : ∀ p, f p ≤ B)
     ∑ p ∈ univ.filter (fun p => T.piece giv u M Y k p = g), f p ≤ B := by
   by_cases hne : ∃ p, T.piece giv u M Y k p = g
   · obtain ⟨x, h | ⟨hx, h⟩⟩ := prop_pieces_shape g hne
-    · refine (Finset.sum_le_sum_of_subset (t := {x}) fun p hp => mem_singleton.2 (h p (mem_filter.1 hp).2)).trans ?_
+    · refine (Finset.sum_le_sum_of_subset (t := {x}) fun p hp =>
+        mem_singleton.2 (h p (mem_filter.1 hp).2)).trans ?_
       rw [Finset.sum_singleton]
       exact hB x
     · refine le_trans ?_ (hl x hx)
       unfold below
       rw [← Finset.sum_filter]
-      exact Finset.sum_le_sum_of_subset fun p hp => mem_filter.2 ⟨mem_univ _, h p (mem_filter.1 hp).2⟩
+      exact Finset.sum_le_sum_of_subset fun p hp =>
+        mem_filter.2 ⟨mem_univ _, h p (mem_filter.1 hp).2⟩
   · rw [Finset.filter_false_of_mem fun p _ hp => hne ⟨p, hp⟩, Finset.sum_empty]
     exact Nat.zero_le _
 
