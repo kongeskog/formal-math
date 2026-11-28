@@ -18,67 +18,11 @@ open Finset Nc Nc.Price Nc.CaseI Ov
 
 section Steps
 
-/-! The steps of the proof of Lemma lem:convex: the new parties are placed at random by Proposition prop:extend, and
-Theorem thm:cn bounds how far they are from the midpoints. -/
+/-! The steps of the proof of Lemma lem:convex: the new parties are placed at random by Proposition
+prop:extend, in the form of `prop_random_spectral`, and Theorem thm:cn bounds how far they are from
+the midpoints. -/
 
-
-variable {K : Type} [Field K] {P Q : Type} [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-
-/-- Let σ l, with weights θ l ≥ 0 of sum 1, map new parties Q to the
-parties P. A spectral point F over P has an extension F' to P ⊕ Q that is, at every tensor, at most the weighted geometric mean of
-the values of F at the tensors with the legs moved by σ l. It has the same distances on P and the same value at a given
-tensor C over P. -/
-theorem exists_mix_spec_keep (F : Spec K P) (θ : Fin 2 → ℝ) (hθ : ∀ l, 0 ≤ θ l)
-    (hθ1 : ∑ l, θ l = 1) (σ : Fin 2 → Q → P) (C : Ten K P) (hC : 0 < F.F C) :
-    ∃ F' : Spec K (P ⊕ Q), (∀ t, F'.F t ≤ ∏ l, F.F (Ten.push (Sum.elim id (σ l)) t) ^ θ l) ∧
-      (∀ p p', F'.e (Sum.inl p) (Sum.inl p') = F.e p p') ∧ F'.F (Ten.push Sum.inl C) = F.F C := by
-  classical
-  set W : Ten K P := Ten.prod fun e : P × P => Ten.wire K 2 e.1 e.2 with hW
-  obtain ⟨F', hle, hWC⟩ := prop_extend (K := K) (Sum.inl : P → P ⊕ Q)
-    (fun l => Sum.elim id (σ l)) (fun l i => rfl) θ hθ hθ1 F (W * C)
-  -- on tensors over P the extension is not larger
-  have hA : ∀ A : Ten K P, 0 < F.F A → F'.F (Ten.push Sum.inl A) ≤ F.F A := by
-    intro A h0
-    refine (hle _).trans (le_of_eq ?_)
-    have h1 : ∀ l, F.F (Ten.push (Sum.elim id (σ l)) (Ten.push Sum.inl A)) = F.F A := by
-      intro l
-      have h := Ten.Equi.push_push (Sum.elim id (σ l)) (Sum.inl : P → P ⊕ Q) A
-      rw [show Sum.elim id (σ l) ∘ (Sum.inl : P → P ⊕ Q) = id from rfl] at h
-      exact F.congr (h.trans (Ten.Equi.push_id _))
-    simp only [h1]
-    rw [← Real.rpow_sum_of_pos h0, hθ1, Real.rpow_one]
-  have hW0 : 0 < F.F W := by
-    rw [hW, F.prod]
-    exact Finset.prod_pos fun e _ => by rw [F.wire_two]; positivity
-  rw [F'.congr (Ten.Equi.push_mul _ W C), F'.mul, F.mul] at hWC
-  have h1 := hA W hW0
-  have h2 := hA C hC
-  have h3 : 0 ≤ F'.F (Ten.push Sum.inl W) := F'.nonneg _
-  have h4 : 0 ≤ F'.F (Ten.push Sum.inl C) := F'.nonneg _
-  have hC' : F'.F (Ten.push Sum.inl C) = F.F C := by
-    refine le_antisymm h2 (not_lt.1 fun hlt => ?_)
-    have : F'.F (Ten.push Sum.inl W) * F'.F (Ten.push Sum.inl C) < F.F W * F.F C :=
-      lt_of_le_of_lt (mul_le_mul_of_nonneg_right h1 h4) (mul_lt_mul_of_pos_left hlt hW0)
-    exact this.ne hWC
-  have hW' : F'.F (Ten.push Sum.inl W) = F.F W := by
-    rw [hC'] at hWC
-    exact mul_right_cancel₀ hC.ne' hWC
-  refine ⟨F', hle, ?_, hC'⟩
-  have hle' : ∀ p p', F'.e (Sum.inl p) (Sum.inl p') ≤ F.e p p' := by
-    intro p p'
-    have h := hA (Ten.wire K 2 p p') (by rw [F.wire_two]; positivity)
-    rw [← F'.pull_F, (F'.pull _).wire_two, F'.pull_e, F.wire_two] at h
-    exact (Real.rpow_le_rpow_left_iff (by norm_num)).1 h
-  have hsum : ∑ e : P × P, F'.e (Sum.inl e.1) (Sum.inl e.2) = ∑ e : P × P, F.e e.1 e.2 := by
-    rw [← F'.pull_F, hW, (F'.pull _).prod, F.prod] at hW'
-    simp only [Spec.wire_two, Spec.pull_e] at hW'
-    rw [← Real.rpow_sum_of_pos (by norm_num), ← Real.rpow_sum_of_pos (by norm_num)] at hW'
-    have h2 := congrArg (Real.logb 2) hW'
-    rwa [Real.logb_rpow (by norm_num) (by norm_num), Real.logb_rpow (by norm_num) (by norm_num)]
-      at h2
-  intro p p'
-  exact (Finset.sum_eq_sum_iff_of_le (fun (e : P × P) _ => hle' e.1 e.2)).1 hsum (p, p')
-    (Finset.mem_univ _)
+variable {K : Type} [Field K]
 
 /-- Exponents: a power of two below the geometric mean of two powers of two. -/
 theorem le_mean_of_two_rpow_le {r s t : ℝ}
@@ -101,17 +45,14 @@ theorem exists_mix_hexp [Nonempty V] (F : Spec K V) (a b m : A → V) :
       (∀ x y, F'.e x y ≤
         (F.e (Sum.elim id a x) (Sum.elim id a y) + F.e (Sum.elim id b x) (Sum.elim id b y)) / 2) ∧
       hexp F' Sum.inr ≤ (hexp F a + hexp F b) / 2 := by
-  obtain ⟨F', hle, he, hC⟩ := exists_mix_spec_keep F (fun _ : Fin 2 => (1 / 2 : ℝ)) (fun _ => by norm_num)
-    (by norm_num) ![a, b] (Ten.push m (Ten.unit K A 2))
+  obtain ⟨F', hle, he, hd, hC⟩ := prop_random_spectral F (fun _ : Fin 2 => (1 / 2 : ℝ))
+    (fun _ => by norm_num) (by norm_num) ![a, b] (Ten.push m (Ten.unit K A 2))
     (lt_of_lt_of_le one_pos (F.one_le_unit m (by norm_num)))
-  refine ⟨F', he, ?_, fun x y => ?_, ?_⟩
+  refine ⟨F', he, ?_, fun x y => (hd x y).trans_eq ?_, ?_⟩
   · rw [← hexp_pull, hexp, hexp, Spec.pull_F, hC]
-  · have h := hle (Ten.wire K 2 x y)
-    rw [F'.wire_two] at h
-    refine le_mean_of_two_rpow_le (h.trans (le_of_eq ?_))
-    refine Finset.prod_congr rfl fun l _ => ?_
-    rw [← F.pull_F, (F.pull _).wire_two, F.pull_e]
-    fin_cases l <;> rfl
+  · rw [Fin.sum_univ_two]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
+    ring
   · have h := hle (Ten.push Sum.inr (Ten.unit K A 2))
     rw [unit_two_eq_rpow_hexp] at h
     refine le_mean_of_two_rpow_le (h.trans (le_of_eq ?_))

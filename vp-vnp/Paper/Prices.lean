@@ -121,17 +121,23 @@ section Spectral
 
 variable {P Q : Type} [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
 
-/-- Proof of Proposition prop:random, the finite case for w = d_φ: "Let C be the product of all wires ⟨2⟩_uv with u, v ∈ Y, and
-apply Proposition prop:extend. For every pair e of Y ∪ Q we obtain d_φ′(e) ≤ ∑ θ_l d_φ(π_l e). On Y we have d_φ′ ≤ d_φ with
-equality for the sum over all pairs, hence equality for each." -/
+/-- Proof of Proposition prop:random, the finite case for w = d_φ: "Let C be the product of all
+wires ⟨2⟩_uv with u, v ∈ Y, and apply Proposition prop:extend. For every pair e of Y ∪ Q we obtain
+d_φ′(e) ≤ ∑ θ_l d_φ(π_l e). On Y we have d_φ′ ≤ d_φ with equality for the sum over all pairs, hence
+equality for each." Proposition prop:extend is applied to the product of these wires and of one
+more tensor C over P with φ(C) > 0, so that φ′ also keeps the value at C (Lemma lem:convex needs
+this for a unit tensor); and the bound for all tensors, of which the one for pairs is a case, is
+stated too. -/
 theorem prop_random_spectral (F : Spec K P) {m : ℕ} (θ : Fin m → ℝ) (hθ : ∀ l, 0 ≤ θ l)
-    (hθ1 : ∑ l, θ l = 1) (σ : Fin m → Q → P) :
-    ∃ F' : Spec K (P ⊕ Q), (∀ p p', F'.e (Sum.inl p) (Sum.inl p') = F.e p p') ∧
-      ∀ a b, F'.e a b ≤ ∑ l, θ l * F.e (Sum.elim id (σ l) a) (Sum.elim id (σ l) b) := by
+    (hθ1 : ∑ l, θ l = 1) (σ : Fin m → Q → P) (C : Ten K P) (hC : 0 < F.F C) :
+    ∃ F' : Spec K (P ⊕ Q), (∀ t, F'.F t ≤ ∏ l, F.F (Ten.push (Sum.elim id (σ l)) t) ^ θ l) ∧
+      (∀ p p', F'.e (Sum.inl p) (Sum.inl p') = F.e p p') ∧
+      (∀ a b, F'.e a b ≤ ∑ l, θ l * F.e (Sum.elim id (σ l) a) (Sum.elim id (σ l) b)) ∧
+      F'.F (Ten.push Sum.inl C) = F.F C := by
   classical
-  obtain ⟨F', hle, hC⟩ := prop_extend (K := K) (Sum.inl : P → P ⊕ Q)
-    (fun l => Sum.elim id (σ l)) (fun l i => rfl) θ hθ hθ1 F
-    (Ten.prod fun e : P × P => Ten.wire K 2 e.1 e.2)
+  set W : Ten K P := Ten.prod fun e : P × P => Ten.wire K 2 e.1 e.2 with hW
+  obtain ⟨F', hle, hWC⟩ := prop_extend (K := K) (Sum.inl : P → P ⊕ Q)
+    (fun l => Sum.elim id (σ l)) (fun l i => rfl) θ hθ hθ1 F (W * C)
   have hb : ∀ a b, F'.e a b ≤ ∑ l, θ l * F.e (Sum.elim id (σ l) a) (Sum.elim id (σ l) b) := by
     intro a b
     have h1 := hle (Ten.wire K 2 a b)
@@ -148,23 +154,49 @@ theorem prop_random_spectral (F : Spec K P) {m : ℕ} (θ : Fin m → ℝ) (hθ 
       rw [← Real.rpow_mul (by norm_num), mul_comm]
     rw [h3] at h1
     exact (Real.rpow_le_rpow_left_iff (by norm_num)).1 h1
-  refine ⟨F', ?_, hb⟩
+  -- on tensors over P the extension is not larger
+  have hA : ∀ A : Ten K P, 0 < F.F A → F'.F (Ten.push Sum.inl A) ≤ F.F A := by
+    intro A h0
+    refine (hle _).trans (le_of_eq ?_)
+    have h1 : ∀ l, F.F (Ten.push (Sum.elim id (σ l)) (Ten.push Sum.inl A)) = F.F A := by
+      intro l
+      have h := Ten.Equi.push_push (Sum.elim id (σ l)) (Sum.inl : P → P ⊕ Q) A
+      rw [show Sum.elim id (σ l) ∘ (Sum.inl : P → P ⊕ Q) = id from rfl] at h
+      exact F.congr (h.trans (Ten.Equi.push_id _))
+    simp only [h1]
+    rw [← Real.rpow_sum_of_pos h0, hθ1, Real.rpow_one]
+  have hW0 : 0 < F.F W := by
+    rw [hW, F.prod]
+    exact Finset.prod_pos fun e _ => by rw [F.wire_two]; positivity
+  rw [F'.congr (Ten.Equi.push_mul _ W C), F'.mul, F.mul] at hWC
+  have h1 := hA W hW0
+  have h2 := hA C hC
+  have h3 : 0 ≤ F'.F (Ten.push Sum.inl W) := F'.nonneg _
+  have h4 : 0 ≤ F'.F (Ten.push Sum.inl C) := F'.nonneg _
+  have hC' : F'.F (Ten.push Sum.inl C) = F.F C := by
+    refine le_antisymm h2 (not_lt.1 fun hlt => ?_)
+    have : F'.F (Ten.push Sum.inl W) * F'.F (Ten.push Sum.inl C) < F.F W * F.F C :=
+      lt_of_le_of_lt (mul_le_mul_of_nonneg_right h1 h4) (mul_lt_mul_of_pos_left hlt hW0)
+    exact this.ne hWC
+  have hW' : F'.F (Ten.push Sum.inl W) = F.F W := by
+    rw [hC'] at hWC
+    exact mul_right_cancel₀ hC.ne' hWC
+  refine ⟨F', hle, ?_, hb, hC'⟩
   have hle' : ∀ p p', F'.e (Sum.inl p) (Sum.inl p') ≤ F.e p p' := by
     intro p p'
     refine (hb (Sum.inl p) (Sum.inl p')).trans (le_of_eq ?_)
     simp only [Sum.elim_inl, id]
     rw [← Finset.sum_mul, hθ1, one_mul]
   have hsum : ∑ e : P × P, F'.e (Sum.inl e.1) (Sum.inl e.2) = ∑ e : P × P, F.e e.1 e.2 := by
-    rw [← F'.pull_F, (F'.pull _).prod, F.prod] at hC
-    simp only [Spec.wire_two, Spec.pull_e] at hC
-    rw [← Real.rpow_sum_of_pos (by norm_num), ← Real.rpow_sum_of_pos (by norm_num)] at hC
-    have h2 := congrArg (Real.logb 2) hC
+    rw [← F'.pull_F, hW, (F'.pull _).prod, F.prod] at hW'
+    simp only [Spec.wire_two, Spec.pull_e] at hW'
+    rw [← Real.rpow_sum_of_pos (by norm_num), ← Real.rpow_sum_of_pos (by norm_num)] at hW'
+    have h2 := congrArg (Real.logb 2) hW'
     rwa [Real.logb_rpow (by norm_num) (by norm_num), Real.logb_rpow (by norm_num) (by norm_num)]
       at h2
   intro p p'
-  have h1 := (Finset.sum_eq_sum_iff_of_le
-    (fun (e : P × P) _ => hle' e.1 e.2)).1 hsum (p, p') (Finset.mem_univ _)
-  exact h1
+  exact (Finset.sum_eq_sum_iff_of_le (fun (e : P × P) _ => hle' e.1 e.2)).1 hsum (p, p')
+    (Finset.mem_univ _)
 
 end Spectral
 
@@ -204,7 +236,8 @@ theorem prop_random_limit {P Q : Type} [Fintype P] [DecidableEq P] [Fintype Q] [
     linarith [Nat.cast_nonneg (α := ℝ) n]
   -- w is s·d_φ up to 1/(n+1)
   choose φ s hs hφ using fun n : ℕ => hw.exists_spec (id : P → P) (hpos n)
-  choose φ' h1 h2 using fun n => prop_random_spectral (φ n) θ hθ hθ1 σ
+  choose φ' h0 h1 h2 h3 using fun n => prop_random_spectral (φ n) θ hθ hθ1 σ 1
+    (by rw [Spec.one]; exact one_pos)
   let B : P ⊕ Q → P ⊕ Q → ℝ := fun a b => ∑ l, θ l * w (Sum.elim id (σ l) a) (Sum.elim id (σ l) b)
   let d : ℕ → P ⊕ Q → P ⊕ Q → ℝ := fun n a b => s n * (φ' n).e a b
   have hd : ∀ n, IsPrice K (d n) := fun n => (isPrice_spec (φ' n)).smul (hs n)
