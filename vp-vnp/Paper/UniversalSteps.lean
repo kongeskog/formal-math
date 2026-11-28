@@ -53,7 +53,7 @@ theorem prop_universal_automaton {S₀ : Series A (Zc K × Sy M K)}
         have := hb st hst i
         simpa [σi] using this)
       exact ⟨x, fun _ => hx⟩
-    · exact ⟨([], [], [], ([], []), [], ([], [], ([], [], (false, [])))), fun h => absurd h htr⟩
+    · exact ⟨([], [], [], ([], []), [], ([], ([], [], (false, [])))), fun h => absurd h htr⟩
   choose f hf using hex
   have hinj : ∀ tr ∈ R, ∀ tr' ∈ R, f tr = f tr' → tr = tr' := by
     intro tr htr tr' htr' e

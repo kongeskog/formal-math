@@ -145,10 +145,17 @@ def rk (r : Rk K) : List (Sy M K) := rw' r.1 (r.2.map some)
 theorem rk_eq (r : Rk K) : (rk r : List (Sy M K)) = .flag r.1 :: (r.2.map be ++ [.dot]) := by
   rw [rk, rw', List.map_map]; rfl
 
-/-- The first copy. -/
-abbrev cP : Zc K := .tp (.cm false) true
-/-- The second copy. -/
-abbrev cQ : Zc K := .tp (.cm true) true
+/-- The word of a record on the list in the end: the mark is in front. -/
+def rm (r : Rk K) : List (Sy M K) := rw' r.1 (none :: r.2.map some)
+
+theorem rm_eq (r : Rk K) :
+    (rm r : List (Sy M K)) = Sy.flag r.1 :: Sy.mark :: (r.2.map be ++ [Sy.dot]) := by
+  rw [rm, rw', List.map_cons, List.map_map]; rfl
+
+/-- The copy, written. -/
+abbrev cF : Zc K := .tp .cm false
+/-- The copy, read. -/
+abbrev cT : Zc K := .tp .cm true
 
 theorem runs_rk (zs : Finset (Zc K)) (hz : zs.Nonempty) :
     Runs (fun r : Rk K => on zs (rk r : List (Sy M K))) (fun _ => (1 : A)) := by
@@ -160,60 +167,61 @@ theorem runs_rk (zs : Finset (Zc K)) (hz : zs.Nonempty) :
     rfl
   · simp
 
-/-- Emissions of a round. -/
-def emRd (d : RdG (List (Bl K))) : Zc K → List (Sy M K) := fun z => on {cP} (rk d.snd) z ++ on {cQ} (rk d.fst) z
+/-- Emissions of a round: the next record is read on the list and written to the copy, the record
+before it is read on the copy. -/
+def emRd (d : RdG (List (Bl K))) : Zc K → List (Sy M K) := fun z =>
+  on {lsT} (rm d.snd) z ++ on {cF} (rk d.snd) z ++ on {cT} (rk d.fst) z
 
 -- What `on` means and what a read emits: the tape cases of the proofs below.
-attribute [local simp] on emRd rk_eq
+attribute [local simp] on emRd rk_eq rm_eq
 
 theorem runs_rdG : Runs (emRd : RdG (List (Bl K)) → Zc K → List (Sy M K)) (fun _ => (1 : A)) := by
-  have h1 := (runs_rk (A := A) (M := M) (K := K) {cQ} ⟨cQ, by simp⟩).mul
-    (((Runs.const (Z := Zc K) (on {cP} [(Sy.flag false : Sy M K)])).mul
-    (Runs.wordstar {cP} ⟨cP, by simp⟩ (be : Bl K → Sy M K))).mul
-    (Runs.const (on {cP} [(Sy.dot : Sy M K)])))
-  have h2 := (((Runs.pick (F := A) (Z := Zc K) (fun f : Bool => on {cQ} [(Sy.flag f : Sy M K)]) (fun _ => 1)).mul
-    (Runs.const (F := A) (on {cP} [(Sy.flag true : Sy M K)]))).mul
-    (Runs.wordstar (F := A) {cP, cQ} ⟨cP, by simp⟩ (be : Bl K → Sy M K))).mul
-    (Runs.const (F := A) (on {cP, cQ} [(Sy.dot : Sy M K)]))
+  have h1 := (runs_rk (A := A) (M := M) (K := K) {cT} ⟨cT, by simp⟩).mul
+    (((Runs.const (Z := Zc K) fun z =>
+      on {lsT, cF} [(Sy.flag false : Sy M K)] z ++ on {lsT} [Sy.mark] z).mul
+    (Runs.wordstar {lsT, cF} ⟨lsT, by simp⟩ (be : Bl K → Sy M K))).mul
+    (Runs.const (on {lsT, cF} [(Sy.dot : Sy M K)])))
+  have h2 := (((Runs.pick (F := A) (Z := Zc K)
+      (fun f : Bool => on {cT} [(Sy.flag f : Sy M K)]) (fun _ => 1)).mul
+    (Runs.const (F := A) fun z =>
+      on {lsT, cF} [(Sy.flag true : Sy M K)] z ++ on {lsT} [Sy.mark] z)).mul
+    (Runs.wordstar (F := A) {lsT, cF, cT} ⟨lsT, by simp⟩ (be : Bl K → Sy M K))).mul
+    (Runs.const (F := A) (on {lsT, cF, cT} [(Sy.dot : Sy M K)]))
   refine (h1.add h2).congr ⟨Sum.map (fun y => (y.1, (((), y.2), ()))) (fun y => (((y.1, ()), y.2), ())),
     Sum.map (fun y => (y.1, y.2.1.2)) (fun y => (y.1.1.1, y.1.2)), fun y => ?_, fun y => ?_⟩
     (fun y z => ?_) fun y => ?_
   · rcases y with ⟨a, b⟩ | ⟨a, b⟩ <;> rfl
   · rcases y with ⟨a, b⟩ | ⟨a, b⟩ <;> rfl
   · rcases y with ⟨a, b⟩ | ⟨a, b⟩
-    · simp only [Equiv.coe_fn_mk, Sum.map_inl, Sum.elim_inl, emRd, RdG.fst, RdG.snd, rk_eq]
-      by_cases hz : z = cP
+    all_goals
+      simp only [Equiv.coe_fn_mk, Sum.map_inl, Sum.map_inr, Sum.elim_inl, Sum.elim_inr, emRd,
+        RdG.fst, RdG.snd, rk_eq, rm_eq]
+      by_cases hz : z = lsT
       · subst hz; simp
-      · simp [hz]
-    · simp only [Equiv.coe_fn_mk, Sum.map_inr, Sum.elim_inr, emRd, RdG.fst, RdG.snd, rk_eq]
-      by_cases hz : z = cP
-      · subst hz; simp
-      · by_cases hz' : z = cQ
-        · subst hz'; simp
-        · simp [hz, hz']
+      · by_cases hz' : z = cF <;> by_cases hz'' : z = cT <;> simp [hz, hz', hz'']
   · rcases y with ⟨a, b⟩ | ⟨a, b⟩ <;> simp
 
-/-- Emissions of the comparison. -/
+/-- Emissions of the last reading with the comparison. -/
 def emCm (y : XG (List (Bl K))) : Zc K → List (Sy M K) := fun z =>
-  on {cP} ((PlG y).flatMap rk) z ++ on {cQ} ((QlG y).flatMap rk) z
+  on {lsT} ((PlG y).flatMap rm) z ++ on {cF} ((PlG y).flatMap rk) z ++
+    on {cT} ((QlG y).flatMap rk) z ++ on {lsT} [Sy.bar] z
 
 theorem runs_cm : Runs (emCm : XG (List (Bl K)) → Zc K → List (Sy M K)) (fun _ => (1 : A)) := by
-  have hk := (runs_rdG (A := A) (M := M) (K := K)).kstar fun d => ⟨cP, by simp⟩
-  have h := (((Runs.const (Z := Zc K) (on {cP} [(Sy.flag false : Sy M K)])).mul
-    (Runs.wordstar {cP} ⟨cP, by simp⟩ (be : Bl K → Sy M K))).mul
-    (Runs.const (on {cP} [(Sy.dot : Sy M K)]))).mul
-    (hk.mul (runs_rk {cQ} ⟨cQ, by simp⟩))
-  refine h.congr ⟨fun y => ((((), y.1), ()), y.2), fun y => (y.1.1.2, y.2), fun y => rfl, fun y => rfl⟩
-    (fun y z => ?_) fun y => ?_
+  have hk := (runs_rdG (A := A) (M := M) (K := K)).kstar fun d => ⟨lsT, by simp⟩
+  have h := (((Runs.const (Z := Zc K) fun z =>
+      on {lsT, cF} [(Sy.flag false : Sy M K)] z ++ on {lsT} [Sy.mark] z).mul
+    (Runs.wordstar {lsT, cF} ⟨lsT, by simp⟩ (be : Bl K → Sy M K))).mul
+    (Runs.const (on {lsT, cF} [(Sy.dot : Sy M K)]))).mul
+    (hk.mul ((runs_rk {cT} ⟨cT, by simp⟩).mul (Runs.const (on {lsT} [(Sy.bar : Sy M K)]))))
+  refine h.congr ⟨fun y => ((((), y.1), ()), y.2.1, y.2.2, ()), fun y => (y.1.1.2, y.2.1, y.2.2.1),
+    fun y => rfl, fun y => rfl⟩ (fun y z => ?_) fun y => ?_
   · obtain ⟨w, ds, r⟩ := y
     simp only [Equiv.coe_fn_mk, emCm, PlG, QlG]
-    by_cases hz : z = cP
+    by_cases hz : z = lsT
     · subst hz
       simp [List.flatMap_map]
-    · by_cases hz' : z = cQ
-      · subst hz'
-        simp [List.flatMap_map]
-      · simp [hz, hz']
+    · by_cases hz' : z = cF <;> by_cases hz'' : z = cT <;>
+        simp [hz, hz', hz'', List.flatMap_map]
   · simp
 
 end Nc.Uni

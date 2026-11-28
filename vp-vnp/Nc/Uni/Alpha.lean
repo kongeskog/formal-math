@@ -70,7 +70,7 @@ def ol : Option (Bl K) → Sy M K
 theorem ol_inj : Function.Injective (ol : Option (Bl K) → Sy M K) := by
   rintro (_ | (a | a)) (_ | (b | b)) h <;> simp [ol, be] at h <;> simp [h]
 
-/-- Tapes: registers, modes, counter, fresh addresses, lookups, the list, buckets, copies. -/
+/-- Tapes: registers, modes, counter, fresh addresses, lookups, the list, buckets, the copy. -/
 inductive Tp (K : Type) where
   | rg (i : Fin 5)
   | md
@@ -79,7 +79,7 @@ inductive Tp (K : Type) where
   | lk
   | ls
   | bk (b : Bl K)
-  | cm (k : Bool)
+  | cm
   deriving DecidableEq, Fintype
 
 /-- Channels. -/

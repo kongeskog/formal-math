@@ -66,19 +66,19 @@ theorem sum_const_map {ι : Type*} (l : List ι) (f : ι → ℕ) (c : ℕ) (h :
     rw [List.map_cons, List.sum_cons, h i (by simp), ih fun i hi => h i (by simp [hi]), List.length_cons]
     ring
 
-/-- The lengths of the tapes of the sort: the list, a bucket, a copy. -/
+/-- The lengths of the tapes of the sort: the list, a bucket, the copy. -/
 theorem imu_length {n : ℕ} {l : List (Rc n (Bl K))} (hl : l ≠ []) {x : XU M K}
     (h : IMU x (encW (recs 0 l))) :
     (emU x lsT).length = (n + 1) * (l.length * (n + 3) + 1) ∧
       (∀ b, (emU x (.tp (.bk b) true)).length ≤ n * (l.length * (n + 3) + 1)) ∧
-      ∀ k, (emU x (.tp (.cm k) true)).length = l.length * (n + 2) := by
+      (emU x (.tp .cm true)).length = l.length * (n + 2) := by
   rw [imu_iff hl] at h
-  obtain ⟨h1, h2, h3, h4⟩ := h
+  obtain ⟨h1, h2, h3⟩ := h
   obtain ⟨c1, c2⟩ := canon_length (M := M) l n 0 (by omega)
   have hfin : (finL l).length = l.length := by
     rw [finL, List.length_map]
     exact length_srt mem_bsl bsl_nodup l n
-  refine ⟨?_, fun b => ?_, fun k => ?_⟩
+  refine ⟨?_, fun b => ?_, ?_⟩
   · have hsum := sum_const_map (canon l n 0 : List (Ps M K))
       (List.length ∘ fun p : Ps M K => (encW (dIn p.1) : List (Sy M K))) (l.length * (n + 3))
       (fun p hp => (c2 p hp).1)
@@ -96,12 +96,7 @@ theorem imu_length {n : ℕ} {l : List (Rc n (Bl K))} (hl : l ≠ []) {x : XU M 
     rw [List.length_map, c1, smul_eq_mul] at hsum
     rw [emU_bk_true, length_blocks, List.map_map, List.length_map, h1, c1, Nat.mul_add, Nat.mul_one]
     exact Nat.add_le_add_right hsum n
-  · rw [emU_cm_true]
-    have h7 : (if k then QlG x.2.2 else PlG x.2.2) = finL l := by
-      cases k
-      · simpa using h3
-      · simpa using h4
-    rw [h7, length_encW (n := n)]
+  · rw [emU_cm, cond_true, h3, length_encW (n := n)]
     · rw [fOut, List.length_map, hfin]
     · intro r hr
       obtain ⟨r', hr', rfl⟩ := List.mem_map.1 hr
@@ -179,7 +174,7 @@ theorem MX.total {x : XP P} {bits : List Bool} (hx : MX x bits) (s : Tp K) :
   | bk b =>
     rw [emX_bk]
     exact (e7 b).trans (Nat.mul_le_mul_right _ (Nat.le_succ _))
-  | cm k =>
+  | cm =>
     rw [emX_cm, e8]
     exact mul_le_tU le_rfl (by omega)
 

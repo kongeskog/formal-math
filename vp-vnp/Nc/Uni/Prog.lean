@@ -147,7 +147,7 @@ def emSt (x : P.Rl × List (Fin 9 → Bool)) : Zc K → List (Sy M K)
   | .tp .lk s => if s then [] else rec' true (P.lk x.1) (ldc P x.1 x.2)
   | .tp .ls s => if s then [] else rec' false (P.ak x.1) (alc P x.1 x.2)
   | .tp (.bk _) _ => []
-  | .tp (.cm _) _ => []
+  | .tp .cm _ => []
   | .inp _ => (P.rd x.1).toList.map .bit
 
 /-- Before the columns. -/
@@ -213,7 +213,7 @@ theorem runs_st : Runs (emSt P : P.Rl × List (Fin 9 → Bool) → Zc K → List
       · simp [flatMap_single', rec'_eq, alc, List.map_map, Function.comp_def]
       · simp
     | .tp (.bk b) s => simp
-    | .tp (.cm k) s => simp
+    | .tp .cm s => simp
     | .inp j => simp
   · simp
 
@@ -255,7 +255,7 @@ theorem runs_ed (mh : M) : Runs (emEd mh : List (Fin 5 → Bool) × List Bool �
     | .tp .lk s => simp
     | .tp .ls s => simp
     | .tp (.bk b) s => simp
-    | .tp (.cm k) s => simp
+    | .tp .cm s => simp
     | .inp j => simp
   · simp
 
