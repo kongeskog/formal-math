@@ -122,6 +122,7 @@ structure PieceCut (kinds : List (Σ L : G.Law A, L.Ro)) (mu : Nc.Letter S Unit 
   /-- every role at a move is from the fixed list, so its numbers of channels and slots are bounded -/
   kinds_mem : ∀ r : sys.R, ⟨sys.kind r.1, r.2⟩ ∈ kinds
   outcomes_le : Fintype.card sys.N ≤ v ^ C
+  units_le : Fintype.card (Uid (K + K) U0 sys.N U1) ≤ v ^ C
   num_le : num ≤ k * lg v ^ C
   blocks_le : ∀ n o, (∀ p, ∑ b, ((n p b).val + (n b p).val) ≤ load) → (∀ x, plan.good n o x) → ∀ g,
     (univ.filter fun p : Fin (K + K) => grp n o (Fin.castAdd A' p) = g).card * k ≤ C * K
@@ -641,10 +642,13 @@ theorem prop_pieces {h : ℕ} [NeZero h] (VL : VLaws A (cNear (h := h)) (dNear (
   have hKT : T ≤ K * T := Nat.le_mul_of_pos_left _ hK0
   have hL1 : 1 ≤ L ^ C₀ := Nat.one_le_pow _ _ (by omega)
   -- the program
-  have hNc : Fintype.card TT.sys.N ≤ ((K + K) * load) ^ C₀ := by
+  have hUc : Fintype.card (Uid (K + K) load TT.sys.N TT.U1) ≤ ((K + K) * load) ^ C₀ := by
     obtain ⟨-, -, -, -, -, -, -, -, -, d6, -⟩ := TT.computed
-    exact (Fintype.card_le_of_injective (fun ν => (Uid.new ν ⟨0, TT.U1_pos⟩ : Uid (K + K) load TT.sys.N TT.U1))
-      fun a b e => (Uid.new.inj e).1).trans d6
+    exact d6
+  have hNc : Fintype.card TT.sys.N ≤ ((K + K) * load) ^ C₀ :=
+    (Fintype.card_le_of_injective
+      (fun ν => (Uid.new ν ⟨0, TT.U1_pos⟩ : Uid (K + K) load TT.sys.N TT.U1))
+      fun a b e => (Uid.new.inj e).1).trans hUc
   have hMN : ((K + K) * load) ^ C₀ ≤ v ^ ((e + a' + 2) * C₀) := by
     rw [pow_mul]
     refine Nat.pow_le_pow_left ((Nat.mul_le_mul hMv b6).trans ?_) _
@@ -690,6 +694,7 @@ theorem prop_pieces {h : ℕ} [NeZero h] (VL : VLaws A (cNear (h := h)) (dNear (
     digits := ⟨g1, g2, g3, ?_⟩
     kinds_mem := fun r => ?_
     outcomes_le := hNc.trans (hMN.trans (vp (by omega)))
+    units_le := hUc.trans (hMN.trans (vp (by omega)))
     num_le := ?_
     blocks_le := fun n o hn hg g => ?_
     cut_le := fun n o hn hg g => ?_

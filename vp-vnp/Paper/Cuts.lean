@@ -170,17 +170,8 @@ theorem thm_onecut {θ : List Bool → A} (hθ : Generates θ) {h : ℕ} [NeZero
   have hK2 : K + K + 1 ≤ X :=
     (by omega : K + K + 1 ≤ v * K).trans
       ((Nat.mul_le_mul_left _ hKe).trans (cvX v _ le_rfl (by omega)))
-  have hcId : Fintype.card (Nc.G.Uid (K + K) pc.U0 pc.sys.N pc.U1) ≤ X := by
-    refine Nc.Dl.card_uid_le.trans ?_
-    have g1 : (K + K) * (K + K) * pc.U0 ≤ v ^ (b₁ - 1) := by
-      grw [show K + K ≤ v * K by omega, hKe, hU0]
-      exact (show _ = v ^ (2 * e + 4 + Cp) by ring).le.trans (vpow (by omega))
-    have g2 : Fintype.card pc.sys.N * pc.U1 ≤ v ^ (b₁ - 1) := by
-      grw [pc.outcomes_le, hU1, ← pow_add]
-      exact vpow (by omega)
-    calc _ ≤ v ^ (b₁ - 1) + v ^ (b₁ - 1) := Nat.add_le_add g1 g2
-      _ ≤ v * v ^ (b₁ - 1) := by rw [← Nat.two_mul]; exact Nat.mul_le_mul_right _ (by omega)
-      _ = X := by rw [← hX, ← pow_succ']; congr 1; omega
+  have hcId : Fintype.card (Nc.G.Uid (K + K) pc.U0 pc.sys.N pc.U1) ≤ X :=
+    pc.units_le.trans (vX _ (by omega))
   have hkind : ∀ r : pc.sys.R, ∃ t : ℕ, kinds[t]? = some ⟨pc.sys.kind r.1, r.2⟩ := fun r =>
     List.mem_iff_getElem?.1 (pc.kinds_mem r)
   choose tg htg using hkind
