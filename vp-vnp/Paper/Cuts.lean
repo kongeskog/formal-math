@@ -291,7 +291,8 @@ theorem thm_onecut {θ : List Bool → A} (hθ : Generates θ) {h : ℕ} [NeZero
     rw [← hbd, Nat.le_div_iff_mul_le (Nat.mul_pos pc.ub_pos (vpos 300)), ← Nat.mul_assoc, ← hL]
     exact pc.cut_le n o ((pc.tab_valid n).1 hn) hg g
   have hevle : ∀ n o, pc.tab.valid n → (∀ x, pc.plan.good n o x) → ∀ g,
-      Nc.Grp.evG n o (pc.grp n o) g + Nc.Grp.pdG pc.plan n o (pc.grp n o) g ≤ ev := fun n o hn hg g => by
+      Nc.Grp.evG n o (pc.grp n o) g + Nc.Grp.pdG pc.plan n o (pc.grp n o) g ≤ ev :=
+      fun n o hn hg g => by
     rw [← hev, Nat.le_div_iff_mul_le hubk, ← Nat.mul_assoc, ← hL]
     exact pc.all_le n o ((pc.tab_valid n).1 hn) hg g
   have hbase : ∀ n o, pc.tab.valid n → (∀ x, pc.plan.good n o x) → ∀ g,
@@ -322,8 +323,8 @@ theorem thm_onecut {θ : List Bool → A} (hθ : Generates θ) {h : ℕ} [NeZero
   obtain ⟨G, hGs, hcut⟩ := thm_onecut_program (θ := θ) (mu := mu) (i := i) (e := e') (b0 := b0) (b1 := b1) (τ := τ) (s := s)
     (X := X) (Lc := Lc) (bT := (Nc.Dl.bitsN Lc T).reverse) (bub := (Nc.Dl.bitsN Lc pc.ub).reverse)
     (nub := Nc.Dl.bitsN Lc pc.ub) (nl := Nc.Dl.bitsN Lc ℓ) (ℓ := ℓ) (cb := pc.cb) (bd := bd) (ιb := ιb)
-    (tB := 2 * (Lc + 1) * (T + pc.ub + 2) + ιb * T + (ev + ιb * pc.load) * (1000 * (pc.ub + Lc + 1)) +
-      1000 * X ^ 3)
+    (tB := 2 * (Lc + 1) * (T + pc.ub + 2) + ιb * T +
+      (ev + ιb * pc.load) * (1000 * (pc.ub + Lc + 1)) + 1000 * X ^ 3)
     hK0 hG (fun z hz hpl => by
       rw [t4]
       refine hCU τ z (K * T) hpl (le_trans ?_ hKTge)
@@ -354,8 +355,9 @@ theorem thm_onecut {θ : List Bool → A} (hθ : Generates θ) {h : ℕ} [NeZero
           congr 1
           ext p
           simp
-        have := Nc.Grp.script_time_le (qn := fun z => (Nc.Grp.qn Q z : ℕ)) (cb := pc.cb) (q := q) (x := x)
-          (ρ := ρ) (n := n) (o := o) (grp := pc.grp n o) (g := g) (key := Cd.key) (tg := tg) rfl rfl t3.le u3.le pc.ok hx hCd.key hSX
+        have := Nc.Grp.script_time_le (qn := fun z => (Nc.Grp.qn Q z : ℕ)) (cb := pc.cb) (q := q)
+          (x := x) (ρ := ρ) (n := n) (o := o) (grp := pc.grp n o) (g := g) (key := Cd.key)
+          (tg := tg) rfl rfl t3.le u3.le pc.ok hx hCd.key hSX
           (show K + K ≤ X by omega) hcR
           (fun r => (Fintype.card_subtype_le _).trans (by have := hlaw' r.1; omega))
           (fun r => (Fintype.card_subtype_le _).trans (by have := hlaw' r.1; omega)) hι hnums.ιbX
