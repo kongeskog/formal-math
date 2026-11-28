@@ -158,56 +158,45 @@ theorem EvOK.ite {a b c : Fm} {x : Tree} {la : List (Run A)} {L : Run A → List
         (List.mem_flatMap.2 ⟨r, hr, List.mem_map.2 ⟨s', hs', rfl⟩⟩)
       rw [cost_tick, cost_seq] at k2
       exact ⟨k1, by linarith⟩
-    by_cases ho : r.out = .nil
-    · have hkb : kb (decide (r.out ≠ .nil)) = .N := by simp [kb, ho]
-      rw [hkb] at hrec4
-      refine lstep ok4 (md := .I) rfl rfl rfl hrec4 .inn rfl (by simp) (by simp) rfl rfl ?_
-      have ok5 := ok4.nx (θ := θ) (.inl .inn) y1 y2 y3
-      have hq5 := hq4.mono (heap_nx (θ := θ) σ4 (.inl .inn) y1 y2 y3)
-      set σ5 := nx θ σ4 (.inl .inn) y1 y2 y3 with hσ5
+    obtain ⟨bv, hbv⟩ : ∃ bv, bv = decide (r.out ≠ .nil) := ⟨_, rfl⟩
+    rw [← hbv] at hrec4
+    cases bv
+    case' false =>
+      have ih := ihc r hr (by simpa using hbv)
+      let test := Ra.inn
+      let readMode : Md (Nm supp) := .I2
+      let readBranch := Ra.i2
+      let branch := a'.tl.tl
+    case' true =>
+      have ih := ihb r hr (by simpa using hbv)
+      let test := Ra.ic
+      let readMode : Md (Nm supp) := .I1
+      let readBranch := Ra.i1
+      let branch := a'.tl.hd
+    -- both: test the value, load the pair of the branches, evaluate the chosen one
+    all_goals
+      refine lstep ok4 (md := .I) rfl rfl rfl hrec4 test rfl (by simp) (by simp) rfl rfl ?_
+      have ok5 := ok4.nx (θ := θ) (.inl test) y1 y2 y3
+      have hq5 := hq4.mono (heap_nx (θ := θ) σ4 (.inl test) y1 y2 y3)
+      set σ5 := nx θ σ4 (.inl test) y1 y2 y3 with hσ5
       obtain ⟨z1, z2, z3, hrec5, hz1, hz2⟩ := hq5.load ok5
       generalize decide (a'.tl ≠ .nil) = bu at hrec5
-      refine lstep ok5 (md := .I2) rfl rfl rfl hrec5 (.i2 bu) (by cases bu <;> rfl) (by simp)
-        (by simp) rfl rfl ?_
-      have hh6 : σ.heap ⊆ (nx θ σ5 (.inl (.i2 bu)) z1 z2 z3).heap :=
+      refine lstep ok5 (md := readMode) rfl rfl rfl hrec5 (readBranch bu) (by cases bu <;> rfl)
+        (by simp [readMode]) (by simp [readMode]) rfl rfl ?_
+      have hh6 : σ.heap ⊆ (nx θ σ5 (.inl (readBranch bu)) z1 z2 z3).heap :=
         fun _ hc => heap_nx _ _ _ _ _ (heap_nx _ _ _ _ _ (hh4 hc))
-      refine (ihc r hr ho (nx θ σ5 (.inl (.i2 bu)) z1 z2 z3) ⟨ok5.nx _ _ _ _, rfl,
-        ⟨a'.tl.tl, hz2.mono (heap_nx _ _ _ _ _), rfl⟩, ?_⟩ (fun s' => m ((r.seq s').tick s'.out))
-        (fun s' => Bd ((r.seq s').tick s'.out)) (B - Cc supp * r.cost - Cc supp) ?_).mono (by linarith)
+      refine (ih (nx θ σ5 (.inl (readBranch bu)) z1 z2 z3) ⟨ok5.nx _ _ _ _, rfl,
+        ⟨branch, by apply Rep.mono (heap_nx _ _ _ _ _); assumption, rfl⟩, ?_⟩
+        (fun s' => m ((r.seq s').tick s'.out)) (fun s' => Bd ((r.seq s').tick s'.out))
+        (B - Cc supp * r.cost - Cc supp) ?_).mono (by linarith)
       · change Rep _ (σ2.regs 2) x
         rw [hr2]
         exact hx.mono hh6
       · intro s' hs'
         obtain ⟨k1, k2⟩ := hks s' hs'
         refine ⟨?_, k2⟩
-        have e1 : (nx θ σ5 (.inl (.i2 bu)) z1 z2 z3).regs 3 = σ.regs 3 := hr3
-        have e2 : (nx θ σ5 (.inl (.i2 bu)) z1 z2 z3).inp = σ.inp := by
-          rw [inpA, inpA, hi4]
-        rw [e1, e2]
-        exact k1.heap hh6
-    · have hkb : kb (decide (r.out ≠ .nil)) = .C := by simp [kb, ho]
-      rw [hkb] at hrec4
-      refine lstep ok4 (md := .I) rfl rfl rfl hrec4 .ic rfl (by simp) (by simp) rfl rfl ?_
-      have ok5 := ok4.nx (θ := θ) (.inl .ic) y1 y2 y3
-      have hq5 := hq4.mono (heap_nx (θ := θ) σ4 (.inl .ic) y1 y2 y3)
-      set σ5 := nx θ σ4 (.inl .ic) y1 y2 y3 with hσ5
-      obtain ⟨z1, z2, z3, hrec5, hz1, hz2⟩ := hq5.load ok5
-      generalize decide (a'.tl ≠ .nil) = bu at hrec5
-      refine lstep ok5 (md := .I1) rfl rfl rfl hrec5 (.i1 bu) (by cases bu <;> rfl) (by simp)
-        (by simp) rfl rfl ?_
-      have hh6 : σ.heap ⊆ (nx θ σ5 (.inl (.i1 bu)) z1 z2 z3).heap :=
-        fun _ hc => heap_nx _ _ _ _ _ (heap_nx _ _ _ _ _ (hh4 hc))
-      refine (ihb r hr ho (nx θ σ5 (.inl (.i1 bu)) z1 z2 z3) ⟨ok5.nx _ _ _ _, rfl,
-        ⟨a'.tl.hd, hz1.mono (heap_nx _ _ _ _ _), rfl⟩, ?_⟩ (fun s' => m ((r.seq s').tick s'.out))
-        (fun s' => Bd ((r.seq s').tick s'.out)) (B - Cc supp * r.cost - Cc supp) ?_).mono (by linarith)
-      · change Rep _ (σ2.regs 2) x
-        rw [hr2]
-        exact hx.mono hh6
-      · intro s' hs'
-        obtain ⟨k1, k2⟩ := hks s' hs'
-        refine ⟨?_, k2⟩
-        have e1 : (nx θ σ5 (.inl (.i1 bu)) z1 z2 z3).regs 3 = σ.regs 3 := hr3
-        have e2 : (nx θ σ5 (.inl (.i1 bu)) z1 z2 z3).inp = σ.inp := by
+        have e1 : (nx θ σ5 (.inl (readBranch bu)) z1 z2 z3).regs 3 = σ.regs 3 := hr3
+        have e2 : (nx θ σ5 (.inl (readBranch bu)) z1 z2 z3).inp = σ.inp := by
           rw [inpA, inpA, hi4]
         rw [e1, e2]
         exact k1.heap hh6
