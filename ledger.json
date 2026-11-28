@@ -1,9 +1,5 @@
 {
   "claims": {
-    "233": {
-      "login": "kongeskog",
-      "at": "2026-11-28T17:59:41Z"
-    },
     "235": {
       "login": "kongeskog",
       "at": "2026-11-28T18:13:37Z"
@@ -21,7 +17,15 @@
     109,
     131
   ],
-  "judged": {},
+  "judged": {
+    "236@38f83230b604b128ccc17f2ef2b5906f0d75e13c": {
+      "at": "2026-11-28T18:22:29Z",
+      "names": null,
+      "on": [],
+      "contains": true,
+      "has_merged": null
+    }
+  },
   "told": [],
   "turn": null,
   "turns_voided": {},
