@@ -73,6 +73,15 @@ theorem tabFinal_eq (p : Fin (K + K + A')) :
   · rw [tabFinal, initAll, Fin.addCases_left, Fin.addCases_left]
   · rw [tabFinal, initAll, Fin.addCases_right, Fin.addCases_right]
 
+/-- The table of a party at the beginning depends on its copies of initial units only. -/
+theorem initAll_congr {N : Type} [Fintype N] [DecidableEq N] {p : Fin (K + K + A')}
+    {y y' : Uid (K + K) U0 N U1 → UW ub} (h : ∀ a b k, y (.init a b k) = y' (.init a b k)) :
+    initAll mu T cb A' q x ρ n p y = initAll mu T cb A' q x ρ n p y' := by
+  refine Fin.addCases (fun p => ?_) (fun p => ?_) p
+  · rw [initAll, Fin.addCases_left]
+    exact tabInit_congr h
+  · rw [initAll, Fin.addCases_right]
+
 theorem initAll_ne_none {N : Type} [Fintype N] [DecidableEq N] {f : N → Bool → Fin (K + K + A')}
     {p : Fin (K + K + A')} {y : Uid (K + K) U0 N U1 → UW ub}
     (h : initAll mu T cb A' q x ρ n p y ≠ 0) :

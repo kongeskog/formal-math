@@ -31,58 +31,16 @@ section Identity
 variable (mu : Nc.Letter S Unit Γ → Matrix Q Q A) {T c ub K N M b C : ℕ} (cb : Option Γ → Fin c → Bool)
   {laws : List (G.Law A)} {w : ℕ}
 
-/-- The contents of the units at a node, as copies of all units. -/
-def yOf {AA E U1 : ℕ} {sysN : Type} [Fintype sysN] [DecidableEq sysN] (n : Fin AA → Fin AA → Fin (N + 1)) (a : Fin AA)
-    (w : {u : NetUnit (fun a c => (n a c).1) // u.1 = a ∨ u.2.1 = a} → Fin ub → Bool) :
-    Uid AA N sysN U1 → UW ub
-  | .init p q k => if h : k.1 < (n p q).1 ∧ (p = a ∨ q = a) then some (w ⟨⟨p, q, ⟨k.1, h.1⟩⟩, h.2⟩) else none
-  | .new _ _ => none
-
 variable (TT : ThinTrees A laws (K + K) N ub M b C w) (q : Fin (K + 1) → Q) (x : Fin K → List Γ)
   (ρ : Option S → Fin (K + K) → Nc.Cut.RowData (K + K)) (n : Dl.NN K N)
 
-/-- The tables of the blocks and parts, as tables of the units at them. -/
-noncomputable def runTab (a : Fin (K + K)) : NodeTable A (fun a c => (n a c).1) ub a := fun w =>
-  G.tabInit mu T cb q x (fun s => ρ s a) (fun a b => (n a b).1) a
-    (yOf (E := TT.E) (U1 := TT.U1) (sysN := TT.sys.N) n a w)
-
 variable {mu cb TT q x ρ n}
-
-theorem startTab_run (p : Fin (K + K + TT.A')) (y : Uid (K + K) N TT.sys.N TT.U1 → UW ub)
-    (hy : ∀ a b (k : Fin N), ¬ (k.1 < (n a b).1 ∧ Holds (hold0 TT.sys.np) (hold1 TT.sys.np) p (Uid.init a b k : Uid (K + K) N TT.sys.N TT.U1)) →
-      y (Uid.init a b k) = none) :
-    startTab TT.sys TT.U1 n (runTab mu (T := T) cb TT q x ρ n) p y =
-      initAll mu T cb TT.A' q x ρ n p y := by
-  classical
-  revert hy
-  refine Fin.addCases (fun a => ?_) (fun e _ => ?_) p
-  swap
-  · simp only [startTab, initAll, Fin.addCases_right]
-  intro hy
-  simp only [startTab, initAll, Fin.addCases_left]
-  split_ifs with hc
-  · unfold runTab
-    refine tabInit_congr fun p' q' k => ?_
-    simp only [yOf]
-    split_ifs with h
-    · obtain ⟨v, hv⟩ := Option.ne_none_iff_exists'.1 (hc ⟨⟨p', q', ⟨k.1, h.1⟩⟩, h.2⟩)
-      -- rewrite `hv` with `Fin.castLE … ⟨k.1, h.1⟩ = k` (`Fin.ext rfl`)
-      grind
-    · refine (hy p' q' k fun h' => h ⟨h'.1, ?_⟩).symm
-      rcases h'.2 with e | e
-      · exact Or.inl (Fin.castAdd_injective _ _ e).symm
-      · exact Or.inr (Fin.castAdd_injective _ _ e).symm
-  · by_contra h0
-    refine hc fun u => tabInit_ne_none (np := TT.sys.np) (Ne.symm h0) _ (init_mem_seen0.2 u.1.2.2.2) ?_
-    rcases u.2 with e | e
-    · exact Or.inl (congrArg (Fin.castAdd TT.A') e.symm)
-    · exact Or.inr (congrArg (Fin.castAdd TT.A') e.symm)
 
 open Classical in
 /-- "Then apply Theorem thm:tree ... The units between different pieces are the cut units, and the value of a piece sums
 over its inner units. Every assignment of units and letters is counted once": the value of one network of Lemma
 lem:runnet, by the value of its thin trees and a regrouping of their nodes. -/
-theorem prop_pieces_identity (hn : ∀ p, ∑ b, ((n p b).val + (n b p).val) ≤ N) {num : ℕ}
+theorem prop_pieces_identity {num : ℕ}
     (grp : (TT.sys.N → Fin TT.U1) → Fin (K + K + TT.A') → Fin num) :
     posVal (hold0 TT.sys.np) (hold1 TT.sys.np) (none : UW ub) (seen0 (N := TT.sys.N) (U1 := TT.U1) n) (seen0 n)
         (fun y => ∏ p : Fin (K + K), G.tabInit mu T cb q x (fun s => ρ s p) (fun a b => (n a b).1) p
@@ -91,36 +49,25 @@ theorem prop_pieces_identity (hn : ∀ p, ∑ b, ((n p b).val + (n b p).val) ≤
         ∑ b ∈ Common (none : UW ub) (cutUnits (hold0 TT.sys.np) (hold1 TT.sys.np) (grp o) (TT.plan.cur n o TT.E)),
           ∏ g, G.grpVal mu T cb TT.plan q x ρ n o (grp o) g b
       else 0 := by
-  have e0 : posVal (hold0 TT.sys.np) (hold1 TT.sys.np) (none : UW ub) (seen0 (N := TT.sys.N) (U1 := TT.U1) n) (seen0 n)
-      (fun y => ∏ p : Fin (K + K), G.tabInit mu T cb q x (fun s => ρ s p) (fun a b => (n a b).1) p
-        (y (Fin.castAdd TT.A' p))) =
-      posVal (hold0 TT.sys.np) (hold1 TT.sys.np) (none : UW ub) (seen0 n) (seen0 n)
-        (fun y => ∏ p, startTab TT.sys TT.U1 n (runTab mu (T := T) cb TT q x ρ n) p (y p)) := by
-    unfold posVal
-    refine Finset.sum_congr rfl fun y hy => ?_
-    rw [Nc.mem_contents_iff] at hy
-    have e1 : ∀ p, startTab TT.sys TT.U1 n (runTab mu cb TT q x ρ n) p (y p) =
-        initAll mu T cb TT.A' q x ρ n p (y p) := fun p => startTab_run p (y p) fun a b k hk => hy p _ fun h => hk
-      ⟨init_mem_seen0.1 h.1, h.2⟩
-    simp only []
-    rw [Finset.prod_congr rfl fun p _ => e1 p]
+  have e0 : (fun y : Fin (K + K + TT.A') → Uid (K + K) N TT.sys.N TT.U1 → UW ub =>
+      ∏ p : Fin (K + K), G.tabInit mu T cb q x (fun s => ρ s p) (fun a b => (n a b).1) p
+        (y (Fin.castAdd TT.A' p))) = fun y => ∏ p, initAll mu T cb TT.A' q x ρ n p (y p) := by
+    funext y
     conv_rhs => rw [Fin.prod_univ_add]
     simp [initAll]
-  rw [e0, posVal_start, TT.value n hn]
+  rw [e0, TT.value n (initAll mu T cb TT.A' q x ρ n) (fun a y y' h => initAll_congr h)
+    fun a y h => initAll_ne_none h]
   refine Finset.sum_congr rfl fun o _ => ?_
   by_cases hg : ∀ z, TT.plan.good n o z
   swap
   · rw [if_neg hg, if_neg hg]
-  rw [if_pos hg, if_pos hg, ← posVal_groups, posVal_groups _ _ _ _ _ (grp o)]
+  rw [if_pos hg, if_pos hg, posVal_groups _ _ _ _ _ (grp o)]
   refine Finset.sum_congr rfl fun bb _ => Finset.prod_congr rfl fun g _ => ?_
   unfold G.grpVal groupVal
   refine Finset.sum_congr rfl fun y hy => ?_
-  rw [Nc.mem_gcontents_iff] at hy
   congr 1
   refine Finset.prod_congr rfl fun a _ => ?_
   rw [tabFinal_eq]
-  simp only [partyTab]
-  rw [startTab_run a (y a) fun p' q' k hk => hy a _ fun h => hk ⟨Plan.init_mem_seenAt.1 h.2.1, h.2.2⟩]
 
 end Identity
 
@@ -807,7 +754,7 @@ theorem prop_pieces {h : ℕ} [NeZero h] (VL : VLaws A (cNear (h := h)) (dNear (
     refine Finset.sum_congr rfl fun n _ => ?_
     by_cases hn : ∀ p, ∑ b, ((n p b).val + (n b p).val) ≤ load
     · rw [if_pos hn]
-      exact prop_pieces_identity hn fun o => pieceFin TT k n o
+      exact prop_pieces_identity fun o => pieceFin TT k n o
     · rw [if_neg hn]
       push Not at hn
       obtain ⟨p, hp⟩ := hn

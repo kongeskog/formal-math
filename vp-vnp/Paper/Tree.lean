@@ -22,154 +22,6 @@ open Finset Nc Nc.G Nc.Tow Nc.Vp Unc
 open Nc.Tower (U x NN ee JJ tower SL2 gen XX npair npair_sym)
 open NS1 (lg)
 
-/-- The units of a network with n a c units from a to c. -/
-abbrev NetUnit {AA : ℕ} (n : Fin AA → Fin AA → ℕ) := Σ a c : Fin AA, Fin (n a c)
-
-/-- A table of the node a, with values in R, of the contents of the units at a. -/
-abbrev NodeTable (R : Type) {AA : ℕ} (n : Fin AA → Fin AA → ℕ) (ℓ : ℕ) (a : Fin AA) :=
-  ({u : NetUnit n // u.1 = a ∨ u.2.1 = a} → Fin ℓ → Bool) → R
-
-/-- The value of a network: the sum over all contents of the units of the product of the tables. -/
-def netValue {R : Type} [CommRing R] {AA ℓ : ℕ} {n : Fin AA → Fin AA → ℕ} (tab : ∀ a, NodeTable R n ℓ a) : R :=
-  ∑ w : NetUnit n → Fin ℓ → Bool, ∏ a, tab a fun u => w u.1
-
-section Start
-
-variable {R : Type} [CommRing R] {AA A' E N U1 ℓ : ℕ} {S : Sys R (AA + A') E} {n : Fin AA → Fin AA → Fin (N + 1)}
-
-/-- The tables with which the moves start: every node of the network has its table, applied to the units at it, and
-every other node the table 1. -/
-noncomputable def startTab (S : Sys R (AA + A') E) (U1 : ℕ) (n : Fin AA → Fin AA → Fin (N + 1))
-    (tab : ∀ a, NodeTable R (fun a c => (n a c).1) ℓ a) : Fin (AA + A') → (Uid AA N S.N U1 → UW ℓ) → R :=
-  Fin.addCases (motive := fun _ => (Uid AA N S.N U1 → UW ℓ) → R)
-    (fun a y => if ∀ u : {u : NetUnit (fun a c => (n a c).1) // u.1 = a ∨ u.2.1 = a},
-        y (.init u.1.1 u.1.2.1 (Fin.castLE (Nat.le_of_lt_succ (n u.1.1 u.1.2.1).2) u.1.2.2)) ≠ none then
-        tab a fun u => (y (.init u.1.1 u.1.2.1 (Fin.castLE (Nat.le_of_lt_succ (n u.1.1 u.1.2.1).2) u.1.2.2))).getD
-          fun _ => false
-      else 0)
-    (fun _ _ => 1)
-
-theorem startTab_congr (tab : ∀ a, NodeTable R (fun a c => (n a c).1) ℓ a) (p : Fin (AA + A'))
-    {y y' : Uid AA N S.N U1 → UW ℓ} (h : ∀ b c k, y (.init b c k) = y' (.init b c k)) :
-    startTab S U1 n tab p y = startTab S U1 n tab p y' := by
-  refine Fin.addCases (fun a => ?_) (fun e => ?_) p
-  · simp only [startTab, Fin.addCases_left, h]
-  · simp only [startTab, Fin.addCases_right]
-
-theorem startTab_ne_none (tab : ∀ a, NodeTable R (fun a c => (n a c).1) ℓ a) (p : Fin (AA + A'))
-    (y : Uid AA N S.N U1 → UW ℓ) (h : startTab S U1 n tab p y ≠ 0) :
-    ∀ id ∈ seen0 (N := S.N) (U1 := U1) n, Holds (hold0 S.np) (hold1 S.np) p id → y id ≠ none := by
-  intro id hid hh
-  rcases id with ⟨b, c, k⟩ | ⟨ν, k⟩
-  swap
-  · simp [seen0] at hid
-  have hk : k.1 < (n b c).1 := by simpa [seen0] using hid
-  revert h hh
-  refine Fin.addCases (fun a => ?_) (fun e => ?_) p
-  · intro h hh
-    simp only [startTab, Fin.addCases_left] at h
-    split_ifs at h with hc
-    swap
-    · exact absurd rfl h
-    have ha : b = a ∨ c = a := by
-      rcases hh with hh | hh
-      · exact Or.inl (Fin.castAdd_injective _ _ hh).symm
-      · exact Or.inr (Fin.castAdd_injective _ _ hh).symm
-    exact hc ⟨⟨b, c, ⟨k.1, hk⟩⟩, ha⟩
-  · intro h hh
-    rcases hh with hh | hh <;> exact absurd (congrArg Fin.val hh) (by simp [hold0, hold1, cparty]; omega)
-
-open Classical in
-/-- The position with which the moves start has the value of the network. -/
-theorem posVal_start (tab : ∀ a, NodeTable R (fun a c => (n a c).1) ℓ a) :
-    posVal (hold0 S.np) (hold1 S.np) (none : UW ℓ) (seen0 (N := S.N) (U1 := U1) n) (seen0 n)
-      (fun y => ∏ p, startTab S U1 n tab p (y p)) = netValue tab := by
-  have e0 : posVal (hold0 S.np) (hold1 S.np) (none : UW ℓ) (seen0 n) (seen0 n)
-      (fun y => ∏ p, startTab S U1 n tab p (y p)) = ∑ z ∈ Common (none : UW ℓ) (seen0 n),
-        ∏ p, startTab S U1 n tab p (ext (hold0 S.np) (hold1 S.np) (seen0 n) (fun _ _ => none) z p) := by
-    have h1 := sum_contents_union (hold0 S.np) (hold1 S.np) (none : UW ℓ) ∅ (seen0 n)
-      (disjoint_empty_left _) (fun y => ∏ p, startTab S U1 n tab p (y p))
-    rw [empty_union] at h1
-    rw [posVal, h1]
-    have h2 : Contents (hold0 S.np) (hold1 S.np) (none : UW ℓ) (∅ : Finset (Uid AA N S.N U1)) = {fun _ _ => none} := by
-      ext y
-      simp [Contents, funext_iff]
-    rw [h2, Finset.sum_singleton]
-  rw [e0]
-  have hne : ∀ z, (∏ p, startTab S U1 n tab p (ext (hold0 S.np) (hold1 S.np) (seen0 n) (fun _ _ => none) z p)) ≠ 0 →
-      ∀ id ∈ seen0 n, z id ≠ none := by
-    intro z hz id hid
-    have h1 : startTab S U1 n tab (hold0 S.np id) (ext (hold0 S.np) (hold1 S.np) (seen0 n) (fun _ _ => none) z
-        (hold0 S.np id)) ≠ 0 := fun h => hz (Finset.prod_eq_zero (mem_univ _) h)
-    have h2 := startTab_ne_none tab _ _ h1 id hid (Or.inl rfl)
-    rwa [ext_self hid (Or.inl rfl)] at h2
-  let un : NetUnit (fun a c => (n a c).1) → Uid AA N S.N U1 := fun u =>
-    .init u.1 u.2.1 (Fin.castLE (Nat.le_of_lt_succ (n u.1 u.2.1).2) u.2.2)
-  have hun : ∀ u, un u ∈ seen0 n := fun u => by
-    simp [un, seen0]
-  let W : (NetUnit (fun a c => (n a c).1) → Fin ℓ → Bool) → Uid AA N S.N U1 → UW ℓ := fun w id => match id with
-    | .init a c k => if hk : k.1 < (n a c).1 then some (w ⟨a, c, ⟨k.1, hk⟩⟩) else none
-    | .new _ _ => none
-  have hW : ∀ w u, W w (un u) = some (w u) := by
-    rintro w ⟨a, c, k⟩
-    simp [W, un]
-  rw [← Finset.sum_filter_of_ne (p := fun z => ∀ id ∈ seen0 n, z id ≠ none) fun z _ hz => hne z hz]
-  symm
-  unfold netValue
-  refine Finset.sum_bij' (fun w _ => W w) (fun z _ u => (z (un u)).getD fun _ => false) ?_ ?_ ?_ ?_ ?_
-  · intro w _
-    simp only [Finset.mem_filter, mem_common_iff]
-    constructor
-    · intro id hid
-      rcases id with ⟨a, c, k⟩ | ⟨ν, k⟩
-      · simp only [W]
-        rw [dif_neg]
-        simpa [seen0] using hid
-      · rfl
-    · intro id hid
-      rcases id with ⟨a, c, k⟩ | ⟨ν, k⟩
-      · simp only [W]
-        rw [dif_pos (by simpa [seen0] using hid)]
-        exact Option.some_ne_none _
-      · simp [seen0] at hid
-  · intro z _
-    exact mem_univ _
-  · intro w _
-    funext u
-    simp [hW]
-  · intro z hz
-    simp only [Finset.mem_filter, mem_common_iff] at hz
-    funext id
-    rcases id with ⟨a, c, k⟩ | ⟨ν, k⟩
-    · simp only [W]
-      split_ifs with hk
-      · have h1 := hz.2 (.init a c k) (by simp [seen0, hk])
-        have e : un ⟨a, c, ⟨k.1, hk⟩⟩ = .init a c k := rfl
-        rw [e]
-        obtain ⟨v, hv⟩ := Option.ne_none_iff_exists'.1 h1
-        rw [hv]
-        rfl
-      · exact (hz.1 _ (by simp [seen0, hk])).symm
-    · exact (hz.1 _ (by simp [seen0])).symm
-  · intro w _
-    rw [Fin.prod_univ_add]
-    have e2 : ∀ e : Fin A', startTab S U1 n tab (Fin.natAdd AA e)
-        (ext (hold0 S.np) (hold1 S.np) (seen0 n) (fun _ _ => none) (W w) (Fin.natAdd AA e)) = 1 := fun e => by
-      simp only [startTab, Fin.addCases_right]
-    rw [Finset.prod_congr rfl (fun e _ => e2 e), Finset.prod_const_one, mul_one]
-    refine Finset.prod_congr rfl fun a _ => ?_
-    have e3 : ∀ u : {u : NetUnit (fun a c => (n a c).1) // u.1 = a ∨ u.2.1 = a},
-        ext (hold0 S.np) (hold1 S.np) (seen0 n) (fun _ _ => none) (W w) (Fin.castAdd A' a) (un u.1) = some (w u.1) := by
-      rintro ⟨u, hu⟩
-      rw [ext_self (hun u), hW]
-      rcases hu with rfl | rfl
-      · exact Or.inl rfl
-      · exact Or.inr rfl
-    simp only [startTab, Fin.addCases_left, un] at e3 ⊢
-    simp [e3]
-
-end Start
-
 open Classical in
 /-- The networks on trees of Theorem thm:tree, for networks on AA nodes with units of ℓ bits, at most N units at a
 node and at most M nodes, over R, with the bound b for children, the exponent C and the gain g.
@@ -231,13 +83,16 @@ structure ThinTrees (R : Type) [CommRing R] (laws : List (G.Law R)) (AA N ℓ M 
       C * (up n o p + ∑ q ∈ univ.filter (fun q => q ≠ root ∧ par n o q = p), up n o q) +
         (if (p : ℕ) < AA then lg M ^ C * N else 0) +
         C * ((dead o).filter (Holds (hold0 sys.np) (hold1 sys.np) p)).card
-  value : ∀ n, (∀ a, ∑ c, ((n a c).1 + (n c a).1) ≤ N) →
-    ∀ tab : ∀ a, NodeTable R (fun a c => (n a c).1) ℓ a,
-      netValue tab = ∑ o : sys.N → Fin U1, if ∀ x, plan.good n o x then
-        ∑ w ∈ Common (none : UW ℓ) (cutUnits (hold0 sys.np) (hold1 sys.np) id (plan.cur n o E)), ∏ p,
-          groupVal (hold0 sys.np) (hold1 sys.np) none (Plan.seenAt n o E) (plan.cur n o E) id
-            (fun a => partyTab plan n o (startTab sys U1 n tab a) a) p w
-        else 0
+  /-- the moves keep the value of a position, whatever tables the nodes start with -/
+  value : ∀ (n : Fin AA → Fin AA → Fin (N + 1)) (init : Fin (AA + A') → (Uid AA N sys.N U1 → UW ℓ) → R),
+    (∀ a y y', (∀ b c k, y (.init b c k) = y' (.init b c k)) → init a y = init a y') →
+    (∀ a y, init a y ≠ 0 → ∀ id ∈ seen0 (N := sys.N) (U1 := U1) n,
+      Holds (hold0 sys.np) (hold1 sys.np) a id → y id ≠ none) →
+    posVal (hold0 sys.np) (hold1 sys.np) (none : UW ℓ) (seen0 n) (seen0 n) (fun y => ∏ a, init a (y a)) =
+      ∑ o : sys.N → Fin U1, if ∀ x, plan.good n o x then
+        posVal (hold0 sys.np) (hold1 sys.np) none (Plan.seenAt n o E) (plan.cur n o E) fun y =>
+          ∏ a, partyTab plan n o (init a) a (y a)
+      else 0
   computed : ∃ (D steps : ℕ) (inp : (Fin AA × Fin AA) ⊕ sys.N → (Fin AA → Fin AA → Fin (N + 1)) × (sys.N → Fin U1) → Fin D)
       (H : Set ((Fin AA → Fin AA → Fin (N + 1)) × (sys.N → Fin U1) → ℕ)),
     D ≤ (M * N) ^ C ∧ steps ≤ (M * N) ^ C ∧ AA + A' ≤ (M * N) ^ C ∧ E ≤ (M * N) ^ C ∧ U1 ≤ (M * N) ^ C ∧
@@ -761,17 +616,20 @@ theorem thm_tree_copies {n : Fin AA → Fin AA → Fin (N + 1)}
     _ = _ := by ring
 
 open Classical in
-/-- The network is the sum of the networks on trees. -/
+/-- The moves of the tower plan keep the value of a position, whatever tables the nodes start with. -/
 theorem tree_value (hH : THypR FL) (hℓ : 1 ≤ ℓ) {cap : ℕ} (hcap : capN FL N Uu AA N ≤ cap)
     (hlen : ∀ d, (FL.L d).Le c ∧ (FL.L d).lam ≤ c) (hc : 1 ≤ c) (hU1 : U1 = cap * (c + c) + 1)
-    {n : Fin AA → Fin AA → Fin (N + 1)} (tab : ∀ a, NodeTable F (fun a c => (n a c).1) ℓ a) :
-    netValue tab = ∑ o : (sys R FL Pl).N → Fin U1, if ∀ x, (Tow.plan R FL Pl N N U1).good n o x then
-      ∑ w ∈ Common (none : UW ℓ) (cutUnits (hold0 (sys R FL Pl).np) (hold1 (sys R FL Pl).np) id
-        ((Tow.plan R FL Pl N N U1).cur n o (Fintype.card (Mv R ch FL)))), ∏ p,
-        groupVal (hold0 (sys R FL Pl).np) (hold1 (sys R FL Pl).np) none
+    (n : Fin AA → Fin AA → Fin (N + 1)) (init : Fin (AA + A') → (Un R FL Pl N U1 → UW ℓ) → F)
+    (hloc : ∀ a y y', (∀ b c k, y (.init b c k) = y' (.init b c k)) → init a y = init a y')
+    (hinit : ∀ a y, init a y ≠ 0 → ∀ id ∈ seen0 (N := (sys R FL Pl).N) (U1 := U1) n,
+      Holds (hold0 (sys R FL Pl).np) (hold1 (sys R FL Pl).np) a id → y id ≠ none) :
+    posVal (hold0 (sys R FL Pl).np) (hold1 (sys R FL Pl).np) (none : UW ℓ) (seen0 n) (seen0 n)
+        (fun y => ∏ a, init a (y a)) =
+      ∑ o : (sys R FL Pl).N → Fin U1, if ∀ x, (Tow.plan R FL Pl N N U1).good n o x then
+        posVal (hold0 (sys R FL Pl).np) (hold1 (sys R FL Pl).np) none
           (Plan.seenAt n o (Fintype.card (Mv R ch FL)))
-          ((Tow.plan R FL Pl N N U1).cur n o (Fintype.card (Mv R ch FL))) id
-          (fun a => partyTab (Tow.plan R FL Pl N N U1) n o (startTab (sys R FL Pl) U1 n tab a) a) p w
+          ((Tow.plan R FL Pl N N U1).cur n o (Fintype.card (Mv R ch FL))) fun y =>
+          ∏ a, partyTab (Tow.plan R FL Pl N N U1) n o (init a) a (y a)
       else 0 := by
   have hok : (Tow.plan R FL Pl N N U1).Ok (capN FL N Uu AA N) :=
     plan_ok_cap hH
@@ -788,14 +646,7 @@ theorem tree_value (hH : THypR FL) (hℓ : 1 ≤ ℓ) {cap : ℕ} (hcap : capN F
     rw [hU1]
     exact Nat.add_le_add_right (Nat.mul_le_mul hcap (Nat.add_le_add_left (hkl x).2 c)) 1
   have hU0' : 0 < U1 := by omega
-  rw [← posVal_start (S := sys R FL Pl) (U1 := U1) tab,
-    Paper.thm_tree_moves hok hℓ hgood (m := fun _ => c) (fun x => (hkl x).1) hU0' hU1' n
-      (startTab (sys R FL Pl) U1 n tab) (fun a y y' h => startTab_congr tab a h) (fun a y h => startTab_ne_none tab a y h)]
-  refine Finset.sum_congr rfl fun o _ => ?_
-  by_cases hg : ∀ x, (Tow.plan R FL Pl N N U1).good n o x
-  swap
-  · rw [if_neg hg, if_neg hg]
-  rw [if_pos hg, if_pos hg, posVal_groups _ _ _ _ _ id]
+  exact Paper.thm_tree_moves hok hℓ hgood (m := fun _ => c) (fun x => (hkl x).1) hU0' hU1' n init hloc hinit
 
 open Classical in
 /-- The program that computes the trees. -/
@@ -1125,7 +976,7 @@ theorem exists_thinTrees (R : Routes T m Uu) (FL : FlagLaws F T) {laws : List (G
     up_node := fun n hv o hg p => ?_
     up_total := fun n hv o hg => ?_
     copies_le := fun n hv o hg p => ?_
-    value := fun n hv tab => tree_value hH hℓ (capN_capB hC hm1 hUu hAX) (fun d => hC.len _ (hC.mem d)) hc hU1 tab
+    value := tree_value hH hℓ (capN_capB hC hm1 hUu hAX) (fun d => hC.len _ (hC.mem d)) hc hU1
     computed := ?_ }⟩
   · rcases Pl.pt.symm p with _ | ⟨j, x⟩
     · exact le_rfl
