@@ -21,15 +21,7 @@
     109,
     131
   ],
-  "judged": {
-    "234@df340a0c18400af711f5affe0755cd078395d4b2": {
-      "at": "2026-11-28T18:00:58Z",
-      "names": null,
-      "on": [],
-      "contains": true,
-      "has_merged": null
-    }
-  },
+  "judged": {},
   "told": [],
   "turn": null,
   "turns_voided": {},
