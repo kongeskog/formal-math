@@ -46,7 +46,7 @@
       }
     ]
   },
-  "updated_at": "2026-11-28T19:12:42.009724991Z",
+  "updated_at": "2026-11-28T19:13:51.193548164Z",
   "baseline": {
     "sha": "0b4130288a66fa4c0451f239ff9f7a3c236acc97",
     "at": "2026-11-24T00:00:46.348761212Z",
@@ -110,10 +110,10 @@
     {
       "number": 239,
       "title": "Idea: merge(Nc/Uni/EvThm2): the two branches of a conditional are evaluated by one script",
-      "status": "claimed",
+      "status": "done",
       "author": "kongeskog",
-      "claimed_by": "kongeskog",
-      "lease_expires": "2026-11-28T21:33:30Z",
+      "claimed_by": null,
+      "lease_expires": null,
       "pr": 240,
       "result_delta": -368,
       "created_at": "2026-11-28T18:32:23Z",
