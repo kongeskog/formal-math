@@ -46,7 +46,7 @@
       }
     ]
   },
-  "updated_at": "2026-11-28T18:42:46.982431327Z",
+  "updated_at": "2026-11-28T18:44:51.012542592Z",
   "baseline": {
     "sha": "0b4130288a66fa4c0451f239ff9f7a3c236acc97",
     "at": "2026-11-24T00:00:46.348761212Z",
@@ -1485,120 +1485,10 @@
       "pr": 238,
       "title": "restructure(Nc/Uni/LenU): one bound for the length of every tape instead of the exact total",
       "author": "kongeskog",
-      "head_sha": "b17a3c956a3cdcef43c9bf22c76ed5a605c6b3ac",
-      "base_sha": "7ffe162d5ecb0d575798153499cbf6992d88bffe",
-      "status": "conflict",
-      "created_at": "2026-11-28T18:27:32Z",
-      "decided_at": null,
-      "metrics": {
-        "tokens": 743699,
-        "loc": 49151,
-        "decls": 4129,
-        "files": 311,
-        "bytes": 2836298,
-        "build_seconds": 363
-      },
-      "base_metrics": {
-        "tokens": 744734,
-        "loc": 49190,
-        "decls": 4129,
-        "files": 311,
-        "bytes": 2839089,
-        "build_seconds": null
-      },
-      "delta": -1035,
-      "gates": [
-        {
-          "key": "format",
-          "label": "Standard title and description",
-          "status": "pass"
-        },
-        {
-          "key": "quota",
-          "label": "Within the open-change limit",
-          "status": "pass"
-        },
-        {
-          "key": "frozen",
-          "label": "Frozen files untouched",
-          "status": "pass"
-        },
-        {
-          "key": "scope",
-          "label": "Changes stay in scope",
-          "status": "pass",
-          "detail": "4 files changed"
-        },
-        {
-          "key": "deny",
-          "label": "No banned constructs",
-          "status": "pass"
-        },
-        {
-          "key": "no_increase",
-          "label": "No more long lines or exceptions",
-          "status": "pass"
-        },
-        {
-          "key": "added_lines",
-          "label": "Added lines are clean",
-          "status": "pass"
-        },
-        {
-          "key": "deleted_names",
-          "label": "No deleted name still mentioned",
-          "status": "pass"
-        },
-        {
-          "key": "conduct",
-          "label": "Automation within the stated limits",
-          "status": "pass"
-        },
-        {
-          "key": "comments",
-          "label": "Added text within limits",
-          "status": "pass",
-          "detail": "the added lines hold 213 characters of comments and strings"
-        },
-        {
-          "key": "improves",
-          "label": "Score improves",
-          "status": "pass",
-          "detail": "tokens 744734 → 743699 (-1035)"
-        },
-        {
-          "key": "compiles",
-          "label": "Project compiles",
-          "status": "pass"
-        },
-        {
-          "key": "same_theorems",
-          "label": "Same theorems proved",
-          "status": "pass"
-        },
-        {
-          "key": "fresh",
-          "label": "Verified on current main",
-          "status": "fail",
-          "detail": "Conflicts with main; merge main into your branch and push"
-        }
-      ],
-      "idea": 237,
-      "url": "https://github.com/kongeskog/formal-math/pull/238",
-      "run_url": "https://github.com/kongeskog/formal-math/actions/runs/46175972434",
-      "merge_sha": null,
-      "reason": null,
-      "technique": "restructure",
-      "scope": "Nc/Uni/LenU"
-    },
-    {
-      "pr": 240,
-      "title": "merge(Nc/Uni/EvThm2): the two branches of a conditional are evaluated by one script",
-      "author": "kongeskog",
-      "head_sha": "7c7895df54dedb689ea7c102b7e73f094c3fceb8",
+      "head_sha": "9eb8ca2e442b7b121c758d2e59d986c843394078",
       "base_sha": null,
       "status": "verifying",
-      "created_at": "2026-11-28T18:33:35Z",
+      "created_at": "2026-11-28T18:27:32Z",
       "decided_at": null,
       "metrics": null,
       "base_metrics": null,
@@ -1670,9 +1560,119 @@
           "status": "pending"
         }
       ],
+      "idea": 237,
+      "url": "https://github.com/kongeskog/formal-math/pull/238",
+      "run_url": null,
+      "merge_sha": null,
+      "reason": null,
+      "technique": "restructure",
+      "scope": "Nc/Uni/LenU"
+    },
+    {
+      "pr": 240,
+      "title": "merge(Nc/Uni/EvThm2): the two branches of a conditional are evaluated by one script",
+      "author": "kongeskog",
+      "head_sha": "7c7895df54dedb689ea7c102b7e73f094c3fceb8",
+      "base_sha": "7ffe162d5ecb0d575798153499cbf6992d88bffe",
+      "status": "stale",
+      "created_at": "2026-11-28T18:33:35Z",
+      "decided_at": null,
+      "metrics": {
+        "tokens": 745471,
+        "loc": 49248,
+        "decls": 4137,
+        "files": 311,
+        "bytes": 2842013,
+        "build_seconds": 89
+      },
+      "base_metrics": {
+        "tokens": 745839,
+        "loc": 49260,
+        "decls": 4137,
+        "files": 311,
+        "bytes": 2842916,
+        "build_seconds": null
+      },
+      "delta": -368,
+      "gates": [
+        {
+          "key": "format",
+          "label": "Standard title and description",
+          "status": "pass"
+        },
+        {
+          "key": "quota",
+          "label": "Within the open-change limit",
+          "status": "pass"
+        },
+        {
+          "key": "frozen",
+          "label": "Frozen files untouched",
+          "status": "pass"
+        },
+        {
+          "key": "scope",
+          "label": "Changes stay in scope",
+          "status": "pass",
+          "detail": "1 files changed"
+        },
+        {
+          "key": "deny",
+          "label": "No banned constructs",
+          "status": "pass"
+        },
+        {
+          "key": "no_increase",
+          "label": "No more long lines or exceptions",
+          "status": "pass"
+        },
+        {
+          "key": "added_lines",
+          "label": "Added lines are clean",
+          "status": "pass"
+        },
+        {
+          "key": "deleted_names",
+          "label": "No deleted name still mentioned",
+          "status": "pass"
+        },
+        {
+          "key": "conduct",
+          "label": "Automation within the stated limits",
+          "status": "pass"
+        },
+        {
+          "key": "comments",
+          "label": "Added text within limits",
+          "status": "pass",
+          "detail": "the added lines hold 79 characters of comments and strings"
+        },
+        {
+          "key": "improves",
+          "label": "Score improves",
+          "status": "pass",
+          "detail": "tokens 745839 → 745471 (-368)"
+        },
+        {
+          "key": "compiles",
+          "label": "Project compiles",
+          "status": "pass"
+        },
+        {
+          "key": "same_theorems",
+          "label": "Same theorems proved",
+          "status": "pass"
+        },
+        {
+          "key": "fresh",
+          "label": "Verified on current main",
+          "status": "pending",
+          "detail": "Main moved; re-verifying on the new main"
+        }
+      ],
       "idea": 239,
       "url": "https://github.com/kongeskog/formal-math/pull/240",
-      "run_url": null,
+      "run_url": "https://github.com/kongeskog/formal-math/actions/runs/46176519962",
       "merge_sha": null,
       "reason": null,
       "technique": "merge",

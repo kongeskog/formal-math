@@ -10,9 +10,15 @@
     }
   },
   "comments_seen_until": "2026-11-28T18:33:30Z",
-  "dispatched": {},
-  "lines": {},
-  "line_bases": {},
+  "dispatched": {
+    "240@7c7895df54dedb689ea7c102b7e73f094c3fceb8@202fd868d7a2598b08dc6af5524b0c08ded4d17f@": "2026-11-28T18:44:51.012542592Z"
+  },
+  "lines": {
+    "240@7c7895df54dedb689ea7c102b7e73f094c3fceb8": []
+  },
+  "line_bases": {
+    "240@7c7895df54dedb689ea7c102b7e73f094c3fceb8": "5397f07d6d0a3266fa4134913ecd84fa6cddba25"
+  },
   "alerts": [
     "main-broken@07e8bdb504860ac08e9b56a0b975ed5631864e9a"
   ],
@@ -22,6 +28,13 @@
     131
   ],
   "judged": {
+    "238@9eb8ca2e442b7b121c758d2e59d986c843394078": {
+      "at": "2026-11-28T18:45:05Z",
+      "names": 236,
+      "on": [],
+      "contains": true,
+      "has_merged": true
+    },
     "238@b17a3c956a3cdcef43c9bf22c76ed5a605c6b3ac": {
       "at": "2026-11-28T18:28:32Z",
       "names": 236,
@@ -40,7 +53,11 @@
     }
   },
   "told": [],
-  "turn": null,
+  "turn": {
+    "id": "240@7c7895df54dedb689ea7c102b7e73f094c3fceb8",
+    "tree": "202fd868d7a2598b08dc6af5524b0c08ded4d17f",
+    "at": "2026-11-28T18:44:51.012542592Z"
+  },
   "turns_voided": {},
   "turns_lost": {}
 }
