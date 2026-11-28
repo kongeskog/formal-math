@@ -6,7 +6,7 @@ SPDX-License-Identifier: Apache-2.0
 import Nc.Tape.Run
 
 /-!
-# Places of letters in runs and in the code of the inputs
+# Places of letters in runs; the code of the input word
 -/
 
 set_option linter.unusedSectionVars false
@@ -80,58 +80,8 @@ section Code
 
 variable {Γ : Type*}
 
-/-- The words one after the other, each followed by a separator. -/
-def wordOf (v : List (List Γ)) : List (Option Γ) := v.flatMap fun l => l.map some ++ [none]
-
-theorem wordOf_cons (l : List Γ) (v : List (List Γ)) : wordOf (l :: v) = l.map some ++ none :: wordOf v := by
-  simp [wordOf]
-
-theorem wordOf_append (v v' : List (List Γ)) : wordOf (v ++ v') = wordOf v ++ wordOf v' := by
-  simp [wordOf]
-
-theorem length_wordOf (v : List (List Γ)) : (wordOf v).length = (v.map List.length).sum + v.length := by
-  induction v with
-  | nil => rfl
-  | cons l v ih =>
-    rw [wordOf_cons]
-    simp [ih]
-    omega
-
-variable {n : ℕ}
-
-/-- The place of the first letter of word `k`. -/
-def base (u : Fin n → List Γ) (k : ℕ) : ℕ := (wordOf ((List.ofFn u).take k)).length
-
-@[simp] theorem base_zero (u : Fin n → List Γ) : base u 0 = 0 := by simp [base, wordOf]
-
-theorem base_succ (u : Fin n → List Γ) (k : Fin n) : base u (k + 1) = base u k + (u k).length + 1 := by
-  unfold base
-  rw [List.take_add_one, wordOf_append, List.length_append]
-  simp [wordOf]
-  omega
-
-theorem ofFn_split (u : Fin n → List Γ) (k : Fin n) :
-    List.ofFn u = (List.ofFn u).take k ++ u k :: (List.ofFn u).drop (k + 1) := by
-  have hk : (k : ℕ) < (List.ofFn u).length := by simp
-  conv_lhs => rw [← List.take_append_drop k (List.ofFn u), List.drop_eq_getElem_cons hk]
-  simp
-
-theorem wordOf_getElem (u : Fin n → List Γ) (k : Fin n) (p : ℕ) :
-    (wordOf (List.ofFn u))[base u k + p]? =
-      ((u k).map some ++ none :: wordOf ((List.ofFn u).drop (k + 1)))[p]? := by
-  conv_lhs => rw [ofFn_split u k]
-  rw [wordOf_append, wordOf_cons, List.getElem?_append_right (by simp [base])]
-  simp [base]
-
-theorem base_add_lt (u : Fin n → List Γ) (k : Fin n) :
-    base u k + (u k).length < (wordOf (List.ofFn u)).length := by
-  conv_rhs => rw [ofFn_split u k]
-  rw [wordOf_append, wordOf_cons, List.length_append, List.length_append, List.length_cons, List.length_map]
-  unfold base
-  omega
-
-theorem eq_of_prefix (l m : List Γ) (r : List (Option Γ))
-    (h : ∀ p ≤ m.length, (l.map some ++ none :: r)[p]? = (m.map some ++ [none])[p]?) : l = m := by
+theorem eq_of_prefix (l m : List Γ)
+    (h : ∀ p ≤ m.length, (l.map some ++ [none])[p]? = (m.map some ++ [none])[p]?) : l = m := by
   induction m generalizing l with
   | nil =>
     cases l with
@@ -150,31 +100,9 @@ theorem eq_of_prefix (l m : List Γ) (r : List (Option Γ))
       have := h (p + 1) (by simpa using hp)
       simpa using this
 
-/-- A code that is read at all places of `v` is the code of `v`. -/
-theorem eq_of_read (u v : Fin n → List Γ)
-    (h : ∀ k : Fin n, ∀ p ≤ (v k).length,
-      (wordOf (List.ofFn u))[base v k + p]? = ((v k).map some ++ [none])[p]?) : u = v := by
-  have key : ∀ m : ℕ, ∀ k : Fin n, k.1 = m → u k = v k := by
-    intro m
-    induction m using Nat.strong_induction_on with
-    | _ m ih =>
-      rintro k rfl
-      have hb : base u k = base v k := by
-        unfold base
-        congr 2
-        apply List.ext_getElem
-        · simp
-        · intro i h1 h2
-          simp only [List.getElem_take, List.getElem_ofFn]
-          simp only [List.length_take, List.length_ofFn] at h1
-          exact ih i (by omega) _ rfl
-      refine eq_of_prefix (u k) (v k) (wordOf ((List.ofFn u).drop (k + 1))) fun p hp => ?_
-      rw [← wordOf_getElem, hb, h k p hp]
-  exact funext fun k => key k k rfl
-
-/-- The one-hot code of the inputs. -/
-def code [DecidableEq Γ] (N : ℕ) (u : Fin n → List Γ) (b : Fin N × Option Γ) : Bool :=
-  decide ((wordOf (List.ofFn u))[b.1.1]? = some b.2)
+/-- The one-hot code of a word with an end marker. -/
+def code1 [DecidableEq Γ] (N : ℕ) (u : List Γ) (p : Fin N × Option Γ) : Bool :=
+  (u.map some ++ [none])[p.1.1]? = some p.2
 
 end Code
 
