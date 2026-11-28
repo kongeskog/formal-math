@@ -26,13 +26,6 @@
     131
   ],
   "judged": {
-    "236@38f83230b604b128ccc17f2ef2b5906f0d75e13c": {
-      "at": "2026-11-28T18:22:29Z",
-      "names": null,
-      "on": [],
-      "contains": true,
-      "has_merged": null
-    },
     "238@b17a3c956a3cdcef43c9bf22c76ed5a605c6b3ac": {
       "at": "2026-11-28T18:28:32Z",
       "names": 236,
@@ -40,7 +33,7 @@
         "236@38f83230b604b128ccc17f2ef2b5906f0d75e13c"
       ],
       "contains": true,
-      "has_merged": null
+      "has_merged": true
     },
     "240@7c7895df54dedb689ea7c102b7e73f094c3fceb8": {
       "at": "2026-11-28T18:34:37Z",
