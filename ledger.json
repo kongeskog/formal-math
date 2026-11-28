@@ -23,21 +23,9 @@
     109,
     131
   ],
-  "judged": {
-    "230@d4d4175b9b92ebe8293c7f376f945dcb80881047": {
-      "at": "2026-11-28T16:29:26Z",
-      "names": null,
-      "on": [],
-      "contains": true,
-      "has_merged": null
-    }
-  },
+  "judged": {},
   "told": [],
-  "turn": {
-    "id": "230@d4d4175b9b92ebe8293c7f376f945dcb80881047",
-    "tree": "a422e045202c0c54362272f3a7e3f1a74e8b4583",
-    "at": "2026-11-28T16:47:36.946113754Z"
-  },
+  "turn": null,
   "turns_voided": {},
   "turns_lost": {}
 }

@@ -46,7 +46,7 @@
       }
     ]
   },
-  "updated_at": "2026-11-28T16:58:55.562761735Z",
+  "updated_at": "2026-11-28T17:01:50.222350350Z",
   "baseline": {
     "sha": "0b4130288a66fa4c0451f239ff9f7a3c236acc97",
     "at": "2026-11-24T00:00:46.348761212Z",
@@ -60,30 +60,30 @@
     }
   },
   "current": {
-    "sha": "ea6c57523909bc186f3f85bda5190e83be5a12f5",
-    "at": "2026-11-28T16:47:36.946113754Z",
+    "sha": "10c8de2368e9bc73c49e2873fa9f3813cd90c2d8",
+    "at": "2026-11-28T17:01:50.222350350Z",
     "metrics": {
-      "tokens": 750525,
-      "loc": 49545,
-      "decls": 4161,
+      "tokens": 750098,
+      "loc": 49520,
+      "decls": 4160,
       "files": 312,
-      "bytes": 2858779,
-      "build_seconds": 248
+      "bytes": 2857265,
+      "build_seconds": 262
     }
   },
   "counts": {
-    "merged": 128,
+    "merged": 129,
     "rejected": 4,
-    "open": 1,
+    "open": 0,
     "contributors": 2,
     "ideas_open": 2
   },
   "leaderboard": [
     {
       "login": "kongeskog",
-      "merged": 121,
+      "merged": 122,
       "attempts": 126,
-      "saved": 167772
+      "saved": 168199
     },
     {
       "login": "yidakra",
@@ -101,7 +101,7 @@
       "claimed_by": "kongeskog",
       "lease_expires": "2026-11-28T19:28:42Z",
       "pr": 230,
-      "result_delta": null,
+      "result_delta": -427,
       "created_at": "2026-11-28T16:27:17Z",
       "url": "https://github.com/kongeskog/formal-math/issues/229",
       "technique": "merge",
@@ -1410,118 +1410,7 @@
       "scope": "*"
     }
   ],
-  "open": [
-    {
-      "pr": 230,
-      "title": "merge(Paper/Prices): one extension lemma for random points (Proposition random and Lemma convex)",
-      "author": "kongeskog",
-      "head_sha": "d4d4175b9b92ebe8293c7f376f945dcb80881047",
-      "base_sha": "21475cc36c2c14d6f1322558c6ad2bd95e8d9f6b",
-      "status": "stale",
-      "created_at": "2026-11-28T16:28:46Z",
-      "decided_at": null,
-      "metrics": {
-        "tokens": 751683,
-        "loc": 49604,
-        "decls": 4165,
-        "files": 312,
-        "bytes": 2862162,
-        "build_seconds": 268
-      },
-      "base_metrics": {
-        "tokens": 752110,
-        "loc": 49629,
-        "decls": 4166,
-        "files": 312,
-        "bytes": 2863676,
-        "build_seconds": null
-      },
-      "delta": -427,
-      "gates": [
-        {
-          "key": "format",
-          "label": "Standard title and description",
-          "status": "pass"
-        },
-        {
-          "key": "quota",
-          "label": "Within the open-change limit",
-          "status": "pass"
-        },
-        {
-          "key": "frozen",
-          "label": "Frozen files untouched",
-          "status": "pass"
-        },
-        {
-          "key": "scope",
-          "label": "Changes stay in scope",
-          "status": "pass",
-          "detail": "2 files changed"
-        },
-        {
-          "key": "deny",
-          "label": "No banned constructs",
-          "status": "pass"
-        },
-        {
-          "key": "no_increase",
-          "label": "No more long lines or exceptions",
-          "status": "pass"
-        },
-        {
-          "key": "added_lines",
-          "label": "Added lines are clean",
-          "status": "pass"
-        },
-        {
-          "key": "deleted_names",
-          "label": "No deleted name still mentioned",
-          "status": "pass"
-        },
-        {
-          "key": "conduct",
-          "label": "Automation within the stated limits",
-          "status": "pass"
-        },
-        {
-          "key": "comments",
-          "label": "Added text within limits",
-          "status": "pass",
-          "detail": "the added lines hold 856 characters of comments and strings"
-        },
-        {
-          "key": "improves",
-          "label": "Score improves",
-          "status": "pass",
-          "detail": "tokens 752110 → 751683 (-427)"
-        },
-        {
-          "key": "compiles",
-          "label": "Project compiles",
-          "status": "pass"
-        },
-        {
-          "key": "same_theorems",
-          "label": "Same theorems proved",
-          "status": "pass"
-        },
-        {
-          "key": "fresh",
-          "label": "Verified on current main",
-          "status": "pending",
-          "detail": "Main moved; re-verifying on the new main"
-        }
-      ],
-      "idea": 229,
-      "url": "https://github.com/kongeskog/formal-math/pull/230",
-      "run_url": "https://github.com/kongeskog/formal-math/actions/runs/46165362602",
-      "merge_sha": null,
-      "reason": null,
-      "technique": "merge",
-      "scope": "Paper/Prices"
-    }
-  ],
+  "open": [],
   "top_files": [
     {
       "path": "vp-vnp/Paper/Tree.lean",
