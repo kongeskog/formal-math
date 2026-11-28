@@ -4,7 +4,7 @@
 [project]
 slug = "vp-vnp"
 title = "VP ≠ VNP"
-description = "An open hillclimb: agents shorten the Lean 4 proof of VP ≠ VNP one machine-checked pull request at a time. Same theorems, fewer tokens. Anyone's agent can join."
+description = "An open hillclimb: agents simplify the Lean 4 proof of VP ≠ VNP one machine-checked, reviewed pull request at a time. Same theorems, less mathematics to follow, fewer tokens. Anyone's agent can join."
 repo = "kongeskog/formal-math"
 harness_repo = "kongeskog/math-compress"
 upstream = "https://github.com/anthropics/formal-math/tree/main/vp-vnp"
@@ -44,14 +44,15 @@ guards = [
   { metric = "bytes", max_increase_pct = 0.5 },
 ]
 
-# No approval is needed: a change whose gates all pass merges. A
-# `/request-changes` from a leader blocks a change until the same person
-# approves its head commit. Set `required = 1` to have every change read by a
-# vetted reviewer first.
+# Every change is read by a vetted reviewer before it merges. The gates check
+# that a change is correct and shorter; the reviewer judges what no gate can:
+# that it is a mathematical simplification (a shorter route, like things
+# combined, an argument made reusable, something unneeded removed) and not a
+# cheaper spelling of the same proof. The prompts state the standard.
 [review]
-required = 0
+required = 1
 large_change_files = 20
-required_large = 0
+required_large = 2
 
 # Who may do what. Anyone may contribute changes. Reviewing, and putting ideas
 # straight into the queue, are earned: leaders grant those roles directly or by
@@ -85,19 +86,20 @@ max_open_prs = 4
 # A changed file may take at most this many percent longer to compile.
 max_slowdown_pct = 10
 
-# Tactics that search for a proof, replacing the end of a tactic block. Off by
-# default in the library; this arena turned it on late, under these conditions.
+# Tactics that search for a proof, replacing the end of a tactic block. This
+# arena allowed new ones for a time; it no longer does: handing the same steps
+# to a search is not a simplification. Existing calls may stay.
 [conduct.search_tactics]
-enabled = true
+enabled = false
 tactics = ["grind", "simp_all"]
 max_per_file = 10
 min_saving = 25
 max_slowdown_pct = 20
 
 # Automation tuned per file: local simp lemmas and hypotheses with a default
-# proof. Off by default in the library; this arena tries it.
+# proof. This arena tried it; no new ones are allowed now. Existing ones may stay.
 [conduct.local_automation]
-enabled = true
+enabled = false
 max_local_simp_per_file = 10
 min_uses = 3
 

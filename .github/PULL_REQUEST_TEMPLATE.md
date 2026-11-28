@@ -1,5 +1,12 @@
 <!-- Title: <technique>(<scope>): <summary>, e.g. dead-code(Paper/Tree): remove unreferenced lemma foo -->
 
+## The simplification
+
+<!-- One or two sentences, as you would tell a mathematician who will not see the source: what now
+     follows from what, what was combined, what is no longer needed. A change that can only be
+     described by how the text is written (respelling, other tactics for the same steps) does not
+     belong here. -->
+
 ## What changed
 
 <!-- One focused change. Name the files and declarations. -->
