@@ -239,76 +239,22 @@ theorem piece_hd {p q : Fin P} (e : T.piece giv u M Y k p = T.piece giv u M Y k 
 theorem piece_head {p : Fin P} (h : T.Head giv u M Y k p) : T.piece giv u M Y k p = T.rank giv u M Y k p := by
   rw [piece, hd_head h]
 
-theorem below_subtree {x : Fin P} (hx : ¬ T.Heavy giv u M Y k x) :
-    ∀ d p, T.Below p x → T.stage x = T.stage p + d → T.hd giv u M Y k p = T.hd giv u M Y k x := by
-  intro d
-  induction d with
-  | zero =>
-    intro p hp hd
-    obtain ⟨-, h2⟩ := hp
-    rw [Nat.add_zero] at hd
-    rw [hd, Nat.sub_self] at h2
-    rw [show p = x from h2]
-  | succ d ih =>
-    intro p hp hd
-    have hr : p ≠ T.root := fun e => by
-      have h1 := (T.stage_root p).2 e
-      have h2 := T.stage_le x
-      omega
-    have hpar : T.Below (T.par p) x := by
-      obtain ⟨-, h2⟩ := hp
-      refine ⟨by rw [T.stage_par p hr]; omega, ?_⟩
-      rw [show T.stage x - T.stage p = d + 1 by omega, Function.iterate_succ_apply,
-        show T.nxt p = T.par p from if_neg hr] at h2
-      rw [T.stage_par p hr, show T.stage x - (T.stage p + 1) = d by omega]
-      exact h2
-    have hnh : ∀ e q, T.Below q x → T.stage x = T.stage q + e → ¬ T.Heavy giv u M Y k q := by
-      intro e
-      induction e with
-      | zero =>
-        intro q hq he
-        obtain ⟨-, h2⟩ := hq
-        rw [Nat.add_zero] at he
-        rw [he, Nat.sub_self] at h2
-        rwa [show q = x from h2]
-      | succ e ih' =>
-        intro q hq he hh
-        have hq' : q ≠ T.root := fun e' => by
-          have h1 := (T.stage_root q).2 e'
-          have h2 := T.stage_le x
-          omega
-        refine ih' (T.par q) ?_ (by rw [T.stage_par q hq']; omega) (prop_pieces_heavy_up hq' hh)
-        obtain ⟨-, h2⟩ := hq
-        refine ⟨by rw [T.stage_par q hq']; omega, ?_⟩
-        rw [show T.stage x - T.stage q = e + 1 by omega, Function.iterate_succ_apply,
-          show T.nxt q = T.par q from if_neg hq'] at h2
-        rw [T.stage_par q hq', show T.stage x - (T.stage q + 1) = e by omega]
-        exact h2
-    have hp' : ¬ T.Head giv u M Y k p := fun e =>
-      hnh d (T.par p) hpar (by rw [T.stage_par p hr]; omega) (e.resolve_left hr)
-    rw [hd_par hp']
-    exact ih (T.par p) hpar (by rw [T.stage_par p hr]; omega)
-
 open Classical in
-/-- "A piece is a heavy node, or the subtree of a light node with a heavy parent": the head x of the piece g is a heavy
-node and is the whole piece, or it is light with a heavy parent and the piece is exactly the set below it. -/
+/-- "A piece is a heavy node, or the subtree of a light node with a heavy parent", in the strength that is used: the
+piece g is a single node, or it lies below a light node. -/
 theorem _root_.Paper.prop_pieces_shape (g : ℕ) (hne : ∃ p, T.piece giv u M Y k p = g) :
-    ∃ x, (T.Heavy giv u M Y k x ∧ ∀ p, T.piece giv u M Y k p = g ↔ p = x) ∨
-      (¬ T.Heavy giv u M Y k x ∧ T.Heavy giv u M Y k (T.par x) ∧ ∀ p, T.piece giv u M Y k p = g ↔ T.Below p x) := by
+    ∃ x, (∀ p, T.piece giv u M Y k p = g → p = x) ∨
+      (¬ T.Heavy giv u M Y k x ∧ ∀ p, T.piece giv u M Y k p = g → T.Below p x) := by
   obtain ⟨p0, hp0⟩ := hne
-  have hs := hd_spec (T := T) (giv := giv) (u := u) (M := M) (Y := Y) (k := k) p0
-  have hx : T.piece giv u M Y k (T.hd giv u M Y k p0) = g := by rw [piece_head hs.1]; exact hp0
   refine ⟨T.hd giv u M Y k p0, ?_⟩
   have he : ∀ p, T.piece giv u M Y k p = g → T.hd giv u M Y k p = T.hd giv u M Y k p0 :=
     fun p hp => piece_hd (hp.trans hp0.symm)
   by_cases hh : T.Heavy giv u M Y k (T.hd giv u M Y k p0)
-  · refine Or.inl ⟨hh, fun p => ⟨fun hp => ?_, fun e => e ▸ hx⟩⟩
+  · refine Or.inl fun p hp => ?_
     rcases (hd_spec p).2.2 with h | h
     · exact h.symm.trans (he p hp)
     · exact absurd (he p hp ▸ hh) h
-  · refine Or.inr ⟨hh, hs.1.resolve_left fun e => hh (Or.inl e), fun p => ⟨fun hp => he p hp ▸ (hd_spec p).2.1, fun hp => ?_⟩⟩
-    rw [piece, below_subtree hh (T.stage (T.hd giv u M Y k p0) - T.stage p) p hp (by have := hp.1; omega)]
-    exact hx
+  · exact Or.inr ⟨hh, fun p hp => he p hp ▸ (hd_spec p).2.1⟩
 
 open Classical in
 /-- A sum over a piece: one node, or the nodes below a light node. -/
@@ -316,14 +262,14 @@ theorem piece_sum_le (f : Fin P → ℕ) (B : ℕ) (hB : ∀ p, f p ≤ B)
     (hl : ∀ x, ¬ T.Heavy giv u M Y k x → T.below f x ≤ B) (g : ℕ) :
     ∑ p ∈ univ.filter (fun p => T.piece giv u M Y k p = g), f p ≤ B := by
   by_cases hne : ∃ p, T.piece giv u M Y k p = g
-  · obtain ⟨x, ⟨-, h⟩ | ⟨hx, -, h⟩⟩ := prop_pieces_shape g hne
-    · refine (Finset.sum_le_sum_of_subset (t := {x}) fun p hp => mem_singleton.2 ((h p).1 (mem_filter.1 hp).2)).trans ?_
+  · obtain ⟨x, h | ⟨hx, h⟩⟩ := prop_pieces_shape g hne
+    · refine (Finset.sum_le_sum_of_subset (t := {x}) fun p hp => mem_singleton.2 (h p (mem_filter.1 hp).2)).trans ?_
       rw [Finset.sum_singleton]
       exact hB x
     · refine le_trans ?_ (hl x hx)
       unfold below
       rw [← Finset.sum_filter]
-      exact Finset.sum_le_sum_of_subset fun p hp => mem_filter.2 ⟨mem_univ _, (h p).1 (mem_filter.1 hp).2⟩
+      exact Finset.sum_le_sum_of_subset fun p hp => mem_filter.2 ⟨mem_univ _, h p (mem_filter.1 hp).2⟩
   · rw [Finset.filter_false_of_mem fun p _ hp => hne ⟨p, hp⟩, Finset.sum_empty]
     exact Nat.zero_le _
 
