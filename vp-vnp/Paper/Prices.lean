@@ -202,55 +202,26 @@ end Spectral
 
 section Random
 
-/-- Proof of Proposition prop:random, the reduction to finite sets: "It is enough to find, for all finite Y₀ ⊆ Y and Q₀ ⊆ Q
-such that σ maps Q₀ into Y₀, a price on Y₀ ∪ Q₀ with the two properties: these prices form compact sets, so then there is
-one that works for all of them at once." Here Z is Y ∪ Q, the two properties are bounds A ≤ |oo′| ≤ B, and the compact
-sets are those of isCompact_isPrice_le. -/
+/-- Proof of Proposition prop:random, the reduction to finite sets: "It is enough to find, for all
+finite Y₀ ⊆ Y and Q₀ ⊆ Q such that σ maps Q₀ into Y₀, a price on Y₀ ∪ Q₀ with the two properties:
+these prices form compact sets, so then there is one that works for all of them at once." Here Z
+is Y ∪ Q, the two properties are bounds A ≤ |oo′| ≤ B, and the price for a finite set S is given on
+all of Z (pull it back along a map onto S), so that a limit point by point along an ultrafilter
+serves: every distance is in the end in the compact interval [A, B]. -/
 theorem prop_random_compact {Z : Type*} (A B : Z → Z → ℝ)
-    (h : ∀ S : Finset Z, ∃ d : S → S → ℝ, IsPrice K d ∧ ∀ a b : S, A a b ≤ d a b ∧ d a b ≤ B a b) :
+    (h : ∀ S : Finset Z, ∃ d : Z → Z → ℝ, IsPrice K d ∧
+      ∀ a ∈ S, ∀ b ∈ S, A a b ≤ d a b ∧ d a b ≤ B a b) :
     ∃ w' : Z → Z → ℝ, IsPrice K w' ∧ ∀ a b, A a b ≤ w' a b ∧ w' a b ≤ B a b := by
   classical
   choose d hd hAB using h
-  -- the price on T, as a function on all pairs
-  let D : Finset Z → Z → Z → ℝ := fun T a b => if h : a ∈ T ∧ b ∈ T then d T ⟨a, h.1⟩ ⟨b, h.2⟩ else 0
-  have hD : ∀ {S T : Finset Z} (hT : S ⊆ T) (a b : S), D T a b = d T ⟨a, hT a.2⟩ ⟨b, hT b.2⟩ :=
-    fun hT a b => dif_pos ⟨hT a.2, hT b.2⟩
   let U : Ultrafilter (Finset Z) := Ultrafilter.of atTop
-  have hmem : ∀ S : Finset Z, ∀ᶠ T in (U : Filter (Finset Z)), S ⊆ T := fun S =>
-    Ultrafilter.of_le _ (eventually_ge_atTop S)
-  -- on every finite set S the restrictions have a limit, in the compact set of the prices on S below B
-  have key : ∀ S : Finset Z, ∃ v : S → S → ℝ, (IsPrice K v ∧ ∀ a b : S, v a b ≤ B a b) ∧
-      ∀ a b : S, Tendsto (fun T => D T a b) U (nhds (v a b)) := by
-    intro S
-    obtain ⟨v, hv, hlim⟩ := (isCompact_isPrice_le (K := K) fun a b : S => B a b).ultrafilter_le_nhds
-      (U.map fun T (a b : S) => D T a b) (by
-        rw [le_principal_iff, Ultrafilter.coe_map, Filter.mem_map]
-        filter_upwards [hmem S] with T hT
-        have e : (fun a b : S => D T a b) = fun a b : S => d T ⟨a, hT a.2⟩ ⟨b, hT b.2⟩ := by
-          funext a b
-          exact hD hT a b
-        refine ⟨?_, fun a b => (hD hT a b).le.trans (hAB T _ _).2⟩
-        show IsPrice K fun a b : S => D T a b
-        rw [e]
-        exact (hd T).comp fun a : S => (⟨a, hT a.2⟩ : T))
-    have h1 : Tendsto (fun T (a b : S) => D T a b) U (nhds v) := hlim
-    exact ⟨v, hv, fun a b => tendsto_pi_nhds.1 (tendsto_pi_nhds.1 h1 a) b⟩
-  choose v hv hlim using key
-  have ha : ∀ a b : Z, a ∈ ({a, b} : Finset Z) := fun a b => by simp
-  have hb : ∀ a b : Z, b ∈ ({a, b} : Finset Z) := fun a b => by simp
-  -- the limits fit together
-  have hfit : ∀ (S : Finset Z) (a b : S), v S a b = v {a.1, b.1} ⟨a, ha _ _⟩ ⟨b, hb _ _⟩ := fun S a b =>
-    tendsto_nhds_unique (hlim S a b) (hlim {a.1, b.1} ⟨a, ha _ _⟩ ⟨b, hb _ _⟩)
-  refine ⟨fun a b => v {a, b} ⟨a, ha _ _⟩ ⟨b, hb _ _⟩, isPrice_of_finset fun S => ?_, fun a b => ⟨?_, ?_⟩⟩
-  · have e : (fun a b : S => v {a.1, b.1} ⟨a, ha _ _⟩ ⟨b, hb _ _⟩) = v S := by
-      funext a b
-      exact (hfit S a b).symm
-    rw [e]
-    exact (hv S).1
-  · refine ge_of_tendsto (hlim {a, b} ⟨a, ha _ _⟩ ⟨b, hb _ _⟩) ?_
-    filter_upwards [hmem {a, b}] with T hT
-    exact ((hAB T _ _).1.trans (hD hT ⟨a, ha _ _⟩ ⟨b, hb _ _⟩).ge :)
-  · exact (hv {a, b}).2 ⟨a, ha _ _⟩ ⟨b, hb _ _⟩
+  have hmem : ∀ a b : Z, ∀ᶠ T in (U : Filter (Finset Z)), d T a b ∈ Set.Icc (A a b) (B a b) :=
+    fun a b => Ultrafilter.of_le _ ((eventually_ge_atTop {a, b}).mono fun T hT =>
+      hAB T a (hT (by simp)) b (hT (by simp)))
+  choose w' hw' hlim using fun a b => isCompact_Icc.ultrafilter_le_nhds (U.map fun T => d T a b)
+    (le_principal_iff.2 (hmem a b))
+  exact ⟨w', isPrice_of_tendsto (l := (U : Filter (Finset Z))) (d := d) (fun a b => hlim a b)
+    (Eventually.of_forall hd), hw'⟩
 
 /-- Proof of Proposition prop:random, the finite case: "So let Y and Q be finite, and let σ take the values π_l with
 probabilities θ_l. By a limit we may assume w = s·d_φ, and then s = 1 by homogeneity." The prices that
@@ -321,11 +292,22 @@ theorem prop_random_finite {Y Q : Type} {w : Y → Y → ℝ} (hw : IsPrice K w)
     | Sum.inl y, Sum.inl y' => w y y'
     | _, _ => 0
   let E : Y ⊕ Q → Y ⊕ Q → ℝ := fun o o' => ∑ l, θ l * w (Sum.elim id (σ l) o) (Sum.elim id (σ l) o')
-  suffices hS : ∀ S : Finset (Y ⊕ Q), ∃ d : S → S → ℝ, IsPrice K d ∧ ∀ a b : S, A a b ≤ d a b ∧ d a b ≤ E a b by
-    obtain ⟨w', hw', h⟩ := prop_random_compact A E hS
+  suffices hS : ∀ S : Finset (Y ⊕ Q), S.Nonempty →
+      ∃ d : S → S → ℝ, IsPrice K d ∧ ∀ a b : S, A a b ≤ d a b ∧ d a b ≤ E a b by
+    -- the price on S on all points: pulled back along a map onto S
+    have hS' : ∀ S : Finset (Y ⊕ Q), ∃ d : Y ⊕ Q → Y ⊕ Q → ℝ, IsPrice K d ∧
+        ∀ a ∈ S, ∀ b ∈ S, A a b ≤ d a b ∧ d a b ≤ E a b := fun S => by
+      rcases S.eq_empty_or_nonempty with rfl | hne
+      · exact ⟨fun _ _ => 0, isPrice_zero, fun a ha => absurd ha (Finset.notMem_empty a)⟩
+      obtain ⟨d, hd, hAE⟩ := hS S hne
+      obtain ⟨o₀, ho₀⟩ := hne
+      refine ⟨fun a b => d (if h : a ∈ S then ⟨a, h⟩ else ⟨o₀, ho₀⟩)
+        (if h : b ∈ S then ⟨b, h⟩ else ⟨o₀, ho₀⟩), hd.comp _, fun a ha b hb => ?_⟩
+      simpa only [dif_pos ha, dif_pos hb] using hAE ⟨a, ha⟩ ⟨b, hb⟩
+    obtain ⟨w', hw', h⟩ := prop_random_compact A E hS'
     refine ⟨w', hw', fun y y' => le_antisymm ?_ (h (Sum.inl y) (Sum.inl y')).1, fun o o' => (h o o').2⟩
     simpa [E, ← Finset.sum_mul, hθ1] using (h (Sum.inl y) (Sum.inl y')).2
-  intro S
+  intro S _
   -- Q₀: the new points of S; Y₀: the old points of S and all values of σ on Q₀; the values numbered
   -- by `Fin (Fintype.card Λ)` through `e`
   let T : Finset Q := S.preimage Sum.inr Sum.inr_injective.injOn

@@ -89,13 +89,6 @@ theorem isPrice_spec {V : Type} [Fintype V] [DecidableEq V] (F : Spec K V) :
     IsPrice K F.e :=
   isPrice_of_mem (subset_closure ⟨F, 1, zero_le_one, by simp⟩)
 
-/-- A function is a price if its restrictions to finite subsets are. -/
-theorem isPrice_of_finset {Y : Type*} {w : Y → Y → ℝ}
-    (h : ∀ S : Finset Y, IsPrice K fun a b : S => w a b) : IsPrice K w := by
-  classical
-  intro n f
-  exact h (Finset.univ.image f) n fun i => ⟨f i, by simp⟩
-
 variable {Y : Type*} {w : Y → Y → ℝ}
 
 /-- Approximation by the metric of a spectral point. -/
