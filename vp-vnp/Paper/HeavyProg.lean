@@ -17,23 +17,6 @@ namespace Paper
 
 open Finset Unc Nc.Tow Nc.Cut
 
-/-- The same program on a larger alphabet. -/
-theorem slp_cast {Inp ι : Type} {D D' p : ℕ} {inp : ι → Inp → Fin D} {inp' : ι → Inp → Fin D'} {H : Set (Inp → ℕ)}
-    (hD : D ≤ D') (hinp : ∀ i x, (inp' i x : ℕ) = inp i x) (h : SlpN inp p H) : SlpN inp' p H := by
-  obtain ⟨fn, h1, h2⟩ := h
-  let cast : Fin D → Fin D' := fun a => ⟨a.1, lt_of_lt_of_le a.2 hD⟩
-  refine ⟨fun k x => cast (fn k x), fun k hk => ?_, fun f hf => ?_⟩
-  · rcases h1 k hk with ⟨i, e⟩ | ⟨c, e⟩ | ⟨i, hi, j, hj, φ, e⟩
-    · exact Or.inl ⟨i, funext fun x => Fin.ext (by rw [hinp]; simp [cast, e])⟩
-    · exact Or.inr (Or.inl ⟨cast c, funext fun x => by simp [e]⟩)
-    · refine Or.inr (Or.inr ⟨i, hi, j, hj, fun a b => if ha : a.1 < D then
-        (if hb : b.1 < D then cast (φ ⟨a, ha⟩ ⟨b, hb⟩) else a) else a, fun x => ?_⟩)
-      simp only []
-      rw [dif_pos (show (cast (fn i x)).1 < D from (fn i x).2), dif_pos (show (cast (fn j x)).1 < D from (fn j x).2)]
-      exact congrArg cast (e x)
-  · obtain ⟨k, hk, e⟩ := h2 f hf
-    exact ⟨k, hk, e⟩
-
 namespace Staged
 
 variable {Inp ι : Type} {D Y : ℕ} {inp : ι → Inp → Fin D} {p c : ℕ} {H : Set (Inp → ℕ)} {P : ℕ}
