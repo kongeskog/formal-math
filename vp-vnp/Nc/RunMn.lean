@@ -122,13 +122,13 @@ end Valid
 section Rules
 
 variable {F : Type*} [Field F] {Γ S Q : Type} [Fintype Γ] [DecidableEq Γ] [Fintype S] [DecidableEq S]
-  [Fintype Q] [DecidableEq Q] {t M N : ℕ}
+  [Fintype Q] [DecidableEq Q] {t N : ℕ}
 
 /-- The rules on the input bits. -/
 abbrev RC (Γ : Type) (N : ℕ) : Type := (Fin N × Option Γ × Option Γ) ⊕ Fin N
 
 /-- Their literals. -/
-noncomputable def cLits : RC Γ N → List (RV Γ S Q t M N × Bool)
+noncomputable def cLits : RC Γ N → List (RV Γ S Q t N × Bool)
   | .inl (p, y, y') => [(.inl (p, y), true), (.inl (p, y'), true)]
   | .inr p => ((univ : Finset (Option Γ)).toList.map fun y => (.inl (p, y), false)) ++
       ((univ : Finset (Fin N)).filter (· < p)).toList.map fun p' => (.inl (p', none), false)
@@ -139,7 +139,7 @@ def cRWt : RC Γ N → F
   | .inr _ => 0
 
 open scoped Classical in
-theorem prod_valid (x : Fin N × Option Γ → Bool) (g : ∀ d, RE Γ S Q t M d) :
+theorem prod_valid (x : Fin N × Option Γ → Bool) (g : ∀ d, RE Γ S Q t d) :
     (∏ r : RC Γ N, if ∀ l ∈ cLits r, Sum.elim x (hot g) l.1 = l.2 then (cRWt r : F) else 1) =
       if VOk x then 1 else 0 := by
   rw [Fintype.prod_sum_type]
@@ -163,7 +163,7 @@ theorem prod_valid (x : Fin N × Option Γ → Bool) (g : ∀ d, RE Γ S Q t M d
     · have h2 : ¬ ∀ p, (∃ y, x (p, y) = true) ∨ ∃ p' < p, x (p', none) = true := fun h => hx' ⟨h1, h⟩
       push Not at h2
       obtain ⟨p, h3, h4⟩ := h2
-      have : (∏ p : Fin N, if ∀ l ∈ cLits (S := S) (Q := Q) (t := t) (M := M) (.inr p : RC Γ N),
+      have : (∏ p : Fin N, if ∀ l ∈ cLits (S := S) (Q := Q) (t := t) (.inr p : RC Γ N),
           Sum.elim x (hot g) l.1 = l.2 then (cRWt (.inr p : RC Γ N) : F) else 1) = 0 := by
         refine Finset.prod_eq_zero (mem_univ p) ?_
         rw [if_pos]
@@ -177,7 +177,7 @@ theorem prod_valid (x : Fin N × Option Γ → Bool) (g : ∀ d, RE Γ S Q t M d
     · push Not at h1
       obtain ⟨p, y, y', h3, h4, hne⟩ := h1
       have : (∏ q : Fin N × Option Γ × Option Γ,
-          if ∀ l ∈ cLits (S := S) (Q := Q) (t := t) (M := M) (.inl q : RC Γ N),
+          if ∀ l ∈ cLits (S := S) (Q := Q) (t := t) (.inl q : RC Γ N),
           Sum.elim x (hot g) l.1 = l.2 then (cRWt (.inl q : RC Γ N) : F) else 1) = 0 := by
         refine Finset.prod_eq_zero (mem_univ (p, y, y')) ?_
         rw [if_pos]
@@ -191,8 +191,8 @@ theorem prod_valid (x : Fin N × Option Γ → Bool) (g : ∀ d, RE Γ S Q t M d
 
 open scoped Classical in
 /-- The sum over finite domains with the clauses on the input bits. -/
-theorem fdSum_valid (lits : RS Γ S Q t ⊕ RH Γ S t M → List (RV Γ S Q t M N × Bool))
-    (w : RS Γ S Q t ⊕ RH Γ S t M → F) (x : Fin N × Option Γ → Bool) :
+theorem fdSum_valid (lits : RS Γ S Q t ⊕ RH Γ S t → List (RV Γ S Q t N × Bool))
+    (w : RS Γ S Q t ⊕ RH Γ S t → F) (x : Fin N × Option Γ → Bool) :
     fdSum (Sum.elim lits cLits) (Sum.elim w (cRWt : RC Γ N → F)) x = if VOk x then fdSum lits w x else 0 := by
   rw [fdSum_elim lits w cLits cRWt x (if VOk x then 1 else 0)]
   · split_ifs <;> simp

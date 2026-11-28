@@ -6,7 +6,7 @@ SPDX-License-Identifier: Apache-2.0
 import Nc.Tape.Run
 
 /-!
-# Places of letters in runs and in the code of the inputs
+# Places of letters in runs; the code of the input word
 -/
 
 set_option linter.unusedSectionVars false

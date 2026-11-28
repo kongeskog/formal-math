@@ -8,8 +8,9 @@ import Nc.RunWord
 /-!
 # Certificates of matched runs
 
-A run of an automaton on tapes and inputs is certified by the states, the places of the heads and the contents
-of the tapes. The certificate of a run is unique, and it exists if and only if the run is matched.
+A run of an automaton on tapes and one input word is certified by the states, the places of the
+heads and the contents of the tapes. The certificate of a run is unique, and it exists if and only
+if the run is matched.
 -/
 
 set_option linter.unusedSectionVars false
@@ -65,11 +66,12 @@ theorem prod_ofFn_apply (mu : A → Matrix Q Q F) (t : ℕ) (o : Fin t → A) (i
 end Path
 
 variable {Γ S Q : Type*} [Fintype Γ] [DecidableEq Γ] [Fintype S] [DecidableEq S] [Fintype Q] [DecidableEq Q]
-variable {t M N : ℕ}
+variable {t N : ℕ}
 
 /-- The conditions on a certificate: `o` letters, `q` states, `P` places, `c` contents; `x` is the code. -/
-structure Good (i e : Q) (x : Fin N × Option Γ → Bool) (o : Fin t → Letter S Unit Γ) (q : Fin (t + 1) → Q)
-    (P : Ch S Unit → Fin (t + 1) → Fin M) (c : S → Fin M → Option Γ) : Prop where
+structure Good (i e : Q) (x : Fin N × Option Γ → Bool) (o : Fin t → Letter S Unit Γ)
+    (q : Fin (t + 1) → Q) (P : Ch S Unit → Fin (t + 1) → Fin (t + 1))
+    (c : S → Fin (t + 1) → Option Γ) : Prop where
   first : q 0 = i
   last : q (Fin.last t) = e
   zero : ∀ z, (P z 0).1 = 0
@@ -84,7 +86,7 @@ variable {i e : Q} {u : List Γ} {o : Fin t → Letter S Unit Γ} {q : Fin (t + 
 
 section Forward
 
-variable {P : Ch S Unit → Fin (t + 1) → Fin M} {c : S → Fin M → Option Γ}
+variable {P : Ch S Unit → Fin (t + 1) → Fin (t + 1)} {c : S → Fin (t + 1) → Option Γ}
 
 theorem emit_take_succ (o : Fin t → Letter S Unit Γ) (z : Ch S Unit) (τ : Fin t) :
     (emit ((List.ofFn o).take (τ + 1)) z).length =
@@ -92,8 +94,8 @@ theorem emit_take_succ (o : Fin t → Letter S Unit Γ) (z : Ch S Unit) (τ : Fi
   rw [List.take_add_one, emit_append, List.length_append]
   simp
 
-theorem Good.place {x : Fin N × Option Γ → Bool} (h : Good i e x o q P c) (z : Ch S Unit) (τ : Fin (t + 1)) :
-    (P z τ).1 = (emit ((List.ofFn o).take τ) z).length := by
+theorem Good.place {x : Fin N × Option Γ → Bool} (h : Good i e x o q P c) (z : Ch S Unit)
+    (τ : Fin (t + 1)) : (P z τ).1 = (emit ((List.ofFn o).take τ) z).length := by
   induction τ using Fin.induction with
   | zero => simp [h.zero]
   | succ τ ih => rw [h.step, ih, Fin.val_succ, emit_take_succ, Fin.val_castSucc]
@@ -102,8 +104,8 @@ theorem Good.place_last {x : Fin N × Option Γ → Bool} (h : Good i e x o q P 
     (P z (Fin.last t)).1 = (emit (List.ofFn o) z).length := by
   rw [h.place, Fin.val_last, List.take_of_length_le (by simp)]
 
-theorem Good.contents {x : Fin N × Option Γ → Bool} (h : Good i e x o q P c) (s : S) (b : Bool) (p : Fin M) :
-    c s p = (emit (List.ofFn o) (.tp s b))[p.1]? := by
+theorem Good.contents {x : Fin N × Option Γ → Bool} (h : Good i e x o q P c) (s : S) (b : Bool)
+    (p : Fin (t + 1)) : c s p = (emit (List.ofFn o) (.tp s b))[p.1]? := by
   by_cases hp : p.1 < (emit (List.ofFn o) (.tp s b)).length
   · obtain ⟨τ, γ, h1, h2, h3⟩ := exists_emit _ _ _ hp
     rw [List.length_ofFn] at h1
@@ -121,10 +123,10 @@ theorem Good.contents {x : Fin N × Option Γ → Bool} (h : Good i e x o q P c)
     rw [Fin.le_def, h.place_last]
     omega
 
-theorem Good.matched (hM : t < M) (h : Good i e (code1 N u) o q P c) :
+theorem Good.matched (h : Good i e (code1 N u) o q P c) :
     Matched (List.ofFn o) fun _ => u := by
   refine ⟨fun s => List.ext_getElem? fun p => ?_, ?_⟩
-  · by_cases hp : p < M
+  · by_cases hp : p < t + 1
     · rw [← h.contents s false ⟨p, hp⟩, ← h.contents s true ⟨p, hp⟩]
     · have h1 := length_emit_le (List.ofFn o) (.tp s false)
       have h2 := length_emit_le (List.ofFn o) (.tp s true)
@@ -152,13 +154,15 @@ theorem Good.matched (hM : t < M) (h : Good i e (code1 N u) o q P c) :
 
 end Forward
 
-theorem exists_good (hM : t < M) (hN : u.length < N) (h : Matched (List.ofFn o) fun _ => u)
+theorem exists_good (hN : u.length < N) (h : Matched (List.ofFn o) fun _ => u)
     (hi : q 0 = i) (he : q (Fin.last t) = e) :
-    ∃ (P : Ch S Unit → Fin (t + 1) → Fin M) (c : S → Fin M → Option Γ), Good i e (code1 N u) o q P c := by
-  have hlt : ∀ (z : Ch S Unit) (τ : ℕ), (emit ((List.ofFn o).take τ) z).length < M := fun z τ =>
-    lt_of_le_of_lt ((length_emit_le _ z).trans (by simp)) hM
+    ∃ (P : Ch S Unit → Fin (t + 1) → Fin (t + 1)) (c : S → Fin (t + 1) → Option Γ),
+      Good i e (code1 N u) o q P c := by
+  have hlt : ∀ (z : Ch S Unit) (τ : ℕ), (emit ((List.ofFn o).take τ) z).length < t + 1 := fun z τ =>
+    Nat.lt_succ_of_le ((length_emit_le _ z).trans (by simp))
   refine ⟨fun z τ => ⟨_, hlt z τ⟩, fun s p => (emit (List.ofFn o) (.tp s false))[p.1]?,
-    hi, he, fun z => by simp, fun z τ => ?_, fun s b τ γ ho => ?_, fun s b p hp => ?_, fun τ γ ho => ?_, ?_⟩
+    hi, he, fun z => by simp, fun z τ => ?_, fun s b τ γ ho => ?_, fun s b p hp => ?_,
+    fun τ γ ho => ?_, ?_⟩
   · simp only [Fin.val_succ, Fin.val_castSucc]
     rw [emit_take_succ]
   · have hL : (List.ofFn o)[τ.1]? = some (some (.tp s b, γ)) := by simp [ho]
