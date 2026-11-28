@@ -38,7 +38,8 @@ theorem wordG_bits {Γ : Type} (f : Bool → Γ) (z : Tree) :
 instances of equal size, with the values 1 and 0, would be equal. -/
 theorem universal_symbols_ne [Nontrivial A] {S Γ Q : Type} [Fintype S] [DecidableEq S] [Fintype Γ] [DecidableEq Γ]
     [Fintype Q] [DecidableEq Q] {mu : Nc.Letter S Unit Γ → Matrix Q Q A} {i e : Q} {b0 b1 : Γ} {C : ℕ}
-    (h : ∀ (τ : ℕ) (z : Tree) (t : ℕ), Plain θ τ z → C * (z.size + τ) * lg (z.size + τ) ^ 2 ≤ t →
+    (h : ∀ (τ : ℕ) (z : Tree) (t : ℕ), Plain θ τ z →
+      C * (z.size + τ + 2) * lg (z.size + τ + 2) ^ 2 ≤ t →
       Nc.runVal mu i e t (fun _ => Nc.Dl.wordG b0 b1 z) = pv θ z) : b0 ≠ b1 := by
   intro hb
   subst hb
@@ -53,7 +54,8 @@ theorem universal_symbols_ne [Nontrivial A] {S Γ Q : Type} [Fintype S] [Decidab
     rw [hc2, Fm.ofTree_code]
     exact .fail _
   have hs : (Tree.cons c2 c1).size = (Tree.cons c1 c2).size := by simp only [Tree.size]; omega
-  obtain ⟨t, ht⟩ : ∃ t, t = C * ((Tree.cons c1 c2).size + 1) * lg ((Tree.cons c1 c2).size + 1) ^ 2 := ⟨_, rfl⟩
+  obtain ⟨t, ht⟩ : ∃ t,
+      t = C * ((Tree.cons c1 c2).size + 1 + 2) * lg ((Tree.cons c1 c2).size + 1 + 2) ^ 2 := ⟨_, rfl⟩
   have h1 := h 1 (.cons c1 c2) t ⟨e1.hl, by rw [e1.evl]; simp [Run.det]⟩ ht.ge
   have h2 := h 1 (.cons c2 c1) t ⟨e2.hl, by rw [e2.evl]; simp⟩ (by rw [hs]; exact ht.ge)
   simp only [wordG_self, hs] at h1 h2
@@ -74,7 +76,7 @@ theorem lem_circuit_universal (hθ : (Function.support θ).Finite) {H : ℕ} (hH
           eval (codeB F (v ^ (H - 32) + 1) (tbits z)) (aeval Mat (G m)) = algebraMap A F (pv θ z) := by
   obtain ⟨S, Γ, Q, _, _, _, _, _, _, mu, i, e, b0, b1, C, huni⟩ := prop_universal θ hθ
   obtain ⟨cs, hcs⟩ : ∃ cs, cs = Fintype.card Q + Fintype.card S + Fintype.card Γ + 2 := ⟨_, rfl⟩
-  obtain ⟨n₀, hn₀⟩ := poly_lg (2 * C * (H + 1) ^ 2) 2
+  obtain ⟨n₀, hn₀⟩ := poly_lg (4 * C * (H + 1) ^ 2) 2
   refine ⟨9 * (H + 2) + 1, 1600 * κ + cs + n₀ + 4, Nat.succ_pos _, fun F _ _ G hG v m hv hm => ?_⟩
   have : Nontrivial A := (algebraMap A F).domain_nontrivial
   have hb : Function.Injective fun b => if b = true then b1 else b0 := by
@@ -111,10 +113,11 @@ theorem lem_circuit_universal (hθ : (Function.support θ).Finite) {H : ℕ} (hH
       rfl
     rw [hw]
     refine huni (v ^ H) z t hpl ?_
-    have h1 : z.size + v ^ H ≤ 2 * v ^ H := by
+    have h1 : z.size + v ^ H + 2 ≤ 4 * v ^ H := by
       have := hz.trans (pow_le_pow hv1 (show H - 32 ≤ H by omega))
+      have := Nat.one_le_pow H v hv1
       omega
-    have h2 : lg (z.size + v ^ H) ≤ (H + 1) * lg v := by
+    have h2 : lg (z.size + v ^ H + 2) ≤ (H + 1) * lg v := by
       refine (lg_mono (h1.trans ?_)).trans (lg_pow_le (by omega))
       rw [pow_succ']
       exact Nat.mul_le_mul_right _ (by omega)

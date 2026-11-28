@@ -42,12 +42,13 @@ theorem Mt.of_tup {u : J → List Γ} {x : X} {W : S → List Γ}
   · rw [h]; rfl
   · funext s; rw [h]; rfl
 
-theorem IsRuns.val_eq (h : IsRuns P em wt) (t : ℕ) (u : J → List Γ) (R : Finset X)
-    (hR : ∀ x, x ∈ R ↔ Mt em u x ∧ ∑ s, (em x (.tp s true)).length ≤ t) :
-    val t P u = ∑ x ∈ R, wt x := by
+/-- The sum of a program over a set of contents is the sum of the weights of the matched runs with
+contents in the set. -/
+theorem IsRuns.sum_eq (h : IsRuns P em wt) (u : J → List Γ) (C : Finset (S → List Γ)) (R : Finset X)
+    (hR : ∀ x, x ∈ R ↔ Mt em u x ∧ (fun s => em x (.tp s true)) ∈ C) :
+    ∑ W ∈ C, hat P (tup W u) = ∑ x ∈ R, wt x := by
   classical
-  rw [val, ← Finset.sum_fiberwise_of_maps_to (s := R) (t := contents S Γ t)
-    (g := fun x s => em x (.tp s true))]
+  rw [← Finset.sum_fiberwise_of_maps_to (s := R) (t := C) (g := fun x s => em x (.tp s true))]
   · refine Finset.sum_congr rfl fun W hW => ?_
     refine h.of_fib _ fun x => ?_
     rw [Finset.mem_filter, hR]
@@ -56,19 +57,9 @@ theorem IsRuns.val_eq (h : IsRuns P em wt) (t : ℕ) (u : J → List Γ) (R : Fi
       rw [h1.eq_tup, h3]
     · intro h1
       obtain ⟨h2, h3⟩ := Mt.of_tup h1
-      refine ⟨⟨h2, ?_⟩, h3⟩
-      rw [mem_contents, ← h3] at hW
-      exact hW
+      exact ⟨⟨h2, h3 ▸ hW⟩, h3⟩
   · intro x hx
-    rw [mem_contents]
     exact ((hR x).1 hx).2
-
-theorem IsRuns.bdd (h : IsRuns P em wt) {u : J → List Γ} {t : ℕ}
-    (ht : ∀ x, Mt em u x → ∑ s, (em x (.tp s true)).length ≤ t) : Bdd t P u := by
-  intro W hW
-  obtain ⟨x, h1⟩ := h.exists_run hW
-  obtain ⟨hx, rfl⟩ := Mt.of_tup h1
-  exact ht x hx
 
 end
 

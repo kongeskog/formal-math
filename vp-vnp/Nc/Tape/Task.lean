@@ -8,9 +8,9 @@ import Nc.Tape.Loop
 /-!
 # Tasks
 
-A program is a series on the channels "side b of tape s" and "input j". Its value at an input is the sum,
-over all contents of the tapes, of the weight of the program at these contents (the same word on both sides
-of every tape).
+A program is a series on the channels "side b of tape s" and "input j". Its value at an input is a
+sum, over contents of the tapes, of the weight of the program at these contents (the same word on
+both sides of every tape).
 -/
 
 set_option linter.unusedSectionVars false
@@ -50,25 +50,5 @@ theorem mem_contents {t : ℕ} {W : S → List Γ} : W ∈ contents S Γ t ↔ �
     refine ⟨fun s => ?_, h⟩
     exact (Finset.single_le_sum (f := fun s => (W s).length) (fun _ _ => Nat.zero_le _)
       (Finset.mem_univ s)).trans h
-
-/-- The value of a program, with contents of total length at most `t`. -/
-noncomputable def val (t : ℕ) (P : Series F (Ch S J × Γ)) (u : J → List Γ) : F :=
-  ∑ W ∈ contents S Γ t, hat P (tup W u)
-
-/-- All contents that contribute have total length at most `t`. -/
-def Bdd (t : ℕ) (P : Series F (Ch S J × Γ)) (u : J → List Γ) : Prop :=
-  ∀ W, hat P (tup W u) ≠ 0 → ∑ s, (W s).length ≤ t
-
-theorem val_eq_of_bdd {t t' : ℕ} {P : Series F (Ch S J × Γ)} {u : J → List Γ} (h : Bdd t P u)
-    (ht : t ≤ t') : val t' P u = val t P u := by
-  classical
-  symm
-  apply Finset.sum_subset
-  · intro W hW
-    rw [mem_contents] at hW ⊢
-    exact hW.trans ht
-  · intro W _ hW
-    by_contra hne
-    exact hW (mem_contents.2 (h W hne))
 
 end Nc
