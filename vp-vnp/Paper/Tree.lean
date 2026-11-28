@@ -10,8 +10,9 @@ import Paper.Laws
 /-!
 # The paper, section "Networks are sums of thin trees": Theorem thm:tree
 
-A network is given by numbers of units between pairs of nodes and, at every node, a table of the bits of the units at
-it. The moves of the tower plan rewrite its value as a sum, over good outcomes, of values of networks on trees.
+A network is given by numbers of units between pairs of nodes and, at every node, a table of its
+copies of the units at it (a position, `Nc.posVal`). The moves of the tower plan rewrite its value as
+a sum, over good outcomes, of values of networks on trees.
 -/
 
 set_option linter.unusedSectionVars false
@@ -27,7 +28,8 @@ open Classical in
 node and at most M nodes, over R, with the bound b for children, the exponent C and the gain g.
 The nodes are the parties 0, ..., AA + A' − 1. For numbers n of units and outcomes o the units of the tree are those
 that are current at the end, plan.cur. A unit from a node to itself is allowed; it stays at its node, whose value sums
-over it. -/
+over it. The clause `value` is for positions: every node has a table of its copies of the units, as
+Lemma lem:runnet gives the network and as the moves act on it. -/
 structure ThinTrees (R : Type) [CommRing R] (laws : List (G.Law R)) (AA N ℓ M b C g : ℕ) where
   /-- the number of further nodes -/
   A' : ℕ
@@ -84,11 +86,13 @@ structure ThinTrees (R : Type) [CommRing R] (laws : List (G.Law R)) (AA N ℓ M 
         (if (p : ℕ) < AA then lg M ^ C * N else 0) +
         C * ((dead o).filter (Holds (hold0 sys.np) (hold1 sys.np) p)).card
   /-- the moves keep the value of a position, whatever tables the nodes start with -/
-  value : ∀ (n : Fin AA → Fin AA → Fin (N + 1)) (init : Fin (AA + A') → (Uid AA N sys.N U1 → UW ℓ) → R),
+  value : ∀ (n : Fin AA → Fin AA → Fin (N + 1))
+      (init : Fin (AA + A') → (Uid AA N sys.N U1 → UW ℓ) → R),
     (∀ a y y', (∀ b c k, y (.init b c k) = y' (.init b c k)) → init a y = init a y') →
     (∀ a y, init a y ≠ 0 → ∀ id ∈ seen0 (N := sys.N) (U1 := U1) n,
       Holds (hold0 sys.np) (hold1 sys.np) a id → y id ≠ none) →
-    posVal (hold0 sys.np) (hold1 sys.np) (none : UW ℓ) (seen0 n) (seen0 n) (fun y => ∏ a, init a (y a)) =
+    posVal (hold0 sys.np) (hold1 sys.np) (none : UW ℓ) (seen0 n) (seen0 n)
+        (fun y => ∏ a, init a (y a)) =
       ∑ o : sys.N → Fin U1, if ∀ x, plan.good n o x then
         posVal (hold0 sys.np) (hold1 sys.np) none (Plan.seenAt n o E) (plan.cur n o E) fun y =>
           ∏ a, partyTab plan n o (init a) a (y a)
@@ -616,7 +620,8 @@ theorem thm_tree_copies {n : Fin AA → Fin AA → Fin (N + 1)}
     _ = _ := by ring
 
 open Classical in
-/-- The moves of the tower plan keep the value of a position, whatever tables the nodes start with. -/
+/-- The moves of the tower plan keep the value of a position, whatever tables the nodes start
+with. -/
 theorem tree_value (hH : THypR FL) (hℓ : 1 ≤ ℓ) {cap : ℕ} (hcap : capN FL N Uu AA N ≤ cap)
     (hlen : ∀ d, (FL.L d).Le c ∧ (FL.L d).lam ≤ c) (hc : 1 ≤ c) (hU1 : U1 = cap * (c + c) + 1)
     (n : Fin AA → Fin AA → Fin (N + 1)) (init : Fin (AA + A') → (Un R FL Pl N U1 → UW ℓ) → F)
@@ -646,7 +651,8 @@ theorem tree_value (hH : THypR FL) (hℓ : 1 ≤ ℓ) {cap : ℕ} (hcap : capN F
     rw [hU1]
     exact Nat.add_le_add_right (Nat.mul_le_mul hcap (Nat.add_le_add_left (hkl x).2 c)) 1
   have hU0' : 0 < U1 := by omega
-  exact Paper.thm_tree_moves hok hℓ hgood (m := fun _ => c) (fun x => (hkl x).1) hU0' hU1' n init hloc hinit
+  exact Paper.thm_tree_moves hok hℓ hgood (m := fun _ => c) (fun x => (hkl x).1) hU0' hU1' n init
+    hloc hinit
 
 open Classical in
 /-- The program that computes the trees. -/
