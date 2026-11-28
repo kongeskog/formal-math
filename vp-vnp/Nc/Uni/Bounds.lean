@@ -22,7 +22,7 @@ section General
 
 variable {A : Type} [CommRing A] {M K : Type} [Fintype M] [DecidableEq M] [Fintype K] [DecidableEq K] {P : Mach A M K}
 
-theorem tU_mono {b T T' L L' : ℕ} (hT : T ≤ T') (hL : L ≤ L') : tU b T L ≤ tU b T' L' := by
+theorem tU_mono {T T' L L' : ℕ} (hT : T ≤ T') (hL : L ≤ L') : tU T L ≤ tU T' L' := by
   unfold tU
   gcongr
 
@@ -30,19 +30,10 @@ end General
 
 variable {A : Type} [CommRing A] {θ : List Bool → A} {supp : Finset (List Bool)}
 
-theorem tU_le (b T L : ℕ) : tU b T L ≤ (50 + b) * ((T + 1) * (L + 1) ^ 2) := by
-  obtain ⟨t, rfl⟩ : ∃ t, T = t := ⟨T, rfl⟩
-  have h3 : L + 2 ≤ 2 * (L + 1) := by omega
-  have h4 : L + 3 ≤ 3 * (L + 1) := by omega
-  have h5 : 2 * T + 1 ≤ 2 * (T + 1) := by omega
-  have hl : 1 ≤ L + 1 := by omega
-  have ht : 1 ≤ T + 1 := by omega
+theorem tU_le (T L : ℕ) : tU T L ≤ 18 * ((T + 1) * (L + 1) ^ 2) := by
   unfold tU
-  -- With `t = T + 1` and `l = L + 1`: bounding `T ≤ t`, `L + 2 ≤ 2 l` (`h3`), `L + 3 ≤ 3 l` (`h4`),
-  -- `L + 4 ≤ 4 l` and `2 T + 1 ≤ 2 t` (`h5`) term by term gives at most
-  -- `24 t l² + 23 t l + t + 2 l + b l`; since `1 ≤ l` (`hl`) and `1 ≤ t` (`ht`), each of
-  -- `t l`, `t`, `l` is at most `t l²`, and the coefficients sum to `24 + 23 + 1 + 2 + b = 50 + b`.
-  grind
+  ring_nf
+  omega
 
 theorem size_le_lg (n : ℕ) : Nat.size n ≤ lg n := by
   rw [Nat.size_le, lg]
