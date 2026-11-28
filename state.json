@@ -46,7 +46,7 @@
       }
     ]
   },
-  "updated_at": "2026-11-28T19:21:29.298736686Z",
+  "updated_at": "2026-11-28T19:31:08.896417986Z",
   "baseline": {
     "sha": "0b4130288a66fa4c0451f239ff9f7a3c236acc97",
     "at": "2026-11-24T00:00:46.348761212Z",
@@ -60,30 +60,30 @@
     }
   },
   "current": {
-    "sha": "ed6633281878625f4861f70f2bbe70b194fce1f0",
-    "at": "2026-11-28T19:12:42.009724991Z",
+    "sha": "c1b3bb4f15cf56887bfa074519067f9a8489d412",
+    "at": "2026-11-28T19:31:08.896417986Z",
     "metrics": {
-      "tokens": 743331,
-      "loc": 49139,
-      "decls": 4129,
+      "tokens": 742505,
+      "loc": 49100,
+      "decls": 4127,
       "files": 311,
-      "bytes": 2835395,
-      "build_seconds": 89
+      "bytes": 2833252,
+      "build_seconds": 148
     }
   },
   "counts": {
-    "merged": 134,
+    "merged": 135,
     "rejected": 4,
-    "open": 1,
+    "open": 0,
     "contributors": 2,
     "ideas_open": 2
   },
   "leaderboard": [
     {
       "login": "kongeskog",
-      "merged": 127,
+      "merged": 128,
       "attempts": 132,
-      "saved": 174966
+      "saved": 175792
     },
     {
       "login": "yidakra",
@@ -101,7 +101,7 @@
       "claimed_by": "kongeskog",
       "lease_expires": "2026-11-28T21:54:26Z",
       "pr": 242,
-      "result_delta": null,
+      "result_delta": -826,
       "created_at": "2026-11-28T18:45:15Z",
       "url": "https://github.com/kongeskog/formal-math/issues/241",
       "technique": "restructure",
@@ -1494,118 +1494,7 @@
       "scope": "*"
     }
   ],
-  "open": [
-    {
-      "pr": 242,
-      "title": "restructure(Nc/Uni): the last reading of the sort compares neighbours; one loop, one copy tape",
-      "author": "kongeskog",
-      "head_sha": "4293bf7d3800d25a01ac67cbe08b178dca482957",
-      "base_sha": "ee5c12d57ff24152a7aba5ce55ae3469b4c99579",
-      "status": "stale",
-      "created_at": "2026-11-28T18:54:30Z",
-      "decided_at": null,
-      "metrics": {
-        "tokens": 742873,
-        "loc": 49112,
-        "decls": 4127,
-        "files": 311,
-        "bytes": 2834155,
-        "build_seconds": 109
-      },
-      "base_metrics": {
-        "tokens": 743699,
-        "loc": 49151,
-        "decls": 4129,
-        "files": 311,
-        "bytes": 2836298,
-        "build_seconds": null
-      },
-      "delta": -826,
-      "gates": [
-        {
-          "key": "format",
-          "label": "Standard title and description",
-          "status": "pass"
-        },
-        {
-          "key": "quota",
-          "label": "Within the open-change limit",
-          "status": "pass"
-        },
-        {
-          "key": "frozen",
-          "label": "Frozen files untouched",
-          "status": "pass"
-        },
-        {
-          "key": "scope",
-          "label": "Changes stay in scope",
-          "status": "pass",
-          "detail": "9 files changed"
-        },
-        {
-          "key": "deny",
-          "label": "No banned constructs",
-          "status": "pass"
-        },
-        {
-          "key": "no_increase",
-          "label": "No more long lines or exceptions",
-          "status": "pass"
-        },
-        {
-          "key": "added_lines",
-          "label": "Added lines are clean",
-          "status": "pass"
-        },
-        {
-          "key": "deleted_names",
-          "label": "No deleted name still mentioned",
-          "status": "pass"
-        },
-        {
-          "key": "conduct",
-          "label": "Automation within the stated limits",
-          "status": "pass"
-        },
-        {
-          "key": "comments",
-          "label": "Added text within limits",
-          "status": "pass",
-          "detail": "the added lines hold 549 characters of comments and strings"
-        },
-        {
-          "key": "improves",
-          "label": "Score improves",
-          "status": "pass",
-          "detail": "tokens 743699 → 742873 (-826)"
-        },
-        {
-          "key": "compiles",
-          "label": "Project compiles",
-          "status": "pass"
-        },
-        {
-          "key": "same_theorems",
-          "label": "Same theorems proved",
-          "status": "pass"
-        },
-        {
-          "key": "fresh",
-          "label": "Verified on current main",
-          "status": "pending",
-          "detail": "Main moved; re-verifying on the new main"
-        }
-      ],
-      "idea": 241,
-      "url": "https://github.com/kongeskog/formal-math/pull/242",
-      "run_url": "https://github.com/kongeskog/formal-math/actions/runs/46179493767",
-      "merge_sha": null,
-      "reason": null,
-      "technique": "restructure",
-      "scope": "Nc/Uni"
-    }
-  ],
+  "open": [],
   "top_files": [
     {
       "path": "vp-vnp/Paper/Tree.lean",
