@@ -58,14 +58,15 @@ theorem prop_universal (θ : List Bool → A) (hθ : (Function.support θ).Finit
   generalize hN : z.size + τ + 2 = N at ht
   have hT' : Tm + 1 ≤ c * N := by
     rw [hTm, hc, ← hN]
-    nlinarith [Nat.zero_le (Lm supp * z.size), Nat.zero_le (Lm supp)]
+    ring_nf
+    omega
   have hlg : 1 ≤ lg N := Nat.le_add_left 1 _
   have hL : Nat.size (Tm + 1) + 1 ≤ d * lg N := by
     have h3 : Nat.size (Tm + 1) ≤ Nat.size c + lg N :=
       (Nat.size_le_size hT').trans ((size_mul_le c N).trans (Nat.add_le_add_left (size_le_lg N) _))
     have h4 : Nat.size c ≤ Nat.size c * lg N := Nat.le_mul_of_pos_right _ hlg
-    rw [hd]
-    nlinarith
+    rw [hd, add_mul]
+    omega
   have hU : tU (Fintype.card (Bl Kd)) Tm (Nat.size (Tm + 1)) ≤ k * (N * lg N ^ 2) := by
     refine (tU_le _ _ _).trans ?_
     calc (50 + Fintype.card (Bl Kd)) * ((Tm + 1) * (Nat.size (Tm + 1) + 1) ^ 2)
