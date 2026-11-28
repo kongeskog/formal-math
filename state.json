@@ -46,7 +46,7 @@
       }
     ]
   },
-  "updated_at": "2026-11-28T18:55:08.906910481Z",
+  "updated_at": "2026-11-28T19:02:08.189671455Z",
   "baseline": {
     "sha": "0b4130288a66fa4c0451f239ff9f7a3c236acc97",
     "at": "2026-11-24T00:00:46.348761212Z",
@@ -60,30 +60,30 @@
     }
   },
   "current": {
-    "sha": "5397f07d6d0a3266fa4134913ecd84fa6cddba25",
-    "at": "2026-11-28T18:35:40.545690090Z",
+    "sha": "ee5c12d57ff24152a7aba5ce55ae3469b4c99579",
+    "at": "2026-11-28T19:02:08.189671455Z",
     "metrics": {
-      "tokens": 744734,
-      "loc": 49190,
+      "tokens": 743699,
+      "loc": 49151,
       "decls": 4129,
       "files": 311,
-      "bytes": 2839089,
-      "build_seconds": 337
+      "bytes": 2836298,
+      "build_seconds": 408
     }
   },
   "counts": {
-    "merged": 132,
+    "merged": 133,
     "rejected": 4,
-    "open": 3,
+    "open": 2,
     "contributors": 2,
     "ideas_open": 2
   },
   "leaderboard": [
     {
       "login": "kongeskog",
-      "merged": 125,
+      "merged": 126,
       "attempts": 132,
-      "saved": 173563
+      "saved": 174598
     },
     {
       "login": "yidakra",
@@ -129,7 +129,7 @@
       "claimed_by": "kongeskog",
       "lease_expires": "2026-11-28T21:27:23Z",
       "pr": 238,
-      "result_delta": null,
+      "result_delta": -1035,
       "created_at": "2026-11-28T18:25:28Z",
       "url": "https://github.com/kongeskog/formal-math/issues/237",
       "technique": "restructure",
@@ -1496,93 +1496,6 @@
   ],
   "open": [
     {
-      "pr": 238,
-      "title": "restructure(Nc/Uni/LenU): one bound for the length of every tape instead of the exact total",
-      "author": "kongeskog",
-      "head_sha": "9eb8ca2e442b7b121c758d2e59d986c843394078",
-      "base_sha": null,
-      "status": "verifying",
-      "created_at": "2026-11-28T18:27:32Z",
-      "decided_at": null,
-      "metrics": null,
-      "base_metrics": null,
-      "delta": null,
-      "gates": [
-        {
-          "key": "format",
-          "label": "Standard title and description",
-          "status": "pass"
-        },
-        {
-          "key": "frozen",
-          "label": "Frozen files untouched",
-          "status": "pending"
-        },
-        {
-          "key": "scope",
-          "label": "Changes stay in scope",
-          "status": "pending"
-        },
-        {
-          "key": "deny",
-          "label": "No banned constructs",
-          "status": "pending"
-        },
-        {
-          "key": "no_increase",
-          "label": "No more long lines or exceptions",
-          "status": "pending"
-        },
-        {
-          "key": "added_lines",
-          "label": "Added lines are clean",
-          "status": "pending"
-        },
-        {
-          "key": "deleted_names",
-          "label": "No deleted name still mentioned",
-          "status": "pending"
-        },
-        {
-          "key": "conduct",
-          "label": "Automation within the stated limits",
-          "status": "pending"
-        },
-        {
-          "key": "comments",
-          "label": "Added text within limits",
-          "status": "pending"
-        },
-        {
-          "key": "improves",
-          "label": "Score improves",
-          "status": "pending"
-        },
-        {
-          "key": "compiles",
-          "label": "Project compiles",
-          "status": "pending"
-        },
-        {
-          "key": "same_theorems",
-          "label": "Same theorems proved",
-          "status": "pending"
-        },
-        {
-          "key": "fresh",
-          "label": "Verified on current main",
-          "status": "pending"
-        }
-      ],
-      "idea": 237,
-      "url": "https://github.com/kongeskog/formal-math/pull/238",
-      "run_url": null,
-      "merge_sha": null,
-      "reason": null,
-      "technique": "restructure",
-      "scope": "Nc/Uni/LenU"
-    },
-    {
       "pr": 240,
       "title": "merge(Nc/Uni/EvThm2): the two branches of a conditional are evaluated by one script",
       "author": "kongeskog",
@@ -1768,8 +1681,7 @@
         {
           "key": "fresh",
           "label": "Verified on current main",
-          "status": "pending",
-          "detail": "Built on #238: verified with it applied first, and merges only after it has merged"
+          "status": "pending"
         }
       ],
       "idea": 241,
@@ -1779,11 +1691,8 @@
       "reason": null,
       "technique": "restructure",
       "scope": "Nc/Uni",
-      "depends": [
-        238
-      ],
-      "judged_on": [
-        "238@9eb8ca2e442b7b121c758d2e59d986c843394078"
+      "warnings": [
+        "touches files reserved by idea #237 (claimed by @kongeskog): `vp-vnp/Nc/Uni/Bounds.lean`, `vp-vnp/Nc/Uni/LenU.lean`; coordinate there or expect to merge main after it lands"
       ]
     }
   ],
