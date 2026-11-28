@@ -1,20 +1,9 @@
 {
-  "claims": {
-    "229": {
-      "login": "kongeskog",
-      "at": "2026-11-28T16:28:42Z"
-    }
-  },
+  "claims": {},
   "comments_seen_until": "2026-11-28T16:28:42Z",
-  "dispatched": {
-    "230@d4d4175b9b92ebe8293c7f376f945dcb80881047@a422e045202c0c54362272f3a7e3f1a74e8b4583@": "2026-11-28T16:47:36.946113754Z"
-  },
-  "lines": {
-    "230@d4d4175b9b92ebe8293c7f376f945dcb80881047": []
-  },
-  "line_bases": {
-    "230@d4d4175b9b92ebe8293c7f376f945dcb80881047": "ea6c57523909bc186f3f85bda5190e83be5a12f5"
-  },
+  "dispatched": {},
+  "lines": {},
+  "line_bases": {},
   "alerts": [
     "main-broken@07e8bdb504860ac08e9b56a0b975ed5631864e9a"
   ],
