@@ -46,7 +46,7 @@
       }
     ]
   },
-  "updated_at": "2026-11-28T16:25:57.526049977Z",
+  "updated_at": "2026-11-28T16:27:54.044427450Z",
   "baseline": {
     "sha": "0b4130288a66fa4c0451f239ff9f7a3c236acc97",
     "at": "2026-11-24T00:00:46.348761212Z",
@@ -76,7 +76,7 @@
     "rejected": 4,
     "open": 2,
     "contributors": 2,
-    "ideas_open": 2
+    "ideas_open": 3
   },
   "leaderboard": [
     {
@@ -93,6 +93,20 @@
     }
   ],
   "ideas": [
+    {
+      "number": 229,
+      "title": "Idea: merge(Paper/Prices): one extension lemma for random points (Proposition random and Lemma convex)",
+      "status": "open",
+      "author": "kongeskog",
+      "claimed_by": null,
+      "lease_expires": null,
+      "pr": null,
+      "result_delta": null,
+      "created_at": "2026-11-28T16:27:17Z",
+      "url": "https://github.com/kongeskog/formal-math/issues/229",
+      "technique": "merge",
+      "scope": "Paper/Prices"
+    },
     {
       "number": 227,
       "title": "Idea: restructure(Paper/Means): one definition of the homogeneous seminorm; Lemma means as it is read",
@@ -1512,13 +1526,27 @@
       "title": "restructure(Paper/Means): one definition of the homogeneous seminorm; Lemma means as it is read",
       "author": "kongeskog",
       "head_sha": "9c5e460d29c5ced9f4fb8b1a4101658885ca0c2b",
-      "base_sha": null,
-      "status": "verifying",
+      "base_sha": "8b52c195b0f96030cf0d03379ffe5ee8801995f0",
+      "status": "stale",
       "created_at": "2026-11-28T16:13:28Z",
       "decided_at": null,
-      "metrics": null,
-      "base_metrics": null,
-      "delta": null,
+      "metrics": {
+        "tokens": 752421,
+        "loc": 49638,
+        "decls": 4166,
+        "files": 312,
+        "bytes": 2864945,
+        "build_seconds": 255
+      },
+      "base_metrics": {
+        "tokens": 752765,
+        "loc": 49658,
+        "decls": 4167,
+        "files": 312,
+        "bytes": 2865768,
+        "build_seconds": null
+      },
+      "delta": -344,
       "gates": [
         {
           "key": "format",
@@ -1526,69 +1554,78 @@
           "status": "pass"
         },
         {
+          "key": "quota",
+          "label": "Within the open-change limit",
+          "status": "pass"
+        },
+        {
           "key": "frozen",
           "label": "Frozen files untouched",
-          "status": "pending"
+          "status": "pass"
         },
         {
           "key": "scope",
           "label": "Changes stay in scope",
-          "status": "pending"
+          "status": "pass",
+          "detail": "3 files changed"
         },
         {
           "key": "deny",
           "label": "No banned constructs",
-          "status": "pending"
+          "status": "pass"
         },
         {
           "key": "no_increase",
           "label": "No more long lines or exceptions",
-          "status": "pending"
+          "status": "pass"
         },
         {
           "key": "added_lines",
           "label": "Added lines are clean",
-          "status": "pending"
+          "status": "pass"
         },
         {
           "key": "deleted_names",
           "label": "No deleted name still mentioned",
-          "status": "pending"
+          "status": "pass"
         },
         {
           "key": "conduct",
           "label": "Automation within the stated limits",
-          "status": "pending"
+          "status": "pass"
         },
         {
           "key": "comments",
           "label": "Added text within limits",
-          "status": "pending"
+          "status": "pass",
+          "detail": "the added lines hold 1270 characters of comments and strings"
         },
         {
           "key": "improves",
           "label": "Score improves",
-          "status": "pending"
+          "status": "pass",
+          "detail": "tokens 752765 → 752421 (-344)"
         },
         {
           "key": "compiles",
           "label": "Project compiles",
-          "status": "pending"
+          "status": "pass"
         },
         {
           "key": "same_theorems",
           "label": "Same theorems proved",
-          "status": "pending"
+          "status": "pass"
         },
         {
           "key": "fresh",
           "label": "Verified on current main",
-          "status": "pending"
+          "status": "pending",
+          "detail": "Main moved. Changes are verified again one at a time, the oldest first; #226 is being verified now, and this one follows"
         }
       ],
       "idea": 227,
       "url": "https://github.com/kongeskog/formal-math/pull/228",
-      "run_url": null,
+      "run_url": "https://github.com/kongeskog/formal-math/actions/runs/46163994957",
       "merge_sha": null,
       "reason": null,
       "technique": "restructure",
