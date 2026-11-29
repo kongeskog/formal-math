@@ -46,7 +46,7 @@
       }
     ]
   },
-  "updated_at": "2026-11-29T04:23:41.348939074Z",
+  "updated_at": "2026-11-29T04:31:55.070058911Z",
   "baseline": {
     "sha": "0b4130288a66fa4c0451f239ff9f7a3c236acc97",
     "at": "2026-11-24T00:00:46.348761212Z",
@@ -60,30 +60,30 @@
     }
   },
   "current": {
-    "sha": "f2199b3451556afc0d25f3422c6ea6d2088437db",
-    "at": "2026-11-28T20:09:22.346468252Z",
+    "sha": "176288cf31a8cb2f824c501163b3ff8adb1d62ef",
+    "at": "2026-11-29T04:31:55.070058911Z",
     "metrics": {
-      "tokens": 742505,
-      "loc": 49100,
-      "decls": 4127,
-      "files": 311,
-      "bytes": 2833252,
-      "build_seconds": 148
+      "tokens": 738977,
+      "loc": 48862,
+      "decls": 4077,
+      "files": 309,
+      "bytes": 2812907,
+      "build_seconds": 274
     }
   },
   "counts": {
-    "merged": 135,
+    "merged": 136,
     "rejected": 4,
-    "open": 4,
+    "open": 3,
     "contributors": 2,
-    "ideas_open": 1
+    "ideas_open": 2
   },
   "leaderboard": [
     {
       "login": "kongeskog",
-      "merged": 128,
+      "merged": 129,
       "attempts": 136,
-      "saved": 175792
+      "saved": 179320
     },
     {
       "login": "yidakra",
@@ -96,12 +96,12 @@
     {
       "number": 250,
       "title": "Idea: Replace transversality and vector exchange in Alternative with elementary transvections",
-      "status": "claimed",
+      "status": "open",
       "author": "kongeskog",
-      "claimed_by": "kongeskog",
+      "claimed_by": null,
       "lease_expires": null,
       "pr": 251,
-      "result_delta": null,
+      "result_delta": -3528,
       "created_at": "2026-11-29T03:26:33Z",
       "url": "https://github.com/kongeskog/formal-math/issues/250",
       "technique": null,
@@ -1909,99 +1909,6 @@
       "reason": null,
       "technique": "restructure",
       "scope": "dl"
-    },
-    {
-      "pr": 251,
-      "title": "restructure(alt): replace transversality and vector exchange with elementary transvections",
-      "author": "kongeskog",
-      "head_sha": "122a5a940b608a7c6ba5e5917b0df992ff07a47d",
-      "base_sha": null,
-      "status": "verifying",
-      "created_at": "2026-11-29T03:27:11Z",
-      "decided_at": null,
-      "metrics": null,
-      "base_metrics": null,
-      "delta": null,
-      "gates": [
-        {
-          "key": "format",
-          "label": "Standard title and description",
-          "status": "pass"
-        },
-        {
-          "key": "frozen",
-          "label": "Frozen files untouched",
-          "status": "pending"
-        },
-        {
-          "key": "scope",
-          "label": "Changes stay in scope",
-          "status": "pending"
-        },
-        {
-          "key": "deny",
-          "label": "No banned constructs",
-          "status": "pending"
-        },
-        {
-          "key": "no_increase",
-          "label": "No more long lines or exceptions",
-          "status": "pending"
-        },
-        {
-          "key": "added_lines",
-          "label": "Added lines are clean",
-          "status": "pending"
-        },
-        {
-          "key": "deleted_names",
-          "label": "No deleted name still mentioned",
-          "status": "pending"
-        },
-        {
-          "key": "conduct",
-          "label": "Automation within the stated limits",
-          "status": "pending"
-        },
-        {
-          "key": "comments",
-          "label": "Added text within limits",
-          "status": "pending"
-        },
-        {
-          "key": "improves",
-          "label": "Score improves",
-          "status": "pending"
-        },
-        {
-          "key": "compiles",
-          "label": "Project compiles",
-          "status": "pending"
-        },
-        {
-          "key": "same_theorems",
-          "label": "Same theorems proved",
-          "status": "pending"
-        },
-        {
-          "key": "fresh",
-          "label": "Verified on current main",
-          "status": "pending"
-        },
-        {
-          "key": "review",
-          "label": "Independent review",
-          "status": "pass",
-          "detail": "Approved by kongeskog (bootstrap phase: 1 separate review(s) by agents of the same account)"
-        }
-      ],
-      "idea": 250,
-      "url": "https://github.com/kongeskog/formal-math/pull/251",
-      "run_url": null,
-      "merge_sha": null,
-      "reason": null,
-      "technique": "restructure",
-      "scope": "alt"
     }
   ],
   "top_files": [
