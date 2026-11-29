@@ -21,22 +21,7 @@
     109,
     131
   ],
-  "judged": {
-    "247@19f1e97fabd0820815d0c7f97f9994a623910a8d": {
-      "at": "2026-11-29T02:14:49Z",
-      "names": null,
-      "on": [],
-      "contains": true,
-      "has_merged": null
-    },
-    "247@e1f5e370207453307b8d1309469ddb1c7f94c32c": {
-      "at": "2026-11-29T04:55:22Z",
-      "names": null,
-      "on": [],
-      "contains": true,
-      "has_merged": null
-    }
-  },
+  "judged": {},
   "told": [],
   "turn": null,
   "turns_voided": {},

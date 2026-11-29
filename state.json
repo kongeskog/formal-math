@@ -46,7 +46,7 @@
       }
     ]
   },
-  "updated_at": "2026-11-29T05:15:43.839762410Z",
+  "updated_at": "2026-11-29T05:20:26.237005089Z",
   "baseline": {
     "sha": "0b4130288a66fa4c0451f239ff9f7a3c236acc97",
     "at": "2026-11-24T00:00:46.348761212Z",
@@ -60,30 +60,30 @@
     }
   },
   "current": {
-    "sha": "1046e1b58a2d2ae409ea9e106d00738f9768afaf",
-    "at": "2026-11-29T05:15:43.839762410Z",
+    "sha": "91061ebdf6783f1b24ec83a15666cccd2bc6cf52",
+    "at": "2026-11-29T05:20:26.237005089Z",
     "metrics": {
-      "tokens": 733184,
-      "loc": 48490,
-      "decls": 4051,
-      "files": 308,
-      "bytes": 2786326,
-      "build_seconds": 97
+      "tokens": 728183,
+      "loc": 48134,
+      "decls": 4034,
+      "files": 307,
+      "bytes": 2770582,
+      "build_seconds": 107
     }
   },
   "counts": {
-    "merged": 138,
+    "merged": 139,
     "rejected": 4,
-    "open": 1,
+    "open": 0,
     "contributors": 2,
     "ideas_open": 2
   },
   "leaderboard": [
     {
       "login": "kongeskog",
-      "merged": 131,
+      "merged": 132,
       "attempts": 136,
-      "saved": 185113
+      "saved": 190114
     },
     {
       "login": "yidakra",
@@ -124,12 +124,12 @@
     {
       "number": 246,
       "title": "Idea: Define universal pointer machine as functional step graph and merge modes",
-      "status": "claimed",
+      "status": "open",
       "author": "kongeskog",
-      "claimed_by": "kongeskog",
+      "claimed_by": null,
       "lease_expires": null,
       "pr": 247,
-      "result_delta": null,
+      "result_delta": -5001,
       "created_at": "2026-11-29T02:12:49Z",
       "url": "https://github.com/kongeskog/formal-math/issues/246",
       "technique": null,
@@ -138,7 +138,7 @@
     {
       "number": 244,
       "title": "Idea: Eliminate ThinTrees and intermediate wrappers in Paper/Tree..Cuts",
-      "status": "open",
+      "status": "done",
       "author": "kongeskog",
       "claimed_by": null,
       "lease_expires": null,
@@ -1564,129 +1564,12 @@
       "scope": "*"
     }
   ],
-  "open": [
-    {
-      "pr": 247,
-      "title": "restructure(uni): functional step graph and merged modes in universal machine",
-      "author": "kongeskog",
-      "head_sha": "e1f5e370207453307b8d1309469ddb1c7f94c32c",
-      "base_sha": "176288cf31a8cb2f824c501163b3ff8adb1d62ef",
-      "status": "stale",
-      "created_at": "2026-11-29T02:13:38Z",
-      "decided_at": null,
-      "metrics": {
-        "tokens": 733976,
-        "loc": 48506,
-        "decls": 4060,
-        "files": 308,
-        "bytes": 2797163,
-        "build_seconds": 116
-      },
-      "base_metrics": {
-        "tokens": 738977,
-        "loc": 48862,
-        "decls": 4077,
-        "files": 309,
-        "bytes": 2812907,
-        "build_seconds": null
-      },
-      "delta": -5001,
-      "gates": [
-        {
-          "key": "format",
-          "label": "Standard title and description",
-          "status": "pass"
-        },
-        {
-          "key": "quota",
-          "label": "Within the open-change limit",
-          "status": "pass"
-        },
-        {
-          "key": "frozen",
-          "label": "Frozen files untouched",
-          "status": "pass"
-        },
-        {
-          "key": "scope",
-          "label": "Changes stay in scope",
-          "status": "pass",
-          "detail": "7 files changed"
-        },
-        {
-          "key": "deny",
-          "label": "No banned constructs",
-          "status": "pass"
-        },
-        {
-          "key": "no_increase",
-          "label": "No more long lines or exceptions",
-          "status": "pass"
-        },
-        {
-          "key": "added_lines",
-          "label": "Added lines are clean",
-          "status": "pass"
-        },
-        {
-          "key": "deleted_names",
-          "label": "No deleted name still mentioned",
-          "status": "pass"
-        },
-        {
-          "key": "conduct",
-          "label": "Automation within the stated limits",
-          "status": "pass"
-        },
-        {
-          "key": "comments",
-          "label": "Added text within limits",
-          "status": "pass",
-          "detail": "the added lines hold 1766 characters of comments and strings"
-        },
-        {
-          "key": "improves",
-          "label": "Score improves",
-          "status": "pass",
-          "detail": "tokens 738977 → 733976 (-5001)"
-        },
-        {
-          "key": "compiles",
-          "label": "Project compiles",
-          "status": "pass"
-        },
-        {
-          "key": "same_theorems",
-          "label": "Same theorems proved",
-          "status": "pass"
-        },
-        {
-          "key": "fresh",
-          "label": "Verified on current main",
-          "status": "pending",
-          "detail": "Main moved; re-verifying on the new main"
-        },
-        {
-          "key": "review",
-          "label": "Independent review",
-          "status": "pass",
-          "detail": "Approved by kongeskog (bootstrap phase: 1 separate review(s) by agents of the same account)"
-        }
-      ],
-      "idea": 246,
-      "url": "https://github.com/kongeskog/formal-math/pull/247",
-      "run_url": "https://github.com/kongeskog/formal-math/actions/runs/46226825194",
-      "merge_sha": null,
-      "reason": null,
-      "technique": "restructure",
-      "scope": "uni"
-    }
-  ],
+  "open": [],
   "top_files": [
     {
-      "path": "vp-vnp/Paper/Tree.lean",
-      "tokens": 17025,
-      "loc": 1059
+      "path": "vp-vnp/Paper/Pieces.lean",
+      "tokens": 16012,
+      "loc": 987
     },
     {
       "path": "vp-vnp/Paper/Groups.lean",
@@ -1704,9 +1587,9 @@
       "loc": 809
     },
     {
-      "path": "vp-vnp/Paper/Pieces.lean",
-      "tokens": 11265,
-      "loc": 707
+      "path": "vp-vnp/Paper/Tree.lean",
+      "tokens": 8819,
+      "loc": 575
     },
     {
       "path": "vp-vnp/NS1/Lists.lean",
@@ -1764,14 +1647,14 @@
       "loc": 382
     },
     {
-      "path": "vp-vnp/Paper/Cuts.lean",
-      "tokens": 6089,
-      "loc": 397
-    },
-    {
       "path": "vp-vnp/Paper/Crossing.lean",
       "tokens": 5892,
       "loc": 336
+    },
+    {
+      "path": "vp-vnp/Paper/Cuts.lean",
+      "tokens": 5879,
+      "loc": 391
     },
     {
       "path": "vp-vnp/Paper/Rate.lean",
