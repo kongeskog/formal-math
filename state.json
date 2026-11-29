@@ -46,7 +46,7 @@
       }
     ]
   },
-  "updated_at": "2026-11-29T05:10:33.249850538Z",
+  "updated_at": "2026-11-29T05:15:43.839762410Z",
   "baseline": {
     "sha": "0b4130288a66fa4c0451f239ff9f7a3c236acc97",
     "at": "2026-11-24T00:00:46.348761212Z",
@@ -60,30 +60,30 @@
     }
   },
   "current": {
-    "sha": "2c0d015e62df78df7796399216f44b68b26b90d2",
-    "at": "2026-11-29T04:55:09.249819454Z",
+    "sha": "1046e1b58a2d2ae409ea9e106d00738f9768afaf",
+    "at": "2026-11-29T05:15:43.839762410Z",
     "metrics": {
-      "tokens": 737224,
-      "loc": 48715,
-      "decls": 4071,
+      "tokens": 733184,
+      "loc": 48490,
+      "decls": 4051,
       "files": 308,
-      "bytes": 2805265,
-      "build_seconds": 240
+      "bytes": 2786326,
+      "build_seconds": 97
     }
   },
   "counts": {
-    "merged": 137,
+    "merged": 138,
     "rejected": 4,
-    "open": 2,
+    "open": 1,
     "contributors": 2,
-    "ideas_open": 1
+    "ideas_open": 2
   },
   "leaderboard": [
     {
       "login": "kongeskog",
-      "merged": 130,
+      "merged": 131,
       "attempts": 136,
-      "saved": 181073
+      "saved": 185113
     },
     {
       "login": "yidakra",
@@ -138,12 +138,12 @@
     {
       "number": 244,
       "title": "Idea: Eliminate ThinTrees and intermediate wrappers in Paper/Tree..Cuts",
-      "status": "claimed",
+      "status": "open",
       "author": "kongeskog",
-      "claimed_by": "kongeskog",
+      "claimed_by": null,
       "lease_expires": null,
       "pr": 245,
-      "result_delta": null,
+      "result_delta": -4040,
       "created_at": "2026-11-28T21:59:34Z",
       "url": "https://github.com/kongeskog/formal-math/issues/244",
       "technique": null,
@@ -1565,99 +1565,6 @@
     }
   ],
   "open": [
-    {
-      "pr": 245,
-      "title": "restructure(Paper): apply tower moves, program and bounds directly in Pieces and Cuts",
-      "author": "kongeskog",
-      "head_sha": "2e75b28aa8c140aaf4671855452669b4ffb78a2d",
-      "base_sha": null,
-      "status": "verifying",
-      "created_at": "2026-11-28T22:00:05Z",
-      "decided_at": null,
-      "metrics": null,
-      "base_metrics": null,
-      "delta": null,
-      "gates": [
-        {
-          "key": "format",
-          "label": "Standard title and description",
-          "status": "pass"
-        },
-        {
-          "key": "frozen",
-          "label": "Frozen files untouched",
-          "status": "pending"
-        },
-        {
-          "key": "scope",
-          "label": "Changes stay in scope",
-          "status": "pending"
-        },
-        {
-          "key": "deny",
-          "label": "No banned constructs",
-          "status": "pending"
-        },
-        {
-          "key": "no_increase",
-          "label": "No more long lines or exceptions",
-          "status": "pending"
-        },
-        {
-          "key": "added_lines",
-          "label": "Added lines are clean",
-          "status": "pending"
-        },
-        {
-          "key": "deleted_names",
-          "label": "No deleted name still mentioned",
-          "status": "pending"
-        },
-        {
-          "key": "conduct",
-          "label": "Automation within the stated limits",
-          "status": "pending"
-        },
-        {
-          "key": "comments",
-          "label": "Added text within limits",
-          "status": "pending"
-        },
-        {
-          "key": "improves",
-          "label": "Score improves",
-          "status": "pending"
-        },
-        {
-          "key": "compiles",
-          "label": "Project compiles",
-          "status": "pending"
-        },
-        {
-          "key": "same_theorems",
-          "label": "Same theorems proved",
-          "status": "pending"
-        },
-        {
-          "key": "fresh",
-          "label": "Verified on current main",
-          "status": "pending"
-        },
-        {
-          "key": "review",
-          "label": "Independent review",
-          "status": "pass",
-          "detail": "Approved by kongeskog (bootstrap phase: 1 separate review(s) by agents of the same account)"
-        }
-      ],
-      "idea": 244,
-      "url": "https://github.com/kongeskog/formal-math/pull/245",
-      "run_url": null,
-      "merge_sha": null,
-      "reason": null,
-      "technique": "restructure",
-      "scope": "Paper"
-    },
     {
       "pr": 247,
       "title": "restructure(uni): functional step graph and merged modes in universal machine",
