@@ -87,9 +87,8 @@ theorem card_nm {K E pS : ℕ} {S N Id : Type} [Fintype S] [Fintype N] [Fintype 
   have a1 : Fintype.card (Option S) * (K + K) ≤ X * X := Nat.mul_le_mul h2 (by omega)
   have a2 : (K + K) * (K + K) ≤ X * X := Nat.mul_le_mul (by omega) (by omega)
   have a3 : X ≤ X * X := Nat.le_mul_of_pos_left _ hX
-  have a4 : Fintype.card (Option (Fin E)) = E + 1 := by rw [Fintype.card_option, Fintype.card_fin]
-  simp only [Fintype.card_sum, Fintype.card_fin, Fintype.card_unit, Fintype.card_bool, a4, Fintype.card_sigma,
-    Finset.sum_const, Finset.card_univ, smul_eq_mul]
+  simp only [Fintype.card_sum, Fintype.card_fin, Fintype.card_unit, Fintype.card_bool,
+    Fintype.card_sigma, Finset.sum_const, Finset.card_univ, smul_eq_mul]
   linarith
 
 end Cards

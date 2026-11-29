@@ -45,8 +45,9 @@ noncomputable def instTm (g : Fin mm) : Tm := .cons (.c gp) (scriptTm C tab tg b
 
 /-- The dealing program. -/
 noncomputable def dealProg : Fm :=
-  dealF (lT cb b0) (lT cb b1) ((List.finRange K).map fun κ => C.nm (.part κ)) nl nub (steps18 C tab qn i e hU0 hU1)
-    (steps9 C) ((List.finRange mm).map (instTm C tab tg bT bub gt d1 gp))
+  dealF (lT cb b0) (lT cb b1) ((List.finRange K).map fun κ => C.nm (.part κ)) nl nub
+    (steps18 C tab qn i e hU0 hU1 d1) (steps9 C tab d1)
+    ((List.finRange mm).map (instTm C tab tg bT bub gt d1 gp))
 
 /-- The parts as trees. -/
 def ptT (cb : Option Γ → Fin c → Bool) (x : Fin K → List Γ) (κ : Fin K) : Tree :=
@@ -84,58 +85,26 @@ theorem gets_parts (hnl : KT.val nl = ℓ) (z : Tree) :
     | _ => rfl
 
 /-- **All states are good.** -/
-theorem mem_execAll (hK : 0 < K) [Nonempty Q] [Nonempty (Fin U1)] {pt : Fin K → Tree} {σ : List Bool → Tree}
-    (hσ : σ ∈ execAll ub (allSteps C tab qn hU0 hU1 i e) (byPath C.nm (S0 pt))) :
-    ∃ (q : Fin (K + 1) → Q) (ρ : Option S → Fin (K + K) → RowData (K + K)) (n : NN K U0) (o : M.N → Fin U1)
-      (b : G.Uid (K + K) U0 M.N U1 → UW ub) (st : NmT S M U0 U1 pS → Tree), ValidRows ρ ∧
-      tab.valid n ∧ (∀ x, P.good n o x) ∧
-      (∀ id, b id ≠ none ↔ id ∈ cutUnits (G.hold0 M.np) (G.hold1 M.np) (grp n o) (P.cur n o E)) ∧
+theorem mem_execAll (hK : 0 < K) [Nonempty Q] [Nonempty (Fin U1)] {d1 : Tree}
+    (hd1 : ∀ d : Fin D, C.dt d = d1 ↔ d.1 = 1) {pt : Fin K → Tree} {σ : List Bool → Tree}
+    (hσ : σ ∈ execAll ub (allSteps C tab qn hU0 hU1 i e d1) (byPath C.nm (S0 pt))) :
+    ∃ (q : Fin (K + 1) → Q) (ρ : Option S → Fin (K + K) → RowData (K + K)) (n : NN K U0)
+      (o : M.N → Fin U1) (b : G.Uid (K + K) U0 M.N U1 → UW ub) (st : NmT S M U0 U1 pS → Tree),
+      ValidRows ρ ∧ tab.valid n ∧ (∀ x, P.good n o x) ∧
+      (∀ id, b id ≠ none ↔
+        id ∈ cutUnits (G.hold0 M.np) (G.hold1 M.np) (grp n o) (P.cur n o E)) ∧
       Final C tab qn pt q ρ n o b st ∧ σ = byPath C.nm st := by
   classical
-  obtain ⟨st, hf, hs⟩ := sum_allSteps (ub := ub) C tab pt qn i e hU0 hU1 hK
+  obtain ⟨st, hf, hs⟩ := sum_allSteps (ub := ub) C tab pt qn i e hU0 hU1 hK hd1
   by_contra hno
-  have h := hs ℤ fun σ' => if σ' = σ then 1 else 0
-  have hz : ∀ (q : Fin (K + 1) → Q) (ρ : Option S → Fin (K + K) → RowData (K + K)) (n : NN K U0) (o : M.N → Fin U1)
-      (b : G.Uid (K + K) U0 M.N U1 → UW ub), (q 0 = i ∧ q (Fin.last K) = e) → ValidRows ρ → tab.valid n →
-      (∀ x, P.good n o x) → (∀ id, b id ≠ none ↔ id ∈ cutUnits (G.hold0 M.np) (G.hold1 M.np) (grp n o) (P.cur n o E)) →
-      byPath C.nm (st q ρ n o b) ≠ σ := fun q ρ n o b h1 h2 h3 h4 h5 h6 =>
-    hno ⟨q, ρ, n, o, b, st q ρ n o b, h2, h3, h4, h5, hf q ρ n o b, h6.symm⟩
-  have hR : (∑ q : Fin (K + 1) → Q, if q 0 = i ∧ q (Fin.last K) = e then
-        ∑ ρ : Option S → Fin (K + K) → RowData (K + K), if ValidRows ρ then
-          ∑ n : NN K U0, if tab.valid n then ∑ o : M.N → Fin U1, if ∀ x, P.good n o x then
-            ∑ b : G.Uid (K + K) U0 M.N U1 → UW ub,
-              if ∀ id, b id ≠ none ↔ id ∈ cutUnits (G.hold0 M.np) (G.hold1 M.np) (grp n o) (P.cur n o E) then
-                (if byPath C.nm (st q ρ n o b) = σ then (1 : ℤ) else 0) else 0
-            else 0 else 0 else 0 else 0) = 0 := by
-    refine Finset.sum_eq_zero fun q _ => ?_
-    split_ifs with h1
-    swap
-    · rfl
-    refine Finset.sum_eq_zero fun ρ _ => ?_
-    split_ifs with h2
-    swap
-    · rfl
-    refine Finset.sum_eq_zero fun n _ => ?_
-    split_ifs with h3
-    swap
-    · rfl
-    refine Finset.sum_eq_zero fun o _ => ?_
-    split_ifs with h4
-    swap
-    · rfl
-    refine Finset.sum_eq_zero fun b _ => ?_
-    split_ifs with h5 h6
-    · exact absurd h6 (hz q ρ n o b h1 h2 h3 h4 h5)
-    · rfl
-    · rfl
-  rw [hR] at h
-  have hpos : (0 : ℤ) < ((execAll ub (allSteps C tab qn hU0 hU1 i e) (byPath C.nm (S0 pt))).map
-      fun σ' => if σ' = σ then (1 : ℤ) else 0).sum := by
-    refine lt_of_lt_of_le (b := (if σ = σ then (1 : ℤ) else 0)) (by simp) ?_
-    refine List.single_le_sum (fun x hx => ?_) _ (List.mem_map.2 ⟨σ, hσ, rfl⟩)
-    obtain ⟨σ', -, rfl⟩ := List.mem_map.1 hx
-    split_ifs <;> norm_num
-  omega
+  refine ne_zero_of_mem hσ ?_
+  rw [hs ℤ]
+  refine Finset.sum_eq_zero fun q _ => ite_eq_right_iff.2 fun _ =>
+    Finset.sum_eq_zero fun ρ _ => ite_eq_right_iff.2 fun hρ =>
+    Finset.sum_eq_zero fun n _ => ite_eq_right_iff.2 fun hn =>
+    Finset.sum_eq_zero fun o _ => ite_eq_right_iff.2 fun ho =>
+    Finset.sum_eq_zero fun b _ => ite_eq_right_iff.2 fun hb =>
+    if_neg fun e => hno ⟨q, ρ, n, o, b, st q ρ n o b, hρ, hn, ho, hb, hf q ρ n o b, e.symm⟩
 
 variable {mu : Letter S Unit Γ → Matrix Q Q A} {τ s τ' s' t : ℕ}
 
@@ -160,12 +129,14 @@ theorem deal_cut (hK : 0 < K) [Nonempty Q] [Nonempty (Fin U1)]
     -- the program
     (hdoes : ∀ z, z.size ≤ s → ∃ Qs : List (A × Tree),
       Does θ (dealProg C tab qn tg bT bub nl nub gt d1 gp cb b0 b1 i e hU0 hU1) z Qs t ∧
-      (∀ q ∈ Qs, ∃ σ ∈ execAll ub (allSteps C tab qn hU0 hU1 i e)
+      (∀ q ∈ Qs, ∃ σ ∈ execAll ub (allSteps C tab qn hU0 hU1 i e d1)
         (byPath C.nm (S0 (ptT cb (parts ℓ (wordG b0 b1 z))))),
-        q.2 = listT (((List.finRange mm).map (instTm C tab tg bT bub gt d1 gp)).map fun t => t.expand σ)) ∧
-      wsum Qs (pvs θ) = ((execAll ub (allSteps C tab qn hU0 hU1 i e)
+        q.2 = listT (((List.finRange mm).map (instTm C tab tg bT bub gt d1 gp)).map
+          fun t => t.expand σ)) ∧
+      wsum Qs (pvs θ) = ((execAll ub (allSteps C tab qn hU0 hU1 i e d1)
         (byPath C.nm (S0 (ptT cb (parts ℓ (wordG b0 b1 z)))))).map
-        fun σ => (((List.finRange mm).map (instTm C tab tg bT bub gt d1 gp)).map fun t => pv θ (t.expand σ)).prod).sum)
+        fun σ => (((List.finRange mm).map (instTm C tab tg bT bub gt d1 gp)).map
+          fun t => pv θ (t.expand σ)).prod).sum)
     -- the pieces
     (hpc : ∀ z, z.size ≤ s → ∀ (q : Fin (K + 1) → Q) (ρ : Option S → Fin (K + K) → RowData (K + K)) (n : NN K U0)
       (o : M.N → Fin U1) (b : G.Uid (K + K) U0 M.N U1 → UW ub) (g : Fin mm), ValidRows ρ → tab.valid n →
@@ -197,7 +168,8 @@ theorem deal_cut (hK : 0 < K) [Nonempty Q] [Nonempty (Fin U1)]
   have hpieces : ∀ q ∈ Qs, ∀ y ∈ q.2.toList, y.size ≤ s' ∧ Plain θ τ' y := by
     intro q hq y hy
     obtain ⟨σ, hσ, hq2⟩ := hmem q hq
-    obtain ⟨q', ρ, n, o, b, st, h2, h3, h4, h5, h6, rfl⟩ := mem_execAll C tab qn i e hU0 hU1 hK hσ
+    obtain ⟨q', ρ, n, o, b, st, h2, h3, h4, h5, h6, rfl⟩ :=
+      mem_execAll C tab qn i e hU0 hU1 hK hd1 hσ
     rw [hq2, toList_listT, List.map_map, List.mem_map] at hy
     obtain ⟨g, -, rfl⟩ := hy
     simp only [Function.comp_apply]
@@ -209,7 +181,8 @@ theorem deal_cut (hK : 0 < K) [Nonempty Q] [Nonempty (Fin U1)]
   · obtain ⟨σ, hσ, hq2⟩ := hmem q hq
     rw [hq2, toList_listT, List.length_map, List.length_map, List.length_finRange]
   · rw [hsum, ← hU z hz hpl, hval z hz]
-    obtain ⟨st, hf, hs'⟩ := sum_allSteps (ub := ub) C tab (ptT cb (parts ℓ (wordG b0 b1 z))) qn i e hU0 hU1 hK
+    obtain ⟨st, hf, hs'⟩ := sum_allSteps (ub := ub) C tab (ptT cb (parts ℓ (wordG b0 b1 z)))
+      qn i e hU0 hU1 hK hd1
     rw [hs' A fun σ => _]
     refine Finset.sum_congr rfl fun q _ => if_congr Iff.rfl ?_ rfl
     refine Finset.sum_congr rfl fun ρ _ => ?_

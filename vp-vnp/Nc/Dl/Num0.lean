@@ -140,7 +140,7 @@ theorem deal : dealB Lc X K mm ub (mm * bd) (11 * X ^ 2) s * v ^ 256 ≤
   -- small things: with K, mm ≤ X and Lc ≤ m a polynomial in X and m; each of its monomials is at
   -- most X ^ 5 * m ^ 3, and its coefficients sum to less than 10000 ^ 2
   have D2 : (K * (60 * Lc + 100) + K * (60 * Lc + 130) +
-      11 * X ^ 2 * (stepB Lc X + 30) + X * (90 * Lc + 230) + mm * (tmB' Lc X + 60) +
+      11 * X ^ 2 * (stepB Lc X + 30) + X * (330 * Lc + 290) + mm * (tmB' Lc X + 60) +
       300) * v ^ 256 ≤ τ * k := by
     grw [← Nat.le_mul_of_pos_right τ (by omega : 0 < k), ← h.X6,
       ← h.Xm_le (show 5 ≤ 6 by norm_num) (show 5 ≤ 20 by norm_num), h.K_X, h.mmX]

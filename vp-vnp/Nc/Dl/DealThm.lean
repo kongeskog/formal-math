@@ -33,15 +33,20 @@ theorem dealF_does (t0 t1 : Tree) (names : List (List Bool)) (nl nub : List Bool
       ∀ σ' ∈ st.exec (KT.val nub) σ, I sts' σ')
     (hI0 : I sts (gets (partsT (KT.val nl) names .nil (wordT t0 t1 z))))
     (h9 : ∀ σ ∈ execAll (KT.val nub) sts (gets (partsT (KT.val nl) names .nil (wordT t0 t1 z))),
-      (∃ I' : List DStep → (List Bool → Tree) → Prop, ∃ c' : DStep → ℕ,
+      ∃ I' : List DStep → (List Bool → Tree) → Prop, ∃ c' : DStep → ℕ,
         (∀ st sts'' σ, I' (st :: sts'') σ → st.cost (KT.val nub) nub.length σ ≤ c' st ∧
-          ∀ σ' ∈ st.exec (KT.val nub) σ, I' sts'' σ') ∧ I' sts' σ ∧ (sts'.map fun st => c' st + 30).sum ≤ c9) ∧
-      ∀ σ' ∈ execAll (KT.val nub) sts' σ, ∀ t ∈ ts, t.cost σ' ≤ ct) : ∃ Q : List (A × Tree),
-    Does θ (dealF t0 t1 names nl nub sts sts' ts) z Q (60 * z.size + (z.size + names.length) * (60 * nl.length + 100) +
-      names.length * (60 * Ln + 130) + (sts.map fun st => c st + 30).sum + c9 + ts.length * (ct + 60) + 300) ∧
-    (∀ q ∈ Q, ∃ σ ∈ execAll (KT.val nub) (sts ++ sts') (gets (partsT (KT.val nl) names .nil (wordT t0 t1 z))),
+          ∀ σ' ∈ st.exec (KT.val nub) σ, I' sts'' σ') ∧ I' sts' σ ∧
+        (sts'.map fun st => c' st + 30).sum ≤ c9)
+    (ht : ∀ t ∈ ts, t.cost ≤ ct) : ∃ Q : List (A × Tree),
+    Does θ (dealF t0 t1 names nl nub sts sts' ts) z Q (60 * z.size +
+      (z.size + names.length) * (60 * nl.length + 100) +
+      names.length * (60 * Ln + 130) + (sts.map fun st => c st + 30).sum + c9 +
+      ts.length * (ct + 60) + 300) ∧
+    (∀ q ∈ Q, ∃ σ ∈ execAll (KT.val nub) (sts ++ sts')
+        (gets (partsT (KT.val nl) names .nil (wordT t0 t1 z))),
       q.2 = listT (ts.map fun t => t.expand σ)) ∧
-    wsum Q (pvs θ) = ((execAll (KT.val nub) (sts ++ sts') (gets (partsT (KT.val nl) names .nil (wordT t0 t1 z)))).map
+    wsum Q (pvs θ) = ((execAll (KT.val nub) (sts ++ sts')
+      (gets (partsT (KT.val nl) names .nil (wordT t0 t1 z)))).map
       fun σ => (ts.map fun t => pv θ (t.expand σ)).prod).sum := by
   generalize hσ0 : gets (partsT (KT.val nl) names .nil (wordT t0 t1 z)) = σ0 at hI0 h9 ⊢
   have hw := partsF_gives (wordF_gives (t0 := t0) (t1 := t1) (Gives.id (θ := θ) z)) names nl Ln hn
@@ -52,15 +57,17 @@ theorem dealF_does (t0 t1 : Tree) (names : List (List Bool)) (nl nub : List Bool
   have h2 : ∀ W : Tree, ∃ Q : List (A × Tree), gets W ∈ execAll (KT.val nub) sts σ0 →
       Does θ (lett (dstepsF nub sts' .id) (tmsF ts .id)) W Q (c9 + ts.length * (ct + 60) + 150) ∧
       (∀ q ∈ Q, ∃ σ ∈ execAll (KT.val nub) sts' (gets W), q.2 = listT (ts.map fun t => t.expand σ)) ∧
-      wsum Q (pvs θ) = ((execAll (KT.val nub) sts' (gets W)).map fun σ => (ts.map fun t => pv θ (t.expand σ)).prod).sum := by
+      wsum Q (pvs θ) = ((execAll (KT.val nub) sts' (gets W)).map
+        fun σ => (ts.map fun t => pv θ (t.expand σ)).prod).sum := by
     intro W
     by_cases hW : gets W ∈ execAll (KT.val nub) sts σ0
     swap
     · exact ⟨[], fun h => absurd h hW⟩
-    obtain ⟨⟨I', c', hI', hI0', hc'⟩, ht⟩ := h9 _ hW
+    obtain ⟨I', c', hI', hI0', hc'⟩ := h9 _ hW
     obtain ⟨Q2, d2, m2, s2⟩ := dstepsF_does (θ := θ) nub sts' (Gives.id (θ := θ) W) hI' hI0'
-    have d3 := Gives.after (G := tmsF ts .id) (f := fun W' => listT (ts.map fun t => t.expand (gets W'))) d2
-      (d := 1 + ts.length * (ct + 60) + 30) fun q hq => tmsF_gives (Gives.id (θ := θ) q.2) fun t htt => ht _ (m2 q hq) t htt
+    have d3 := Gives.after (G := tmsF ts .id)
+      (f := fun W' => listT (ts.map fun t => t.expand (gets W'))) d2
+      (d := 1 + ts.length * (ct + 60) + 30) fun q hq => tmsF_gives (Gives.id (θ := θ) q.2) ht
     refine ⟨_, fun _ => ⟨d3.mono (by omega), ?_, ?_⟩⟩
     · intro q hq
       rw [List.mem_map] at hq
