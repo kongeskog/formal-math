@@ -46,7 +46,7 @@
       }
     ]
   },
-  "updated_at": "2026-11-29T02:30:24.017637487Z",
+  "updated_at": "2026-11-29T02:39:04.454939039Z",
   "baseline": {
     "sha": "0b4130288a66fa4c0451f239ff9f7a3c236acc97",
     "at": "2026-11-24T00:00:46.348761212Z",
@@ -74,7 +74,7 @@
   "counts": {
     "merged": 135,
     "rejected": 4,
-    "open": 2,
+    "open": 3,
     "contributors": 2,
     "ideas_open": 1
   },
@@ -82,7 +82,7 @@
     {
       "login": "kongeskog",
       "merged": 128,
-      "attempts": 134,
+      "attempts": 135,
       "saved": 175792
     },
     {
@@ -93,6 +93,20 @@
     }
   ],
   "ideas": [
+    {
+      "number": 248,
+      "title": "Idea: O(1) consSome templates and direct tree-equality DSteps in NS1/Nc.Dl",
+      "status": "claimed",
+      "author": "kongeskog",
+      "claimed_by": "kongeskog",
+      "lease_expires": null,
+      "pr": 249,
+      "result_delta": null,
+      "created_at": "2026-11-29T02:38:10Z",
+      "url": "https://github.com/kongeskog/formal-math/issues/248",
+      "technique": null,
+      "scope": null
+    },
     {
       "number": 246,
       "title": "Idea: Define universal pointer machine as functional step graph and merge modes",
@@ -1766,6 +1780,99 @@
       "reason": null,
       "technique": "restructure",
       "scope": "uni"
+    },
+    {
+      "pr": 249,
+      "title": "restructure(dl): O(1) consSome templates and direct tree-equality DSteps",
+      "author": "kongeskog",
+      "head_sha": "805f81b7a4c6aed14e23323a1e1504f8075351bf",
+      "base_sha": null,
+      "status": "verifying",
+      "created_at": "2026-11-29T02:38:54Z",
+      "decided_at": null,
+      "metrics": null,
+      "base_metrics": null,
+      "delta": null,
+      "gates": [
+        {
+          "key": "format",
+          "label": "Standard title and description",
+          "status": "pass"
+        },
+        {
+          "key": "frozen",
+          "label": "Frozen files untouched",
+          "status": "pending"
+        },
+        {
+          "key": "scope",
+          "label": "Changes stay in scope",
+          "status": "pending"
+        },
+        {
+          "key": "deny",
+          "label": "No banned constructs",
+          "status": "pending"
+        },
+        {
+          "key": "no_increase",
+          "label": "No more long lines or exceptions",
+          "status": "pending"
+        },
+        {
+          "key": "added_lines",
+          "label": "Added lines are clean",
+          "status": "pending"
+        },
+        {
+          "key": "deleted_names",
+          "label": "No deleted name still mentioned",
+          "status": "pending"
+        },
+        {
+          "key": "conduct",
+          "label": "Automation within the stated limits",
+          "status": "pending"
+        },
+        {
+          "key": "comments",
+          "label": "Added text within limits",
+          "status": "pending"
+        },
+        {
+          "key": "improves",
+          "label": "Score improves",
+          "status": "pending"
+        },
+        {
+          "key": "compiles",
+          "label": "Project compiles",
+          "status": "pending"
+        },
+        {
+          "key": "same_theorems",
+          "label": "Same theorems proved",
+          "status": "pending"
+        },
+        {
+          "key": "fresh",
+          "label": "Verified on current main",
+          "status": "pending"
+        },
+        {
+          "key": "review",
+          "label": "Independent review",
+          "status": "pending",
+          "detail": "0 of 1 approvals from vetted reviewers"
+        }
+      ],
+      "idea": 248,
+      "url": "https://github.com/kongeskog/formal-math/pull/249",
+      "run_url": null,
+      "merge_sha": null,
+      "reason": null,
+      "technique": "restructure",
+      "scope": "dl"
     }
   ],
   "top_files": [
