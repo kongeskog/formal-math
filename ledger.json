@@ -1,9 +1,15 @@
 {
   "claims": {},
-  "comments_seen_until": "2026-11-29T04:54:15Z",
-  "dispatched": {},
-  "lines": {},
-  "line_bases": {},
+  "comments_seen_until": "2026-11-29T04:57:27Z",
+  "dispatched": {
+    "247@e1f5e370207453307b8d1309469ddb1c7f94c32c@2d6b271b8bb7022ff762a76b7632362bc28f759b@": "2026-11-29T04:58:26.293836130Z"
+  },
+  "lines": {
+    "247@e1f5e370207453307b8d1309469ddb1c7f94c32c": []
+  },
+  "line_bases": {
+    "247@e1f5e370207453307b8d1309469ddb1c7f94c32c": "2c0d015e62df78df7796399216f44b68b26b90d2"
+  },
   "alerts": [
     "main-broken@07e8bdb504860ac08e9b56a0b975ed5631864e9a"
   ],
