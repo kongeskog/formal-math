@@ -151,11 +151,11 @@ noncomputable def UM : Mach A (Md (Nm supp)) Kd where
 variable {θ supp}
 
 theorem src_ne (r : Ru supp) : (UM θ supp).src r ≠ .Z := by
+  obtain ⟨⟨m, k, b⟩, hr⟩ := r
   intro h
-  change r.1.1 = .Z at h
-  have hr := r.2
-  rw [h] at hr
-  simp [step] at hr
+  change m = .Z at h
+  subst h
+  cases k <;> cases b <;> exact Bool.false_ne_true hr
 
 /-- States of the universal machine. -/
 abbrev St (supp : Finset (List Bool)) := Mach.State (M := Md (Nm supp)) (K := Kd)

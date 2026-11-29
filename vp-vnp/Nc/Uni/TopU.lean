@@ -3,7 +3,7 @@ Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-import Nc.Uni.EvThm
+import Nc.Uni.EvThm3
 
 /-!
 # The universal machine: input and result
@@ -36,12 +36,12 @@ theorem bstep {σ : St supp} (hσ : OKs σ) (hm : σ.mode = .P) (b : Bool) {rest
       rintro ⟨hs, hk, hr, he⟩
       change m' = .P at hs; change k' = .N at hk; subst m' k'
       have hbb : b' = b := by
-        cases b' <;> cases b <;> simp [sdOf, step, sd, mkSD] at hr <;> rfl
+        cases b' <;> exact (List.cons_prefix_cons.1 hr).1
       subst hbb
       exact Prod.ext (Subtype.ext rfl) he
     · rintro rfl
       refine ⟨rfl, rfl, ?_, rfl⟩
-      cases b <;> simp [r, sdOf, step, sd, mkSD]
+      cases b <;> exact List.cons_prefix_cons.2 ⟨rfl, List.nil_prefix⟩
   have h9 := Mach.SumTo.one (P := UM θ supp) (by rw [hm]; simp [UM]) (r, envOf σ 0 0 0) hfire
     (by rwa [nxt_eq h0])
   have hw : (UM θ supp).wt r = 1 := rfl
@@ -88,14 +88,25 @@ variable (supp) in
 def σ0 (z : Tree) : St supp := ⟨.S0, fun _ => 0, [(.N, ![0, 0, 0, 0])], 0, word z⟩
 
 theorem ok_σ0 (z : Tree) : OKs (σ0 supp z) := by
-  refine ⟨by simp [σ0], fun c hc => ?_, fun c hc c' hc' _ => ?_, rfl⟩
-  · simp only [σ0, List.mem_singleton] at hc; subst hc; exact le_rfl
-  · simp only [σ0, List.mem_singleton] at hc hc'; rw [hc, hc']
+  refine ⟨by simp [σ0], ?_, ?_, rfl⟩
+  · intro c hc
+    simp only [σ0, List.mem_singleton] at hc
+    subst hc
+    exact le_rfl
+  · intro c hc c' hc' _
+    simp only [σ0, List.mem_singleton] at hc hc'
+    rw [hc, hc']
 
 theorem closed_σ0 (z : Tree) : Mach.Closed (σ0 supp z) := by
-  refine ⟨fun c hc i => ?_, fun j hj => ?_, fun _ => le_rfl⟩
-  · simp only [σ0, List.mem_singleton] at hc; subst hc; fin_cases i <;> exact le_rfl
-  · have : j = 0 := Nat.le_zero.1 hj; subst this; exact ⟨(.N, ![0, 0, 0, 0]), by simp [σ0], rfl⟩
+  refine ⟨?_, ?_, fun _ => le_rfl⟩
+  · intro c hc i
+    simp only [σ0, List.mem_singleton] at hc
+    subst hc
+    fin_cases i <;> exact le_rfl
+  · intro j hj
+    have : j = 0 := Nat.le_zero.1 hj
+    subst this
+    exact ⟨(.N, ![0, 0, 0, 0]), by simp [σ0], rfl⟩
 
 /-- The end of a run. -/
 theorem KS_halt {H : List (Rec Kd)} {k : ℕ} (hk : ((.HT, ![k, 0, 0, 0]) : Rec Kd) ∈ H) (o : Tree) :

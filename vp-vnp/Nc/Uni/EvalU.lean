@@ -66,8 +66,10 @@ theorem dchain {S : A} {B : ℤ} (o : Tree) : ∀ (j : ℕ) (hj : j < 11) (σ : 
   induction o with
   | nil =>
     intro j hj σ po hσ hm h1 hr hl h
-    subst hr
-    simpa [Tree.len] using h σ hσ hm h1 rfl rfl rfl (fun _ hc => hc) rfl
+    have h0 : po = 0 := hr
+    subst h0
+    have := h σ hσ hm h1 rfl rfl rfl (fun _ hc => hc) rfl
+    simpa [Tree.len] using this
   | cons a b _ ih =>
     intro j hj σ po hσ hm h1 hr hl h
     obtain ⟨p, q, s, hrec, -, hq⟩ := hr
@@ -86,7 +88,10 @@ theorem dstuck {B : ℤ} (o : Tree) : ∀ (j : ℕ) (hj : j < 11) (σ : St supp)
     OKs σ → σ.mode = .D ⟨j, hj⟩ → σ.regs 1 = po → Rep σ.heap po o → 11 ≤ j + o.len →
     Mach.SumTo (UM θ supp) σ 0 B := by
   induction o generalizing B with
-  | nil => intro j hj _ _ _ _ _ _ hl; simp only [Tree.len] at hl; omega
+  | nil =>
+    intro j hj σ po hσ hm h1 hr hl
+    simp only [Tree.len] at hl
+    omega
   | cons a b _ ih =>
     intro j hj σ po hσ hm h1 hr hl
     obtain ⟨p, q, s, hrec, -, hq⟩ := hr
@@ -120,8 +125,8 @@ theorem length_pre {p : List Bool} (hp : p ∈ pre supp) : p.length ≤ Lm supp 
   exact h.length_le.trans (Finset.le_sup (f := List.length) hq)
 
 theorem not_pre {p : List Bool} (hp : p ∉ pre supp) (hθ : ∀ q, q ∉ supp → θ q = 0)
-    (w : List Bool) : θ (p ++ w) = 0 :=
-  hθ _ fun h => hp (mem_pre.2 ⟨_, h, List.prefix_append _ _⟩)
+    (w : List Bool) : θ (p ++ w) = 0 := by
+  refine hθ _ fun h => hp (mem_pre.2 ⟨_, h, List.prefix_append _ _⟩)
 
 /-- Reading a name. -/
 theorem readName (hθ : ∀ q, q ∉ supp → θ q = 0) {S : A} {B : ℤ} (w : Tree) :
