@@ -46,7 +46,7 @@
       }
     ]
   },
-  "updated_at": "2026-11-29T02:15:30.519397018Z",
+  "updated_at": "2026-11-29T02:25:38.845428057Z",
   "baseline": {
     "sha": "0b4130288a66fa4c0451f239ff9f7a3c236acc97",
     "at": "2026-11-24T00:00:46.348761212Z",
@@ -1657,13 +1657,27 @@
       "title": "restructure(uni): functional step graph and merged modes in universal machine",
       "author": "kongeskog",
       "head_sha": "19f1e97fabd0820815d0c7f97f9994a623910a8d",
-      "base_sha": null,
-      "status": "verifying",
+      "base_sha": "f2199b3451556afc0d25f3422c6ea6d2088437db",
+      "status": "awaiting_review",
       "created_at": "2026-11-29T02:13:38Z",
       "decided_at": null,
-      "metrics": null,
-      "base_metrics": null,
-      "delta": null,
+      "metrics": {
+        "tokens": 737440,
+        "loc": 48706,
+        "decls": 4110,
+        "files": 308,
+        "bytes": 2815905,
+        "build_seconds": 125
+      },
+      "base_metrics": {
+        "tokens": 742505,
+        "loc": 49100,
+        "decls": 4127,
+        "files": 311,
+        "bytes": 2833252,
+        "build_seconds": null
+      },
+      "delta": -5065,
       "gates": [
         {
           "key": "format",
@@ -1671,64 +1685,72 @@
           "status": "pass"
         },
         {
+          "key": "quota",
+          "label": "Within the open-change limit",
+          "status": "pass"
+        },
+        {
           "key": "frozen",
           "label": "Frozen files untouched",
-          "status": "pending"
+          "status": "pass"
         },
         {
           "key": "scope",
           "label": "Changes stay in scope",
-          "status": "pending"
+          "status": "pass",
+          "detail": "7 files changed"
         },
         {
           "key": "deny",
           "label": "No banned constructs",
-          "status": "pending"
+          "status": "pass"
         },
         {
           "key": "no_increase",
           "label": "No more long lines or exceptions",
-          "status": "pending"
+          "status": "pass"
         },
         {
           "key": "added_lines",
           "label": "Added lines are clean",
-          "status": "pending"
+          "status": "pass"
         },
         {
           "key": "deleted_names",
           "label": "No deleted name still mentioned",
-          "status": "pending"
+          "status": "pass"
         },
         {
           "key": "conduct",
           "label": "Automation within the stated limits",
-          "status": "pending"
+          "status": "pass"
         },
         {
           "key": "comments",
           "label": "Added text within limits",
-          "status": "pending"
+          "status": "pass",
+          "detail": "the added lines hold 1807 characters of comments and strings"
         },
         {
           "key": "improves",
           "label": "Score improves",
-          "status": "pending"
+          "status": "pass",
+          "detail": "tokens 742505 → 737440 (-5065)"
         },
         {
           "key": "compiles",
           "label": "Project compiles",
-          "status": "pending"
+          "status": "pass"
         },
         {
           "key": "same_theorems",
           "label": "Same theorems proved",
-          "status": "pending"
+          "status": "pass"
         },
         {
           "key": "fresh",
           "label": "Verified on current main",
-          "status": "pending"
+          "status": "pass"
         },
         {
           "key": "review",
@@ -1739,7 +1761,7 @@
       ],
       "idea": 246,
       "url": "https://github.com/kongeskog/formal-math/pull/247",
-      "run_url": null,
+      "run_url": "https://github.com/kongeskog/formal-math/actions/runs/46214800599",
       "merge_sha": null,
       "reason": null,
       "technique": "restructure",
