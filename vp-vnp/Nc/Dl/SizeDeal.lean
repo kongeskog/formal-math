@@ -68,7 +68,8 @@ theorem size_ifeq (p : List Bool) (t : Tree) (a b : Tm) :
     (Tm.ifeq p t a b).tree.size = (ofBits p).size + t.size + a.tree.size + b.tree.size + 11 := by
   simp only [Tm.tree, Tree.size, size_num]; ring
 
-theorem size_tmApp (a b : Tm) : (Tm.app a b).tree.size = a.tree.size + b.tree.size + 11 := by
+theorem size_tmConsSome (a b : Tm) :
+    (Tm.consSome a b).tree.size = a.tree.size + b.tree.size + 11 := by
   simp only [Tm.tree, Tree.size, size_num]; ring
 
 theorem size_ifTm (p : List Bool) (t : Tree) (a : Tm) :
@@ -90,7 +91,8 @@ theorem size_listTm_le {ts : List Tm} {n b : ℕ} (hl : ts.length ≤ n) (hb : �
 theorem size_catTm (ts : List Tm) : (catTm ts).tree.size = (ts.map fun t => t.tree.size).sum + 11 * ts.length + 3 := by
   induction ts with
   | nil => rfl
-  | cons t ts ih => rw [catTm, size_tmApp, ih, List.map_cons, List.sum_cons, List.length_cons]; ring
+  | cons t ts ih =>
+    rw [catTm, size_tmConsSome, ih, List.map_cons, List.sum_cons, List.length_cons]; ring
 
 theorem size_catTm_le {ts : List Tm} {n b : ℕ} (hl : ts.length ≤ n) (hb : ∀ t ∈ ts, t.tree.size ≤ b) :
     (catTm ts).tree.size ≤ n * (b + 11) + 3 := by
@@ -103,17 +105,19 @@ theorem size_bits {w : List Bool} {L : ℕ} (h : w.length ≤ L) : (ofBits w).si
 
 theorem size_bit (b : Bool) : (bit b).size ≤ 3 := by cases b <;> simp [bit, one, Tree.size]
 
-theorem size_pick (p : List Bool) (t : Tree) : (DStep.pick p t).tree.size = (ofBits p).size + t.size + 3 := by
+theorem size_pick (t : Tree) : (DStep.pick t).tree.size = t.size + 2 := by
   simp only [DStep.tree, Tree.size, size_num]; ring
 
 theorem size_op (p q d : List Bool) (φ : Tree) : (DStep.op p q d φ).tree.size =
     (ofBits p).size + (ofBits q).size + (ofBits d).size + φ.size + 7 := by
   simp only [DStep.tree, Tree.size, size_num]; ring
 
-theorem size_dbits (p d : List Bool) : (DStep.bits p d).tree.size = (ofBits p).size + (ofBits d).size + 7 := by
+theorem size_dbits (p : List Bool) (t : Tree) (d : List Bool) :
+    (DStep.bits p t d).tree.size = (ofBits p).size + t.size + (ofBits d).size + 8 := by
   simp only [DStep.tree, Tree.size, size_num]; ring
 
-theorem size_check (p : List Bool) : (DStep.check p).tree.size = (ofBits p).size + 8 := by
+theorem size_check (p : List Bool) (t : Tree) :
+    (DStep.check p t).tree.size = (ofBits p).size + t.size + 9 := by
   simp only [DStep.tree, Tree.size, size_num]; ring
 
 end Sz
@@ -247,9 +251,7 @@ theorem size_pickS {α : Type} {opts : List α} {o : α → List (NmT S M U0 U1 
     have h5 := size_bits (H.nm b.1)
     simp only [Tree.size]
     omega
-  have h3 := size_bits (H.nm .zero)
   rw [pickS, size_pick]
-  simp only [Tree.size]
   linarith
 
 theorem size_dt (d : Fin D) : (C.dt d).size ≤ 4 * Lc + 1 := size_bits (H.dc d)
@@ -323,12 +325,12 @@ theorem size_chT (ν : M.N) (d : Bool) (j : Fin U1) : (chT C ν d j).size ≤ 19
   size_keysL H (length_filter_finRange H.hU1 _) fun _ => H.key _
 
 /-- Every step is small. -/
-theorem size_steps18 : ∀ st ∈ steps18 C tab qn i e hU0 hU1, st.tree.size ≤ 120 * (X * Lc) ^ 2 := by
+theorem size_steps18 {d1 : Tree} (hd1 : d1.size ≤ 4 * Lc + 1) :
+    ∀ st ∈ steps18 C tab qn i e hU0 hU1 d1, st.tree.size ≤ 120 * (X * Lc) ^ 2 := by
   obtain ⟨f1, f2, f3, f4⟩ := H.facts
   have hX1 := H.X1
   have hLc := H.hLc
   have hdt : ∀ d, (C.dt d).size ≤ 5 * (X * Lc) := fun d => (size_dt H d).trans (by omega)
-  have hbit : ∀ b : Bool, (bit b).size ≤ 5 * (X * Lc) := fun b => (size_bit b).trans (by omega)
   intro st hst
   simp only [steps18, List.mem_append] at hst
   rcases hst with h | h | h | h | (h | h | h) | h
@@ -406,30 +408,27 @@ theorem size_steps18 : ∀ st ∈ steps18 C tab qn i e hU0 hU1, st.tree.size ≤
       simp only [Tree.size]
       omega
   · rw [steps7, List.mem_map] at h
-    obtain ⟨a, -, rfl⟩ := h
-    rcases a with y | c | id
-    · refine size_un H _ _ fun d => ?_
-      have h1 := H.hD
-      have h2 := d.2
-      rw [size_num]
-      omega
-    · exact size_un H _ _ fun d => hbit _
-    · exact size_un H _ _ fun d => hbit _
-  · rw [steps8, List.map_append, List.mem_append, List.map_map, List.map_map, List.mem_map, List.mem_map] at h
+    obtain ⟨e', -, rfl⟩ := h
+    refine size_un H _ _ fun d => ?_
+    have h1 := H.hD
+    have h2 := d.2
+    rw [size_num]
+    omega
+  · rw [steps8, List.map_append, List.mem_append, List.map_map, List.map_map, List.mem_map,
+      List.mem_map] at h
     rcases h with ⟨a, -, rfl⟩ | ⟨c, -, rfl⟩
     · have := size_bits (H.nm (.row a.1 a.2))
-      simp only [Function.comp_apply, size_check]
+      simp only [Function.comp_apply, size_check, one, Tree.size]
       omega
-    · have := size_bits (H.nm (.cond c))
+    · have := size_bits (H.nm (.slp (tab.kcond c)))
       simp only [Function.comp_apply, size_check]
       omega
 
-theorem length_steps18 : (steps18 C tab qn i e hU0 hU1).length ≤ 11 * X ^ 2 := by
+theorem length_steps18 (d1 : Tree) : (steps18 C tab qn i e hU0 hU1 d1).length ≤ 11 * X ^ 2 := by
   have hX2 : X ≤ X ^ 2 := Nat.le_self_pow (by norm_num) X
   have hK1 := H.hK1
   have hN := H.hN
   have hE := H.hE
-  have hId := H.hId
   have hp := H.hpS
   have hSK : Fintype.card (Option S) * (K + K) ≤ X ^ 2 := by
     rw [pow_two]
@@ -437,15 +436,15 @@ theorem length_steps18 : (steps18 C tab qn i e hU0 hU1).length ≤ 11 * X ^ 2 :=
   have hKK : (K + K) * (K + K) ≤ X ^ 2 := by
     rw [pow_two]
     exact Nat.mul_le_mul H.hK2 H.hK2
-  have l2 : (univ : Finset (Option S × Fin (K + K))).toList.length = Fintype.card (Option S) * (K + K) := by
+  have l2 : (univ : Finset (Option S × Fin (K + K))).toList.length =
+      Fintype.card (Option S) * (K + K) := by
     simp
   have l3 : (univ : Finset (Fin (K + K) × Fin (K + K))).toList.length = (K + K) * (K + K) := by
     simp
-  have l7 : (univ : Finset (Ix7 M U0 U1)).toList.length = E + (E + 1 + Fintype.card (G.Uid (K + K) U0 M.N U1)) := by
-    simp
-  simp only [steps18, steps1, steps2, steps3, steps4, steps5, steps6, steps7, steps8, List.length_append, List.length_map,
-    l2, l3, l7, List.length_finRange]
-  simp only [Finset.length_toList, Finset.card_univ, Fintype.card_fin, Fintype.card_option] at hSK ⊢
+  simp only [steps18, steps1, steps2, steps3, steps4, steps5, steps6, steps7, steps8,
+    List.length_append, List.length_map, l2, l3, List.length_finRange]
+  simp only [Finset.length_toList, Finset.card_univ, Fintype.card_fin, Fintype.card_option]
+    at hSK ⊢
   omega
 
 theorem size_gN (y : NmT S M U0 U1 pS) : (gN C y).tree.size ≤ 4 * Lc + 5 := by
@@ -643,13 +642,13 @@ theorem size_dealProg : (dealProg C tab qn tg bT bub nl nub gt d1 gp cb b0 b1 i 
       (List.finRange K).map fun κ => ofBits (C.nm (.part κ)) := by
     rw [List.map_map]
     rfl
-  have s2 := size_listT_le (f := DStep.tree) (length_steps18 tab i e hU0 hU1 H)
-    (size_steps18 tab i e hU0 hU1 H)
-  have s3 := size_listT_le (l := steps9 C) (f := DStep.tree) (n := X) (b := 8 * Lc + 9) (by
+  have s2 := size_listT_le (f := DStep.tree) (length_steps18 tab i e hU0 hU1 H d1)
+    (size_steps18 tab i e hU0 hU1 H hd1)
+  have s3 := size_listT_le (l := steps9 C tab d1) (f := DStep.tree) (n := X) (b := 12 * Lc + 11) (by
       rw [steps9, List.length_map, Finset.length_toList, Finset.card_univ]; exact H.hId) (by
       rw [steps9]
       refine List.forall_mem_map.2 fun id _ => ?_
-      have a1 := size_bits (H.nm (.cut id))
+      have a1 := size_bits (H.nm (.slp (tab.kcut id)))
       have a2 := size_bits (H.nm (.cont id))
       rw [size_dbits]
       omega)
@@ -657,7 +656,8 @@ theorem size_dealProg : (dealProg C tab qn tg bT bub nl nub gt d1 gp cb b0 b1 i 
     (f := Tm.tree) (by simpa using hmm)
     (List.forall_mem_map.2 fun g _ => size_instTm tab H hd1 hgt hbT hbub hgp g)
   have h := size_dealF (lT cb b0) (lT cb b1) ((List.finRange K).map fun κ => C.nm (.part κ)) nl nub
-    (steps18 C tab qn i e hU0 hU1) (steps9 C) ((List.finRange mm).map (instTm C tab tg bT bub gt d1 gp))
+    (steps18 C tab qn i e hU0 hU1 d1) (steps9 C tab d1)
+    ((List.finRange mm).map (instTm C tab tg bT bub gt d1 gp))
   rw [s1'] at h
   rw [dealProg]
   have e1 : 11 * X ^ 2 * (120 * (X * Lc) ^ 2 + 1) ≤ 1331 * (X * Lc) ^ 4 := by

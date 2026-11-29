@@ -27,22 +27,29 @@ theorem expand_listTm (σ : List Bool → Tree) (ts : List Tm) : (listTm ts).exp
   | nil => rfl
   | cons t ts ih => simp [listTm, Tm.expand, ih, listT]
 
-/-- A concatenation of templates of lists. -/
+/-- Singleton list of the head if nonempty, else empty. -/
+def hdList : Tree → List Tree
+  | .nil => []
+  | .cons x _ => [x]
+
+/-- A concatenation of templates of optional singletons. -/
 def catTm : List Tm → Tm
   | [] => .c .nil
-  | t :: ts => .app t (catTm ts)
+  | t :: ts => .consSome t (catTm ts)
 
 theorem expand_catTm (σ : List Bool → Tree) (ts : List Tm) :
-    (catTm ts).expand σ = listT (ts.flatMap fun t => (t.expand σ).toList) := by
+    (catTm ts).expand σ = listT (ts.flatMap fun t => hdList (t.expand σ)) := by
   induction ts with
   | nil => rfl
-  | cons t ts ih => rw [catTm, Tm.expand, ih, toList_listT, List.flatMap_cons]
+  | cons t ts ih =>
+    rw [catTm, Tm.expand, ih, List.flatMap_cons]
+    cases t.expand σ <;> rfl
 
 /-- A list if a condition holds, else the empty list. -/
 def ifTm (p : List Bool) (t : Tree) (a : Tm) : Tm := .ifeq p t a (.c .nil)
 
 theorem expand_ifTm (σ : List Bool → Tree) (p : List Bool) (t : Tree) (a : Tm) :
-    ((ifTm p t a).expand σ).toList = if σ p = t then (a.expand σ).toList else [] := by
+    hdList ((ifTm p t a).expand σ) = if σ p = t then hdList (a.expand σ) else [] := by
   rw [ifTm, Tm.expand]
   split_ifs <;> rfl
 
@@ -179,8 +186,9 @@ theorem expand_slotTm {d1 : Tree} (hd1 : ∀ d : Fin D, C.dt d = d1 ↔ d.1 = 1)
   classical
   rw [slotTm, expand_catTm, List.flatMap_map]
   congr 1
-  have e : ∀ id, ((ifTm (C.nm (.slp (tab.kcons z id))) d1 (.c (listT [ofBits (C.key (a, id))]))).expand
-      (byPath C.nm st)).toList = if id ∈ P.cons n o z then [ofBits (C.key (a, id))] else [] := by
+  have e : ∀ id, hdList ((ifTm (C.nm (.slp (tab.kcons z id))) d1
+      (.c (listT [ofBits (C.key (a, id))]))).expand (byPath C.nm st)) =
+      if id ∈ P.cons n o z then [ofBits (C.key (a, id))] else [] := by
     intro id
     rw [expand_ifTm, byPath_nm C.nm_inj, h.slp]
     refine if_congr ?_ rfl rfl
@@ -226,7 +234,7 @@ theorem expand_scriptTm {d1 : Tree} {gt : Fin mm → Tree} (hd1 : ∀ d : Fin D,
     exact Fin.ext_iff.symm
   -- the instructions at the end, unit by unit
   have hend : ∀ id : G.Uid (K + K) U0 M.N U1,
-      ((endTm C tab gt d1 g id).expand (byPath C.nm st)).toList =
+      hdList ((endTm C tab gt d1 g id).expand (byPath C.nm st)) =
         (if id ∈ P.cur n o E then
           ((if grp n o (G.hold0 M.np id) = g then
             if grp n o (G.hold1 M.np id) = g then
@@ -254,40 +262,41 @@ theorem expand_scriptTm {d1 : Tree} {gt : Fin mm → Tree} (hd1 : ∀ d : Fin D,
     by_cases h0 : grp n o (G.hold0 M.np id) = g
     · rw [if_pos ((hg _).2 h0), if_pos h0]
       by_cases h1 : grp n o (G.hold1 M.np id) = g
-      · rw [if_pos ((hg _).2 h1), if_pos h1]
+      · rw [if_pos ((hg _).2 h1), if_pos h1]; rfl
+      · rw [if_neg fun h' => h1 ((hg _).1 h'), if_neg h1,
+          hone _ (hb id hc fun h' => h1 (h' ▸ h0))]
         rfl
-      · rw [if_neg fun h' => h1 ((hg _).1 h'), if_neg h1, hone _ (hb id hc fun h' => h1 (h' ▸ h0))]
-        simp
     · rw [if_neg fun h' => h0 ((hg _).1 h'), if_neg h0]
       rw [expand_ifTm, hslp]
       by_cases h1 : grp n o (G.hold1 M.np id) = g
-      · rw [if_pos ((hg _).2 h1), if_pos h1, hone _ (hb id hc fun h' => h0 (h'.trans h1))]
-        simp
-      · rw [if_neg fun h' => h1 ((hg _).1 h'), if_neg h1]
+      · rw [if_pos ((hg _).2 h1), if_pos h1,
+          hone _ (hb id hc fun h' => h0 (h'.trans h1))]
         rfl
+      · rw [if_neg fun h' => h1 ((hg _).1 h'), if_neg h1]; rfl
   rw [scriptTm, Tm.expand, Tm.expand, Grp.scriptT, expand_catTm]
   congr 2
-  rw [Grp.script, List.flatMap_append, List.flatMap_append, List.map_append, List.map_append, List.flatMap_map,
-    List.flatMap_map, List.flatMap_map]
+  rw [Grp.script, List.flatMap_append, List.flatMap_append, List.map_append, List.map_append,
+    List.flatMap_map, List.flatMap_map, List.flatMap_map]
   congr 1
   · congr 1
-    · have e : ∀ p : Fin (K + K), ((ifTm (C.nm (.slp (tab.kgrp (Fin.castAdd A' p)))) (gt g)
-          (listTm [baseTm C p])).expand (byPath C.nm st)).toList =
+    · have e : ∀ p : Fin (K + K), hdList ((ifTm (C.nm (.slp (tab.kgrp (Fin.castAdd A' p)))) (gt g)
+          (listTm [baseTm C p])).expand (byPath C.nm st)) =
           if grp n o (Fin.castAdd A' p) = g then
             [(Grp.baseIns qn cb q x ρ n C.key p).tree] else [] := by
         intro p
-        rw [expand_ifTm, hslp, expand_listTm, toList_listT]
+        rw [expand_ifTm, hslp, expand_listTm]
         refine if_congr (hg _) ?_ rfl
-        simp [expand_baseTm h hpt]
+        simp [hdList, listT, expand_baseTm h hpt]
       simp only [e]
       rw [flatMap_if, flatMap_single, Grp.baseList, List.map_map]
       rfl
-    · have e : ∀ r : M.R, ((ifTm (C.nm (.slp (tab.kgrp (M.rp r)))) (gt g) (listTm [roleTm C tab tg d1 r])).expand
-          (byPath C.nm st)).toList = if grp n o (M.rp r) = g then [(Grp.roleIns P n o C.key tg r).tree] else [] := by
+    · have e : ∀ r : M.R, hdList ((ifTm (C.nm (.slp (tab.kgrp (M.rp r)))) (gt g)
+          (listTm [roleTm C tab tg d1 r])).expand (byPath C.nm st)) =
+          if grp n o (M.rp r) = g then [(Grp.roleIns P n o C.key tg r).tree] else [] := by
         intro r
-        rw [expand_ifTm, hslp, expand_listTm, toList_listT]
+        rw [expand_ifTm, hslp, expand_listTm]
         refine if_congr (hg _) ?_ rfl
-        simp [expand_roleTm h hd1]
+        simp [hdList, listT, expand_roleTm h hd1]
       simp only [e]
       rw [flatMap_if, flatMap_single, Grp.roleList, List.map_map]
       rfl

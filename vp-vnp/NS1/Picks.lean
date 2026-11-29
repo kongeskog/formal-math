@@ -26,35 +26,36 @@ def funs {α : Type} (opts : ι → List α) (f0 : ι → α) : List ι → List
   | [] => [f0]
   | i :: s => (opts i).flatMap fun a => (funs opts (Function.update f0 i a) s)
 
-theorem funs_eq_of_not_mem {α : Type} (opts : ι → List α) {s : List ι} {f0 f : ι → α} (h : f ∈ funs opts f0 s) {i : ι}
-    (hi : i ∉ s) : f i = f0 i := by
+theorem funs_eq_of_not_mem {α : Type} (opts : ι → List α) {s : List ι} {f0 f : ι → α}
+    (h : f ∈ funs opts f0 s) {i : ι} (hi : i ∉ s) : f i = f0 i := by
   induction s generalizing f0 with
-  | nil =>
-    simp only [funs, List.mem_singleton] at h
-    rw [h]
+  | nil => simp only [funs, List.mem_singleton] at h; rw [h]
   | cons j s ih =>
     simp only [funs, List.mem_flatMap] at h
-    obtain ⟨a, ha, h⟩ := h
+    obtain ⟨a, -, h⟩ := h
     rw [List.mem_cons, not_or] at hi
     rw [ih h hi.2, Function.update_of_ne hi.1]
 
 /-- Sums over all functions. -/
-theorem sum_funs {α : Type} [Fintype α] [DecidableEq α] [Fintype ι] (opts : ι → List α) (hopts : ∀ i, (opts i).Nodup)
-    (s : List ι) (hs : s.Nodup) (f0 : ι → α) (Φ : (ι → α) → A) :
-    ((funs opts f0 s).map Φ).sum = ∑ f : ι → α, if (∀ i ∈ s, f i ∈ opts i) ∧ (∀ i, i ∉ s → f i = f0 i) then Φ f else 0 := by
+theorem sum_funs {α : Type} [Fintype α] [DecidableEq α] [Fintype ι] (opts : ι → List α)
+    (hopts : ∀ i, (opts i).Nodup) (s : List ι) (hs : s.Nodup) (f0 : ι → α) (Φ : (ι → α) → A) :
+    ((funs opts f0 s).map Φ).sum =
+      ∑ f : ι → α, if (∀ i ∈ s, f i ∈ opts i) ∧ (∀ i, i ∉ s → f i = f0 i) then Φ f else 0 := by
   induction s generalizing f0 with
   | nil =>
-    have : ∀ f : ι → α, ((∀ i ∈ ([] : List ι), f i ∈ opts i) ∧ ∀ i, i ∉ ([] : List ι) → f i = f0 i) ↔ f = f0 := by
-      intro f
-      simp [funext_iff]
-    simp only [this, funs, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero, Finset.sum_ite_eq',
-      Finset.mem_univ, if_true]
+    have : ∀ f : ι → α,
+        ((∀ i ∈ ([] : List ι), f i ∈ opts i) ∧ ∀ i, i ∉ ([] : List ι) → f i = f0 i) ↔ f = f0 :=
+      fun f => by simp [funext_iff]
+    simp only [this, funs, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero,
+      Finset.sum_ite_eq', Finset.mem_univ, if_true]
   | cons i s ih =>
     rw [List.nodup_cons] at hs
     rw [funs, sum_flatMap_map]
     simp only [ih hs.2]
-    have h1 : ∀ a, (∑ f : ι → α, if (∀ j ∈ s, f j ∈ opts j) ∧ (∀ j, j ∉ s → f j = Function.update f0 i a j) then Φ f else 0) =
-        ∑ f : ι → α, if f i = a then (if (∀ j ∈ s, f j ∈ opts j) ∧ (∀ j, j ∉ i :: s → f j = f0 j) then Φ f else 0) else 0 := by
+    have h1 : ∀ a, (∑ f : ι → α, if (∀ j ∈ s, f j ∈ opts j) ∧
+          (∀ j, j ∉ s → f j = Function.update f0 i a j) then Φ f else 0) =
+        ∑ f : ι → α, if f i = a then
+          (if (∀ j ∈ s, f j ∈ opts j) ∧ (∀ j, j ∉ i :: s → f j = f0 j) then Φ f else 0) else 0 := by
       intro a
       refine Finset.sum_congr rfl fun f _ => ?_
       by_cases ha : f i = a
@@ -66,8 +67,7 @@ theorem sum_funs {α : Type} [Fintype α] [DecidableEq α] [Fintype ι] (opts : 
           rw [h j hj.2, Function.update_of_ne hj.1]
         · intro h j hj
           by_cases hji : j = i
-          · subst hji
-            rw [Function.update_self, ha]
+          · subst hji; rw [Function.update_self, ha]
           · rw [Function.update_of_ne hji]
             exact h j (by rw [List.mem_cons, not_or]; exact ⟨hji, hj⟩)
       · rw [if_neg ha, if_neg]
@@ -93,11 +93,11 @@ theorem sum_funs {α : Type} [Fintype α] [DecidableEq α] [Fintype ι] (opts : 
       exact hf (h i List.mem_cons_self)
 
 /-- **Choices.** Step `i` gives, for every `a` in `opts i`, the state `ov i a st`. -/
-theorem execAll_choices {α St : Type} {m : ℕ} {L : St → List Bool → Tree} {opts : ι → List α} {step : ι → DStep}
-    {ov : ι → α → St → St} (good : St → Prop)
+theorem execAll_choices {α St : Type} {m : ℕ} {L : St → List Bool → Tree} {opts : ι → List α}
+    {step : ι → DStep} {ov : ι → α → St → St} (good : St → Prop)
     (hst : ∀ i st, good st → (step i).exec m (L st) = (opts i).map fun a => L (ov i a st))
-    (hgood : ∀ i st, ∀ a ∈ opts i, good st → good (ov i a st)) {s : List ι} (hs : s.Nodup) {st : St}
-    (hσ : good st) (f0 : ι → α) (Φ : (List Bool → Tree) → A) :
+    (hgood : ∀ i st, ∀ a ∈ opts i, good st → good (ov i a st)) {s : List ι} (hs : s.Nodup)
+    {st : St} (hσ : good st) (f0 : ι → α) (Φ : (List Bool → Tree) → A) :
     ((execAll m (s.map step) (L st)).map Φ).sum =
       ((funs opts f0 s).map fun f => Φ (L (s.foldl (fun st i => ov i (f i) st) st))).sum := by
   induction s generalizing st f0 with
@@ -111,46 +111,58 @@ theorem execAll_choices {α St : Type} {m : ℕ} {L : St → List Bool → Tree}
     rw [ih hs.2 (hgood i st a ha hσ) (Function.update f0 i a)]
     congr 1
     refine List.map_congr_left fun f hf => ?_
-    have hfi : f i = a := by
-      rw [funs_eq_of_not_mem opts hf hs.1, Function.update_self]
+    have hfi : f i = a := by rw [funs_eq_of_not_mem opts hf hs.1, Function.update_self]
     rw [List.foldl_cons, hfi]
 
 /-- Deterministic steps. -/
-theorem execAll_det {St : Type} {m : ℕ} {L : St → List Bool → Tree} {step : ι → DStep} {ov : ι → St → St}
-    (good : List ι → St → Prop) (hst : ∀ i s st, good (i :: s) st → (step i).exec m (L st) = [L (ov i st)] ∧ good s (ov i st))
+theorem execAll_det {St : Type} {m : ℕ} {L : St → List Bool → Tree} {step : ι → DStep}
+    {ov : ι → St → St} (good : List ι → St → Prop)
+    (hst : ∀ i s st, good (i :: s) st → (step i).exec m (L st) = [L (ov i st)] ∧ good s (ov i st))
     {s : List ι} {st : St} (hσ : good s st) :
     execAll m (s.map step) (L st) = [L (s.foldl (fun st i => ov i st) st)] := by
   induction s generalizing st with
   | nil => rfl
   | cons i s ih =>
     obtain ⟨h1, h2⟩ := hst i s st hσ
-    rw [List.map_cons, execAll, h1, List.flatMap_cons, List.flatMap_nil, List.append_nil, ih h2, List.foldl_cons]
+    rw [List.map_cons, execAll, h1, List.flatMap_cons, List.flatMap_nil, List.append_nil, ih h2,
+      List.foldl_cons]
 
 /-- Checks that are passed. -/
-theorem execAll_checks_pos {m : ℕ} {ps : List (List Bool)} {σ : List Bool → Tree} (h : ∀ p ∈ ps, σ p ≠ .nil) :
-    execAll m (ps.map DStep.check) σ = [σ] := by
+theorem execAll_checks_pos {m : ℕ} {ps : List (List Bool × Tree)} {σ : List Bool → Tree}
+    (h : ∀ p ∈ ps, σ p.1 = p.2) :
+    execAll m (ps.map fun p => DStep.check p.1 p.2) σ = [σ] := by
   induction ps with
   | nil => rfl
   | cons p ps ih =>
-    rw [List.map_cons, execAll, DStep.exec, if_neg (h p List.mem_cons_self), List.flatMap_cons, List.flatMap_nil,
-      List.append_nil]
+    rw [List.map_cons, execAll, DStep.exec, if_pos (h p List.mem_cons_self), List.flatMap_cons,
+      List.flatMap_nil, List.append_nil]
     exact ih fun q hq => h q (List.mem_cons_of_mem _ hq)
 
 /-- Checks that are not passed. -/
-theorem execAll_checks_neg {m : ℕ} {ps : List (List Bool)} {σ : List Bool → Tree} (h : ∃ p ∈ ps, σ p = .nil) :
-    execAll m (ps.map DStep.check) σ = [] := by
+theorem execAll_checks_neg {m : ℕ} {ps : List (List Bool × Tree)} {σ : List Bool → Tree}
+    (h : ∃ p ∈ ps, σ p.1 ≠ p.2) :
+    execAll m (ps.map fun p => DStep.check p.1 p.2) σ = [] := by
   induction ps with
   | nil => simp at h
   | cons p ps ih =>
     rw [List.map_cons, execAll, DStep.exec]
-    by_cases hp : σ p = .nil
-    · rw [if_pos hp]
-      rfl
-    · rw [if_neg hp, List.flatMap_cons, List.flatMap_nil, List.append_nil]
+    by_cases hp : σ p.1 = p.2
+    · rw [if_pos hp, List.flatMap_cons, List.flatMap_nil, List.append_nil]
       refine ih ?_
       obtain ⟨q, hq, hq'⟩ := h
       rcases List.mem_cons.1 hq with rfl | hq
-      · exact absurd hq' hp
+      · exact absurd hp hq'
       · exact ⟨q, hq, hq'⟩
+    · rw [if_neg hp]; rfl
+
+/-- An indicator sum over a list containing `x` is nonzero. -/
+theorem ne_zero_of_mem {α : Type*} [DecidableEq α] {l : List α} {x : α} (hx : x ∈ l) :
+    (l.map fun y => if y = x then (1 : ℤ) else 0).sum ≠ 0 := by
+  have hpos : (0 : ℤ) < (l.map fun y => if y = x then (1 : ℤ) else 0).sum := by
+    refine lt_of_lt_of_le (b := if x = x then (1 : ℤ) else 0) (by simp) ?_
+    refine List.single_le_sum (fun v hv => ?_) _ (List.mem_map.2 ⟨x, hx, rfl⟩)
+    obtain ⟨y, -, rfl⟩ := List.mem_map.1 hv
+    split_ifs <;> norm_num
+  omega
 
 end NS1

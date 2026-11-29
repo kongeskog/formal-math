@@ -47,10 +47,6 @@ inductive Nm (K E pS : ℕ) (S N Id : Type) where
   | slp (k : Fin pS)
   /-- number of units of a move -/
   | num (x : Fin E)
-  /-- conditions -/
-  | cond (x : Option (Fin E))
-  /-- is the unit cut? -/
-  | cut (id : Id)
   /-- content of a cut unit -/
   | cont (id : Id)
   deriving DecidableEq, Fintype

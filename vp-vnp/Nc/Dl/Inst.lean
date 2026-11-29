@@ -135,12 +135,14 @@ theorem _root_.Paper.thm_onecut_program {i e : Q} {b0 b1 : Γ} {τ s bd ιb X Lc
   refine deal_cut C tab qn tg bT bub nl nub gt d1 GROUP.code cb b0 b1 i e hU0D hU1D hK hd1 hgt hU
     hval ?_ ?_
   · intro z hz
-    exact deal_does hK hnl hnub hnll hnubl hC.nm hU0X hId (size_steps18 tab i e hU0D hU1D hH)
+    exact deal_does hK hnl hnub hnll hnubl hC.nm hd1 (hdts _) hId
+      (size_steps18 tab i e hU0D hU1D hH (hdts _))
       (size_instTm tab hH (hdts _) (fun g => hdts _) hbT hbub hgp)
-      (length_steps18 tab i e hU0D hU1D hH)
+      (length_steps18 tab i e hU0D hU1D hH d1)
       (fun n o hn ho => card_cutUnits_le (hbdle n o hn ho)) z hz
   · intro z hz q ρ n o b g hρ hn ho hb
-    have hx : ∀ κ : Fin K, (parts ℓ (wordG b0 b1 z) κ).length ≤ Grp.bval bT := fun κ => (length_parts_le _ _ _).trans hℓ
+    have hx : ∀ κ : Fin K, (parts ℓ (wordG b0 b1 z) κ).length ≤ Grp.bval bT :=
+      fun κ => (length_parts_le _ _ _).trans hℓ
     have hρ' : ∀ s p, (ρ s p).1 = false → (ρ s p).2.1 ≤ (ρ s p).2.2 := by
       intro s p hf
       have := hρ s p
@@ -151,7 +153,7 @@ theorem _root_.Paper.thm_onecut_program {i e : Q} {b0 b1 : Γ} {τ s bd ιb X Lc
     refine ⟨?_, ?_, h2⟩
     · -- the script is the expansion of its template in a final state
       obtain ⟨st, hst, -⟩ := sum_allSteps (ub := Grp.bval bub) C tab
-        (ptT cb (parts ℓ (wordG b0 b1 z))) qn i e hU0D hU1D hK
+        (ptT cb (parts ℓ (wordG b0 b1 z))) qn i e hU0D hU1D hK hd1
       rw [← expand_scriptTm (tg := tg) (hst q ρ n o b) hd1 hgt (fun κ => rfl)
         (fun id hid hne => (hb id).2 (Finset.mem_filter.2 ⟨hid, hne⟩)) g]
       refine (size_expand_instTm (W := ℓ * (4 * c + 2)) (hst q ρ n o b) hH hd1 hgt (hnum n o)

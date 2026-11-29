@@ -83,8 +83,8 @@ theorem phase1 (hK : 0 < K) [Nonempty Q] (Φ : (List Bool → Tree) → B) :
     ((execAll m (steps1 C qn i e) (byPath C.nm (S0 pt))).map Φ).sum =
       ∑ q : Fin (K + 1) → Q, if q 0 = i ∧ q (Fin.last K) = e then Φ (byPath C.nm (S1 pt qn q)) else 0 := by
   classical
-  rw [steps1, phase_picks C rfl (opts1 i e) (fun a => ?_) (fun a q => [(.q a, num (qn q))]) own1 (v1 qn)
-    (fun f a b hb => ?_) (fun f a x hx => ?_) rfl (fun _ => Classical.arbitrary Q)]
+  rw [steps1, phase_picks C (opts1 i e) (fun a => ?_) (fun a q => [(.q a, num (qn q))]) own1 (v1 qn)
+    (fun f a b hb => ?_) (fun f a x hx => ?_) (fun _ => Classical.arbitrary Q)]
   · refine Finset.sum_congr rfl fun q _ => ?_
     have h0 : (0 : Fin (K + 1)) ≠ Fin.last K := by
       intro h
@@ -137,27 +137,21 @@ def v2 (ρ : Option S × Fin (K + K) → RowData (K + K)) : NmT S M U0 U1 pS →
 noncomputable def steps2 : List DStep := (univ : Finset (Option S × Fin (K + K))).toList.map fun a =>
   pickS C (univ : Finset (RowData (K + K))).toList fun d => [(.flag a.1 a.2, flagT d), (.rd a.1 a.2, ofBits (C.rc d))]
 
-theorem phase2 [Nonempty (RowData (K + K))] {st : NmT S M U0 U1 pS → Tree} (hz : st .zero = .nil)
+theorem phase2 [Nonempty (RowData (K + K))] {st : NmT S M U0 U1 pS → Tree}
     (Φ : (List Bool → Tree) → B) :
-    ((execAll m (steps2 C) (byPath C.nm st)).map Φ).sum = ∑ ρ : Option S → Fin (K + K) → RowData (K + K),
-      Φ (byPath C.nm fun x => if (own2 x).isSome then v2 C (fun a => ρ a.1 a.2) x else st x) := by
+    ((execAll m (steps2 C) (byPath C.nm st)).map Φ).sum =
+      ∑ ρ : Option S → Fin (K + K) → RowData (K + K),
+        Φ (byPath C.nm fun x => if (own2 x).isSome then v2 C (fun a => ρ a.1 a.2) x else st x) := by
   classical
-  rw [steps2, phase_picks C hz (fun _ => (univ : Finset (RowData (K + K))).toList) (fun _ => Finset.nodup_toList _)
+  rw [steps2, phase_picks_univ C
     (fun a d => [(.flag a.1 a.2, flagT d), (.rd a.1 a.2, ofBits (C.rc d))]) own2 (v2 C)
-    (fun f a b hb => ?_) (fun f a x hx => ?_) rfl (fun _ => Classical.arbitrary _)]
-  · rw [← (Equiv.curry (Option S) (Fin (K + K)) (RowData (K + K))).sum_comp]
-    refine Finset.sum_congr rfl fun f _ => ?_
-    rw [if_pos]
-    · rfl
-    · intro a
-      simp
+    (fun f a b hb => ?_) (fun f a x hx => ?_)]
+  · rw [← (Equiv.curry (Option S) (Fin (K + K)) (RowData (K + K))).sum_comp]; rfl
   · simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
     rcases hb with rfl | rfl <;> exact ⟨rfl, rfl⟩
   · cases x <;> simp only [own2, reduceCtorEq, Option.some.injEq] at hx
-    · subst hx
-      exact ⟨_, List.mem_cons_self, rfl⟩
-    · subst hx
-      exact ⟨_, List.mem_cons_of_mem _ (List.mem_singleton_self _), rfl⟩
+    · subst hx; exact ⟨_, List.mem_cons_self, rfl⟩
+    · subst hx; exact ⟨_, List.mem_cons_of_mem _ (List.mem_singleton_self _), rfl⟩
 
 /-- Names of phase 3. -/
 def own3 : NmT S M U0 U1 pS → Option (Fin (K + K) × Fin (K + K))
@@ -178,21 +172,18 @@ def o3 (a : Fin (K + K) × Fin (K + K)) (n : Fin (U0 + 1)) : List (NmT S M U0 U1
   [(.kR a.1 a.2, kRT C a.1 a.2 n), (.kC a.1 a.2, kCT C a.1 a.2 n), (.dn a.1 a.2, C.dt (digN hU0 n))]
 
 /-- Phase 3: numbers of units. -/
-noncomputable def steps3 : List DStep := (univ : Finset (Fin (K + K) × Fin (K + K))).toList.map fun a =>
-  pickS C (univ : Finset (Fin (U0 + 1))).toList (o3 C hU0 a)
+noncomputable def steps3 : List DStep :=
+  (univ : Finset (Fin (K + K) × Fin (K + K))).toList.map fun a =>
+    pickS C (univ : Finset (Fin (U0 + 1))).toList (o3 C hU0 a)
 
-theorem phase3 {st : NmT S M U0 U1 pS → Tree} (hz : st .zero = .nil) (Φ : (List Bool → Tree) → B) :
+theorem phase3 {st : NmT S M U0 U1 pS → Tree} (Φ : (List Bool → Tree) → B) :
     ((execAll m (steps3 C hU0) (byPath C.nm st)).map Φ).sum = ∑ n : NN K U0,
-      Φ (byPath C.nm fun x => if (own3 x).isSome then v3 C hU0 (fun a => n a.1 a.2) x else st x) := by
+      Φ (byPath C.nm fun x =>
+        if (own3 x).isSome then v3 C hU0 (fun a => n a.1 a.2) x else st x) := by
   classical
-  rw [steps3, phase_picks C hz (fun _ => (univ : Finset (Fin (U0 + 1))).toList) (fun _ => Finset.nodup_toList _)
-    (o3 C hU0) own3 (v3 C hU0) (fun f a b hb => ?_) (fun f a x hx => ?_) rfl (fun _ => 0)]
-  · rw [← (Equiv.curry (Fin (K + K)) (Fin (K + K)) (Fin (U0 + 1))).sum_comp]
-    refine Finset.sum_congr rfl fun f _ => ?_
-    rw [if_pos]
-    · rfl
-    · intro a
-      simp
+  rw [steps3, phase_picks_univ C (o3 C hU0) own3 (v3 C hU0)
+    (fun f a b hb => ?_) (fun f a x hx => ?_)]
+  · rw [← (Equiv.curry (Fin (K + K)) (Fin (K + K)) (Fin (U0 + 1))).sum_comp]; rfl
   · obtain ⟨a1, a2⟩ := a
     simp only [o3, List.mem_cons] at hb
     rcases hb with rfl | rfl | rfl | hb
@@ -201,12 +192,9 @@ theorem phase3 {st : NmT S M U0 U1 pS → Tree} (hz : st .zero = .nil) (Φ : (Li
     · exact ⟨rfl, rfl⟩
     · simp at hb
   · cases x <;> simp only [own3, reduceCtorEq, Option.some.injEq] at hx
-    · subst hx
-      exact ⟨_, List.mem_cons_self, rfl⟩
-    · subst hx
-      exact ⟨_, List.mem_cons_of_mem _ List.mem_cons_self, rfl⟩
-    · subst hx
-      exact ⟨_, List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self), rfl⟩
+    · subst hx; exact ⟨_, List.mem_cons_self, rfl⟩
+    · subst hx; exact ⟨_, List.mem_cons_of_mem _ List.mem_cons_self, rfl⟩
+    · subst hx; exact ⟨_, List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self), rfl⟩
 
 /-- Names of phase 4. -/
 def own4 : NmT S M U0 U1 pS → Option M.N
@@ -225,24 +213,19 @@ noncomputable def steps4 : List DStep := (univ : Finset M.N).toList.map fun ν =
   pickS C (univ : Finset (Fin U1)).toList fun j =>
     [(.dO ν, C.dt (digO hU1 j)), (.ch ν false, chT C ν false j), (.ch ν true, chT C ν true j)]
 
-theorem phase4 [Nonempty (Fin U1)] {st : NmT S M U0 U1 pS → Tree} (hz : st .zero = .nil) (Φ : (List Bool → Tree) → B) :
+theorem phase4 [Nonempty (Fin U1)] {st : NmT S M U0 U1 pS → Tree} (Φ : (List Bool → Tree) → B) :
     ((execAll m (steps4 C hU1) (byPath C.nm st)).map Φ).sum = ∑ o : M.N → Fin U1,
       Φ (byPath C.nm fun x => if (own4 x).isSome then v4 C hU1 o x else st x) := by
   classical
-  rw [steps4, phase_picks C hz (fun _ => (univ : Finset (Fin U1)).toList) (fun _ => Finset.nodup_toList _)
-    (fun ν j => [(.dO ν, C.dt (digO hU1 j)), (.ch ν false, chT C ν false j), (.ch ν true, chT C ν true j)]) own4
-    (v4 C hU1) (fun f a b hb => ?_) (fun f a x hx => ?_) rfl (fun _ => Classical.arbitrary _)]
-  · refine Finset.sum_congr rfl fun f _ => ?_
-    rw [if_pos]
-    intro a
-    simp
+  rw [steps4, phase_picks_univ C
+    (fun ν j => [(.dO ν, C.dt (digO hU1 j)), (.ch ν false, chT C ν false j),
+      (.ch ν true, chT C ν true j)]) own4 (v4 C hU1) (fun f a b hb => ?_) (fun f a x hx => ?_)]
   · simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
     rcases hb with rfl | rfl | rfl <;> exact ⟨rfl, rfl⟩
   · cases x with
     | dO ν =>
       simp only [own4, Option.some.injEq] at hx
-      subst hx
-      exact ⟨_, List.mem_cons_self, rfl⟩
+      subst hx; exact ⟨_, List.mem_cons_self, rfl⟩
     | ch ν d =>
       simp only [own4, Option.some.injEq] at hx
       subst hx

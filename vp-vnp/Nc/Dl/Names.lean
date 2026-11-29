@@ -60,10 +60,10 @@ theorem assignS_byPath (st : ν → Tree) (o : List (ν × Tree)) :
   | cons a o ih =>
     rw [List.map_cons, List.foldl_cons, List.foldl_cons, hd_cons, tl_cons, path_ofBits, update_byPath hnm, ih]
 
-theorem exec_pick {m : ℕ} {st : ν → Tree} {x : ν} {tab : Tree} {opts : List (List (ν × Tree))}
-    (h : (tget (st x).path tab).toList = opts.map (optT nm)) :
-    (DStep.pick (nm x) tab).exec m (byPath nm st) = opts.map fun o => byPath nm (upds st o) := by
-  rw [DStep.exec, byPath_nm hnm, h, List.map_map]
+theorem exec_pick {m : ℕ} {st : ν → Tree} {opts : List (List (ν × Tree))} :
+    (DStep.pick (listT (opts.map (optT nm)))).exec m (byPath nm st) =
+      opts.map fun o => byPath nm (upds st o) := by
+  rw [DStep.exec, toList_listT, List.map_map]
   exact List.map_congr_left fun o _ => assignS_byPath hnm st o
 
 theorem exec_op {m : ℕ} {st : ν → Tree} {x y z : ν} {φ : Tree} :
@@ -71,13 +71,14 @@ theorem exec_op {m : ℕ} {st : ν → Tree} {x y z : ν} {φ : Tree} :
       [byPath nm (Function.update st z (tget (st y).path (tget (st x).path φ)))] := by
   rw [DStep.exec, byPath_nm hnm, byPath_nm hnm, update_byPath hnm]
 
-theorem exec_bits {m : ℕ} {st : ν → Tree} {x y : ν} :
-    (DStep.bits (nm x) (nm y)).exec m (byPath nm st) = if st x = .nil then [byPath nm st] else
-      (allBits m).map fun u => byPath nm (Function.update st y (ofBits u.reverse)) := by
+theorem exec_bits {m : ℕ} {st : ν → Tree} {x y : ν} {t : Tree} :
+    (DStep.bits (nm x) t (nm y)).exec m (byPath nm st) =
+      if st x = t then (allBits m).map fun u => byPath nm (Function.update st y (ofBits u.reverse))
+      else [byPath nm st] := by
   rw [DStep.exec, byPath_nm hnm]
   split_ifs
-  · rfl
   · exact List.map_congr_left fun u _ => update_byPath hnm st y _
+  · rfl
 
 end Names
 
