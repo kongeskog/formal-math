@@ -55,21 +55,37 @@ theorem exists_mid (q : Fin (K + 1) → Q) (ρ : Option S → Fin (K + K) → Ro
       if h : ∃ a : Option S × Fin (K + K), Nm.row a.1 a.2 = x then
         bit (decide (ValidRow (ρ h.choose.1) h.choose.2))
       else s4 x) = s5 at h5
-  have k5 : ∀ y, (∀ s p, y ≠ .row s p) → s5 y = s4 y := fun y hy => by
-    rw [← hs5]; exact dif_neg fun ⟨a, ha⟩ => hy a.1 a.2 ha.symm
-  have w5 : ∀ s p, s5 (.row s p) = bit (decide (ValidRow (ρ s) p)) := fun s p => by
+  have k5 : ∀ y, (∀ s p, y ≠ .row s p) → s5 y = s4 y := by
+    intro y hy
+    rw [← hs5]
+    exact dif_neg fun ⟨a, ha⟩ => hy a.1 a.2 ha.symm
+  have w5 : ∀ s p, s5 (.row s p) = bit (decide (ValidRow (ρ s) p)) := by
+    intro s p
     have h : ∃ a : Option S × Fin (K + K), (Nm.row a.1 a.2 : NmT S M U0 U1 pS) = .row s p :=
       ⟨(s, p), rfl⟩
-    rw [← hs5]; simp only [dif_pos h]
-    obtain ⟨h1, h2⟩ : h.choose.1 = s ∧ h.choose.2 = p := by simpa using h.choose_spec
+    rw [← hs5]
+    simp only [dif_pos h]
+    have hinj : ∀ (s s' : Option S) (p p' : Fin (K + K)),
+        (Nm.row s p : NmT S M U0 U1 pS) = .row s' p' → s = s' ∧ p = p' :=
+      fun s s' p p' h => by simpa using h
+    obtain ⟨h1, h2⟩ := hinj _ _ _ _ h.choose_spec
     rw [h1, h2]
-  have hc : ∀ c, s5 (coord c) = C.dt (tab.inp c (n, o)) := fun c => by
+  have hc : ∀ c, s5 (coord c) = C.dt (tab.inp c (n, o)) := by
+    intro c
     rw [k5 _ fun s p => by cases c <;> simp [coord]]
     rcases c with ⟨a, b⟩ | ν
-    · rw [hs4]; show C.dt (digN hU0 (n a b)) = _
-      congr 1; exact Fin.ext (tab.inpN a b (n, o)).symm
-    · rw [hs4]; show C.dt (digO hU1 (o ν)) = _
-      congr 1; exact Fin.ext (tab.inpO ν (n, o)).symm
+    · rw [hs4]
+      show C.dt (digN hU0 (n a b)) = _
+      congr 1
+      apply Fin.ext
+      rw [tab.inpN]
+      rfl
+    · rw [hs4]
+      show C.dt (digO hU1 (o ν)) = _
+      congr 1
+      apply Fin.ext
+      rw [tab.inpO]
+      rfl
   obtain ⟨s6, h6, w6, k6⟩ := phase6 C tab (m := m) (n, o)
     (by rw [k5 _ fun s p => by simp]; exact z4) hc
   have z6 : s6 .zero = .nil := by rw [k6 _ fun k => by simp, k5 _ fun s p => by simp]; exact z4
@@ -77,11 +93,15 @@ theorem exists_mid (q : Fin (K + 1) → Q) (ρ : Option S → Fin (K + K) → Ro
   generalize hs7 : (fun y : NmT S M U0 U1 pS =>
       if h : ∃ e : Fin E, Nm.num e = y then num (tab.fn (tab.knum h.choose) (n, o)) else s6 y) =
       s7 at h7
-  have k7 : ∀ y, (∀ x, y ≠ .num x) → s7 y = s6 y := fun y hy => by
-    rw [← hs7]; exact dif_neg fun ⟨x, hx⟩ => hy x hx.symm
-  have w7 : ∀ x : Fin E, s7 (.num x) = num (tab.fn (tab.knum x) (n, o)) := fun x => by
+  have k7 : ∀ y, (∀ x, y ≠ .num x) → s7 y = s6 y := by
+    intro y hy
+    rw [← hs7]
+    exact dif_neg fun ⟨x, hx⟩ => hy x hx.symm
+  have w7 : ∀ x : Fin E, s7 (.num x) = num (tab.fn (tab.knum x) (n, o)) := by
+    intro x
     have h : ∃ e : Fin E, (Nm.num e : NmT S M U0 U1 pS) = .num x := ⟨x, rfl⟩
-    rw [← hs7]; simp only [dif_pos h]
+    rw [← hs7]
+    simp only [dif_pos h]
     rw [Nm.num.inj h.choose_spec]
   have old : ∀ y, (∀ s p, y ≠ .row s p) → (∀ k, y ≠ .slp k) → (∀ x, y ≠ .num x) → s7 y = s4 y :=
     fun y h1 h2 h3 => by rw [k7 y h3, k6 y h2, k5 y h1]
@@ -132,34 +152,51 @@ theorem sum_steps18 (hK : 0 < K) [Nonempty Q] [Nonempty (Fin U1)] {d1 : Tree}
   rw [steps18, sum_execAll_append, phase1 C pt qn i e hK fun σ' => _]
   refine Finset.sum_congr rfl fun q _ => if_congr Iff.rfl ?_ rfl
   rw [sum_execAll_append, phase2 C fun σ' => _]
-  refine Finset.sum_congr rfl fun ρ _ => ?_
-  rw [sum_execAll_append, phase3 C hU0 fun σ' => _]
-  refine Finset.sum_congr rfl fun n _ => ?_
-  rw [sum_execAll_append, phase4 C hU1 fun σ' => _]
-  refine Finset.sum_congr rfl fun o _ => ?_
-  rw [sum_execAll_append]
-  have e4 : (fun x : NmT S M U0 U1 pS => if (own4 x).isSome then v4 C hU1 o x else
-      if (own3 x).isSome then v3 C hU0 (fun a => n a.1 a.2) x else
-      if (own2 x).isSome then v2 C (fun a => ρ a.1 a.2) x else S1 pt qn q x) =
-      S4 C pt qn hU0 hU1 q ρ n o := rfl
-  rw [e4, hs7 q ρ n o, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
-  have hm := hm7 q ρ n o
-  have hcc : ∀ c, s7 q ρ n o (.slp (tab.kcond c)) = d1 ↔
-      match c with | none => tab.valid n | some x => P.good n o x := fun c => by
-    rw [hm.slp, hd1]
-    cases c with
-    | none => exact tab.hvalid (n, o)
-    | some x => exact tab.hgood x (n, o)
-  by_cases hcond : ValidRows ρ ∧ tab.valid n ∧ ∀ x, P.good n o x
-  · rw [if_pos hcond, phase8_pos C (fun s p => (hm.row s p).2 (hcond.1 s p))
-      (fun c => (hcc c).2 (by cases c <;> [exact hcond.2.1; exact hcond.2.2 _])),
-      List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
-  · rw [if_neg hcond, phase8_neg]
-    · simp
-    · by_contra hc
-      push Not at hc
-      exact hcond ⟨fun s p => (hm.row s p).1 (hc.1 s p), (hcc none).1 (hc.2 none),
-        fun x => (hcc (some x)).1 (hc.2 (some x))⟩
+  have h4 : ∀ ρ, ((execAll m (steps3 C hU0 ++ (steps4 C hU1 ++
+      ((steps5 C ++ (steps6 C tab ++ steps7 C tab)) ++ steps8 C tab d1)))
+      (byPath C.nm fun x => if (own2 x).isSome then v2 C (fun a => ρ a.1 a.2) x else
+        S1 pt qn q x)).map Φ).sum = ∑ n : NN K U0, ∑ o : M.N → Fin U1,
+          if ValidRows ρ ∧ tab.valid n ∧ ∀ x, P.good n o x then
+            Φ (byPath C.nm (s7 q ρ n o)) else 0 := by
+    intro ρ
+    rw [sum_execAll_append, phase3 C hU0 fun σ' => _]
+    have h5 : ∀ n : NN K U0, ((execAll m (steps4 C hU1 ++
+        ((steps5 C ++ (steps6 C tab ++ steps7 C tab)) ++ steps8 C tab d1))
+        (byPath C.nm fun x => if (own3 x).isSome then v3 C hU0 (fun a => n a.1 a.2) x else
+          if (own2 x).isSome then v2 C (fun a => ρ a.1 a.2) x else S1 pt qn q x)).map Φ).sum =
+        ∑ o : M.N → Fin U1, if ValidRows ρ ∧ tab.valid n ∧ ∀ x, P.good n o x then
+          Φ (byPath C.nm (s7 q ρ n o)) else 0 := by
+      intro n
+      rw [sum_execAll_append, phase4 C hU1 fun σ' => _]
+      refine Finset.sum_congr rfl fun o _ => ?_
+      rw [sum_execAll_append]
+      have e4 : (fun x : NmT S M U0 U1 pS => if (own4 x).isSome then v4 C hU1 o x else
+          if (own3 x).isSome then v3 C hU0 (fun a => n a.1 a.2) x else
+          if (own2 x).isSome then v2 C (fun a => ρ a.1 a.2) x else S1 pt qn q x) =
+          S4 C pt qn hU0 hU1 q ρ n o := rfl
+      rw [e4, hs7 q ρ n o, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
+      have hm := hm7 q ρ n o
+      have hcc : ∀ c, s7 q ρ n o (.slp (tab.kcond c)) = d1 ↔
+          match c with | none => tab.valid n | some x => P.good n o x := by
+        intro c
+        rw [hm.slp, hd1]
+        cases c with
+        | none => exact tab.hvalid (n, o)
+        | some x => exact tab.hgood x (n, o)
+      by_cases hcond : ValidRows ρ ∧ tab.valid n ∧ ∀ x, P.good n o x
+      · rw [if_pos hcond, phase8_pos C (fun s p => (hm.row s p).2 (hcond.1 s p)) (fun c => by
+          cases c with
+          | none => exact (hcc none).2 hcond.2.1
+          | some x => exact (hcc (some x)).2 (hcond.2.2 x)),
+          List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
+      · rw [if_neg hcond, phase8_neg]
+        · simp
+        · by_contra hc
+          push Not at hc
+          refine hcond ⟨fun s p => (hm.row s p).1 (hc.1 s p), (hcc none).1 (hc.2 none),
+            fun x => (hcc (some x)).1 (hc.2 (some x))⟩
+    exact Finset.sum_congr rfl fun n _ => h5 n
+  exact Finset.sum_congr rfl fun ρ _ => h4 ρ
 
 open Classical in
 /-- **All runs.** -/
@@ -183,15 +220,16 @@ theorem sum_allSteps (hK : 0 < K) [Nonempty Q] [Nonempty (Fin U1)] {d1 : Tree}
     (fun st id => ov9 id (b id) st) (s7 q ρ n o), fun q ρ n o b => ?_, fun B _ Φ => ?_⟩
   · obtain ⟨f1, f2⟩ := foldl_ov9 b (univ : Finset (G.Uid (K + K) U0 M.N U1)).toList (s7 q ρ n o)
     have h := hm7 q ρ n o
-    refine ⟨fun κ => (f2 _ fun _ => by simp).trans (h.part κ),
-      fun a => (f2 _ fun _ => by simp).trans (h.q a),
-      fun s p => (f2 _ fun _ => by simp).trans (h.flag s p),
-      fun a b => (f2 _ fun _ => by simp).trans (h.kR a b),
-      fun a b => (f2 _ fun _ => by simp).trans (h.kC a b),
-      fun ν d => (f2 _ fun _ => by simp).trans (h.ch ν d),
-      fun k => (f2 _ fun _ => by simp).trans (h.slp k),
-      fun x => (f2 _ fun _ => by simp).trans (h.num x),
-      fun id v hv => f1 id (Finset.mem_toList.2 (Finset.mem_univ _)) v hv⟩
+    refine ⟨fun κ => ?_, fun a => ?_, fun s p => ?_, fun a b => ?_, fun a b => ?_, fun ν d => ?_,
+      fun k => ?_, fun x => ?_, fun id v hv => f1 id (Finset.mem_toList.2 (Finset.mem_univ _)) v hv⟩
+    · exact (f2 _ fun _ => by simp).trans (h.part κ)
+    · exact (f2 _ fun _ => by simp).trans (h.q a)
+    · exact (f2 _ fun _ => by simp).trans (h.flag s p)
+    · exact (f2 _ fun _ => by simp).trans (h.kR a b)
+    · exact (f2 _ fun _ => by simp).trans (h.kC a b)
+    · exact (f2 _ fun _ => by simp).trans (h.ch ν d)
+    · exact (f2 _ fun _ => by simp).trans (h.slp k)
+    · exact (f2 _ fun _ => by simp).trans (h.num x)
   · rw [allSteps_eq, sum_execAll_append, hs B fun σ' => _]
     refine Finset.sum_congr rfl fun q _ => if_congr Iff.rfl (Finset.sum_congr rfl fun ρ _ => ?_) rfl
     by_cases hv : ValidRows ρ
@@ -209,8 +247,12 @@ theorem sum_allSteps (hK : 0 < K) [Nonempty Q] [Nonempty (Fin U1)] {d1 : Tree}
         refine Finset.sum_congr rfl fun b _ => if_congr (forall_congr' fun id => ?_) rfl rfl
         rw [decide_eq_true_eq]
       · rw [if_neg hvn]
-        refine Finset.sum_eq_zero fun o _ => if_neg fun h => hvn h.2.1
+        refine Finset.sum_eq_zero fun o _ => if_neg ?_
+        rintro ⟨-, h, -⟩
+        exact hvn h
     · rw [if_neg hv]
-      refine Finset.sum_eq_zero fun n _ => Finset.sum_eq_zero fun o _ => if_neg fun h => hv h.1
+      refine Finset.sum_eq_zero fun n _ => Finset.sum_eq_zero fun o _ => if_neg ?_
+      rintro ⟨h, -⟩
+      exact hv h
 
 end Nc.Dl

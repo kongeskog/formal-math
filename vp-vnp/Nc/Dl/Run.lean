@@ -185,8 +185,12 @@ theorem phase3 {st : NmT S M U0 U1 pS → Tree} (Φ : (List Bool → Tree) → B
     (fun f a b hb => ?_) (fun f a x hx => ?_)]
   · rw [← (Equiv.curry (Fin (K + K)) (Fin (K + K)) (Fin (U0 + 1))).sum_comp]; rfl
   · obtain ⟨a1, a2⟩ := a
-    simp only [o3, List.mem_cons, List.not_mem_nil, or_false] at hb
-    rcases hb with rfl | rfl | rfl <;> exact ⟨rfl, rfl⟩
+    simp only [o3, List.mem_cons] at hb
+    rcases hb with rfl | rfl | rfl | hb
+    · exact ⟨rfl, rfl⟩
+    · exact ⟨rfl, rfl⟩
+    · exact ⟨rfl, rfl⟩
+    · simp at hb
   · cases x <;> simp only [own3, reduceCtorEq, Option.some.injEq] at hx
     · subst hx; exact ⟨_, List.mem_cons_self, rfl⟩
     · subst hx; exact ⟨_, List.mem_cons_of_mem _ List.mem_cons_self, rfl⟩

@@ -204,7 +204,8 @@ theorem dstepF_does (n : List Bool) (st : DStep) (W : Tree) : ∃ Q,
         (.cons (DStep.check p t).tree W) (tget p W) (4 + 2 + 30 * p.length + 20) := by
       have := getF_gives (Gives.id (θ := θ) (.cons (DStep.check p t).tree W)).hd.tl.hd
         (Gives.id _).tl
-      simpa only [DStep.tree, hd_cons, tl_cons, path_ofBits, len_ofBits] using this
+      simp only [DStep.tree, hd_cons, tl_cons, path_ofBits, len_ofBits] at this ⊢
+      exact this
     have he := eqF_gives (Gives.id (θ := θ) (.cons (DStep.check p t).tree W)).hd.tl.tl hg
     rw [show (Tree.cons (DStep.check p t).tree W).hd.tl.tl = t from rfl] at he
     by_cases h : tget p W = t
@@ -227,7 +228,8 @@ theorem dstepF_does (n : List Bool) (st : DStep) (W : Tree) : ∃ Q,
         (.cons (DStep.bits p t dst).tree W) (tget p W) (4 + 2 + 30 * p.length + 20) := by
       have := getF_gives (Gives.id (θ := θ) (.cons (DStep.bits p t dst).tree W)).hd.tl.hd
         (Gives.id _).tl
-      simpa only [DStep.tree, hd_cons, tl_cons, path_ofBits, len_ofBits] using this
+      simp only [DStep.tree, hd_cons, tl_cons, path_ofBits, len_ofBits] at this ⊢
+      exact this
     have he := eqF_gives (Gives.id (θ := θ) (.cons (DStep.bits p t dst).tree W)).hd.tl.tl.hd hg
     rw [show (Tree.cons (DStep.bits p t dst).tree W).hd.tl.tl.hd = t from rfl] at he
     by_cases h : tget p W = t
@@ -238,8 +240,8 @@ theorem dstepF_does (n : List Bool) (st : DStep) (W : Tree) : ∃ Q,
           (6 + 2 + 3 + 60 * dst.length + 30) := fun q _ => by
         have := setF_gives (Gives.id (θ := θ) (.cons (.cons (DStep.bits p t dst).tree W)
           q.2)).hd.hd.tl.tl.tl (Gives.id _).tl (Gives.id _).hd.tl
-        simp only [DStep.tree, hd_cons, tl_cons, path_ofBits, len_ofBits] at this
-        exact this.mono (by omega)
+        simp only [DStep.tree, hd_cons, tl_cons, path_ofBits, len_ofBits] at this ⊢
+        exact this
       refine ⟨_, ((Does.ite_true (Gives.id _).hd.hd (by simp [DStep.tree, num])
         (Does.ite_true (Gives.id _).hd.hd.tl (by simp [DStep.tree, num])
         (Does.ite_false (Gives.id _).hd.hd.tl.tl
@@ -268,12 +270,14 @@ theorem dstepF_does (n : List Bool) (st : DStep) (W : Tree) : ∃ Q,
         (.cons (DStep.op p q dst φ).tree W) (tget p W) (4 + 2 + 30 * p.length + 20) := by
       have := getF_gives (Gives.id (θ := θ) (.cons (DStep.op p q dst φ).tree W)).hd.tl.hd
         (Gives.id _).tl
-      simpa only [DStep.tree, hd_cons, tl_cons, path_ofBits, len_ofBits] using this
+      simp only [DStep.tree, hd_cons, tl_cons, path_ofBits, len_ofBits] at this ⊢
+      exact this
     have hq : Gives θ (getF (.hd (.tl (.tl (.hd .id)))) (.tl .id))
         (.cons (DStep.op p q dst φ).tree W) (tget q W) (5 + 2 + 30 * q.length + 20) := by
       have := getF_gives (Gives.id (θ := θ) (.cons (DStep.op p q dst φ).tree W)).hd.tl.tl.hd
         (Gives.id _).tl
-      simpa only [DStep.tree, hd_cons, tl_cons, path_ofBits, len_ofBits] using this
+      simp only [DStep.tree, hd_cons, tl_cons, path_ofBits, len_ofBits] at this ⊢
+      exact this
     have hφ := getTF_gives hq
       (getTF_gives hp (Gives.id (θ := θ) (.cons (DStep.op p q dst φ).tree W)).hd.tl.tl.tl.tl)
     have hs := setF_gives (Gives.id (θ := θ) (.cons (DStep.op p q dst φ).tree W)).hd.tl.tl.tl.hd

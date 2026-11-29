@@ -68,9 +68,15 @@ theorem phase_picks {st : NmT S M U0 U1 pS → Tree} (opts : ι → List α)
     (good := fun _ => True) (fun i st _ => exec_pickS C (opts i) (o i))
     (fun _ _ _ _ _ => trivial) (Finset.nodup_toList _) trivial f0, sum_funs_univ opts hopts]
   refine Finset.sum_congr rfl fun f _ => ?_
-  rw [foldl_upds (own := own) (o := fun i => o i (f i)) (v := v f) (ho f) (hall f)]
-  congr 2; congr 1; funext x
-  cases own x <;> simp
+  have hf := foldl_upds (own := own) (o := fun i => o i (f i)) (v := v f) (ho f) (hall f)
+    (univ : Finset ι).toList st
+  rw [hf]
+  congr 2
+  congr 1
+  funext x
+  cases h : own x with
+  | none => simp
+  | some i => simp
 
 /-- A phase of unrestricted choices over all `α`. -/
 theorem phase_picks_univ [Nonempty α] {st : NmT S M U0 U1 pS → Tree}
