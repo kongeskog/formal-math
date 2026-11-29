@@ -577,7 +577,8 @@ theorem thm_alt_tv_inv {Φ : Mt μ → ℝ} {S₀ : Finset (Fin μ)} {p q : GLM 
   rw [← X_tv_pair_eq p q hij, X_tv_left p q hij (S := {j}) hij'] at e4
   constructor <;> linarith
 
-/-- Swapping `i` and `j` via three transvections preserves `Φ (X p q {i})`. -/
+/-- `Φ` takes the same value at the units `i` and `j` of a frame, by the swap of `i` and `j`
+as a product of three transvections. -/
 theorem thm_alt_swap {Φ : Mt μ → ℝ} {S₀ : Finset (Fin μ)} {p q : GLM (Fin μ)}
     {i j : Fin μ} (hij : i ≠ j) (hi : i ∉ S₀) (hj : j ∉ S₀)
     (hΦ : ∀ p' q' : GLM (Fin μ), X p' q' S₀ = X p q S₀ →
@@ -616,7 +617,7 @@ section
 variable (hx : Extremal K w) (hμ : 3 ≤ μ)
 include hx hμ
 
-/-- `B_a` vanishes on distinct rank-one matrices in any frame `(p, q)`. -/
+/-- `B_a` vanishes on two different units `X p q {i}`, `X p q {j}` of one frame `(p, q)`. -/
 theorem thm_alt_orthogonal (a : Mt μ) (p q : GLM (Fin μ)) {i j : Fin μ} (hij : i ≠ j) :
     BB w a (X p q {i}) (X p q {j}) = 0 := by
   have hcard : ({i, j} : Finset (Fin μ)).card < (univ : Finset (Fin μ)).card := by
@@ -713,7 +714,7 @@ theorem thm_alt_one_value (a : Mt μ) (p q : GLM (Fin μ)) (i : Fin μ) :
   · rw [thm_alt_swap (Φ := nn w a) (S₀ := ∅) hi0 (notMem_empty _) (notMem_empty _)
       fun a' b' _ => hpair a' b' hi0, X_one]
 
-/-- `n_a` on rank-one matrices does not depend on the base point `a`. -/
+/-- `n_a` at the first diagonal unit does not depend on the base point `a`. -/
 theorem thm_alt_base_point (a b : Mt μ) :
     nn w a (dg {⟨0, by omega⟩}) = nn w b (dg {⟨0, by omega⟩}) := by
   have shift : ∀ (c : Mt μ) (p q : GLM (Fin μ)) (i : Fin μ),
