@@ -46,7 +46,7 @@
       }
     ]
   },
-  "updated_at": "2026-11-29T05:20:26.237005089Z",
+  "updated_at": "2026-11-29T05:24:35.113607327Z",
   "baseline": {
     "sha": "0b4130288a66fa4c0451f239ff9f7a3c236acc97",
     "at": "2026-11-24T00:00:46.348761212Z",
@@ -76,7 +76,7 @@
     "rejected": 4,
     "open": 0,
     "contributors": 2,
-    "ideas_open": 2
+    "ideas_open": 1
   },
   "leaderboard": [
     {
@@ -124,7 +124,7 @@
     {
       "number": 246,
       "title": "Idea: Define universal pointer machine as functional step graph and merge modes",
-      "status": "open",
+      "status": "done",
       "author": "kongeskog",
       "claimed_by": null,
       "lease_expires": null,
