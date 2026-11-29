@@ -39,7 +39,8 @@ theorem inv_cons {c : Tree} {a0 b0 : Fm} (h : Fm.ofTree c = .cons a0 b0) :
   rcases c with _ | ⟨o, a⟩ <;> rw [Fm.ofTree] at h <;> [skip; split at h] <;> simp_all
 
 theorem inv_ite {c : Tree} {a0 b0 c0 : Fm} (h : Fm.ofTree c = .ite a0 b0 c0) :
-    ∃ o a, c = .cons o a ∧ o.len = 5 ∧ Fm.ofTree a.hd = a0 ∧ Fm.ofTree a.tl.hd = b0 ∧ Fm.ofTree a.tl.tl = c0 := by
+    ∃ o a, c = .cons o a ∧ o.len = 5 ∧ Fm.ofTree a.hd = a0 ∧ Fm.ofTree a.tl.hd = b0 ∧
+      Fm.ofTree a.tl.tl = c0 := by
   rcases c with _ | ⟨o, a⟩ <;> rw [Fm.ofTree] at h <;> [skip; split at h] <;> simp_all
 
 theorem inv_run {c : Tree} {a0 b0 : Fm} (h : Fm.ofTree c = .run a0 b0) :
@@ -65,7 +66,8 @@ def tot (m : Run A → A) (l : List (Run A)) : A := (l.map fun r => r.th * m r).
 
 theorem tot_nil (m : Run A → A) : tot m [] = 0 := rfl
 
-theorem tot_append (m : Run A → A) (l l' : List (Run A)) : tot m (l ++ l') = tot m l + tot m l' := by simp [tot]
+theorem tot_append (m : Run A → A) (l l' : List (Run A)) :
+    tot m (l ++ l') = tot m l + tot m l' := by simp [tot]
 
 theorem tot_flatMap (m : Run A → A) {ι : Type*} (l : List ι) (f : ι → List (Run A)) :
     tot m (l.flatMap f) = (l.map fun i => tot m (f i)).sum := by
@@ -74,7 +76,8 @@ theorem tot_flatMap (m : Run A → A) {ι : Type*} (l : List ι) (f : ι → Lis
   | cons i l ih => rw [List.flatMap_cons, tot_append, ih, List.map_cons, List.sum_cons]
 
 /-- One run after the other. -/
-theorem tot_seq (m : Run A → A) (la : List (Run A)) (L : Run A → List (Run A)) (o : Run A → Run A → Tree) :
+theorem tot_seq (m : Run A → A) (la : List (Run A)) (L : Run A → List (Run A))
+    (o : Run A → Run A → Tree) :
     tot m (la.flatMap fun r => (L r).map fun s => (r.seq s).tick (o r s)) =
       tot (fun r => tot (fun s => m ((r.seq s).tick (o r s))) (L r)) la := by
   rw [tot_flatMap]
@@ -101,7 +104,7 @@ theorem Cc_det {o : Tree} {b B : ℤ} (h : Cc supp * ((Run.det 1 o : Run A).cost
   rw [← mul_one (Cc supp)]
   exact h
 
-/-- The machine is about to evaluate the formula F at the tree x. -/
+/-- The machine is about to evaluate the formula `F` at the tree `x`. -/
 structure ES (σ : St supp) (F : Fm) (x : Tree) : Prop where
   ok : OKs σ
   mode : σ.mode = .E
@@ -112,74 +115,55 @@ variable (θ supp) in
 /-- The machine evaluates the formula correctly. -/
 def EvOK (F : Fm) (x : Tree) (l : List (Run A)) : Prop :=
   ∀ σ : St supp, ES σ F x → ∀ (m : Run A → A) (Bd : Run A → ℤ) (B : ℤ),
-    (∀ r ∈ l, KS θ supp .R σ.heap (σ.regs 3) σ.inp r.out (m r) (Bd r)
-        ∧ Cc supp * r.cost + Bd r ≤ B) →
+    (∀ r ∈ l, KS θ supp .R σ.heap (σ.regs 3) σ.inp r.out (m r) (Bd r) ∧
+      Cc supp * r.cost + Bd r ≤ B) →
     Mach.SumTo (UM θ supp) σ (tot m l) B
 
-/-- A step from an opcode. -/
-theorem dstep {σ : St supp} (hσ : OKs σ) {c : Fin 11} (hm : σ.mode = .D c) (h1 : σ.regs 1 = 0) (r : Ra)
-    (hr : nextR supp (.D c) .N = some (.inl r)) (hc : c ≠ 7) (hs : (ruleA r : RD A (Nm supp)).src = .D c)
-    (hk : (ruleA r : RD A (Nm supp)).lk = .N) {S : A} {B : ℤ}
-    (h : Mach.SumTo (UM θ supp) (nx θ σ (.inl r) 0 0 0) S (B - 1)) : Mach.SumTo (UM θ supp) σ S B := by
-  have h2 := sumTo_ruleA hσ hm (heap_laM hm h1 rfl hσ.nil) r hr (by simp) (by simp [hc]) hs hk h
-  exact h2.mono (by omega)
-
 theorem EvOK.quote (c0 x : Tree) : EvOK θ supp (.quote c0) x [.det 1 c0] := by
-  intro σ hσ m Bd B h
-  obtain ⟨ok, hm, ⟨c, hc, hF⟩, hx⟩ := hσ
+  intro σ ⟨ok, hm, ⟨c, hc, hF⟩, hx⟩ m Bd B h
   obtain ⟨hk, hB⟩ := h (.det 1 c0) (by simp)
   have ht : tot m [.det 1 c0] = m (.det 1 c0) := by simp [tot, Run.det]
   rw [ht]
-  have hC := Cc_ge (supp := supp)
-  have hB' := Cc_det hB
+  have hC := Cc_ge (supp := supp); have hB' := Cc_det hB
   rcases inv_quote hF with ⟨rfl, rfl⟩ | ⟨o, rfl, hl⟩
   · have h0 : σ.regs 1 = 0 := hc
-    have h2 := hk (nx θ σ (.inl .en) 0 0 0) 0 (ok.nx _ _ _ _) rfl h0 rfl (heap_nx σ _ _ _ _)
-      inpA rfl
-    exact (sumTo_ruleA ok hm (heap_laM hm h0 rfl ok.nil) .en rfl (by simp) (by simp) rfl rfl
-      h2).mono (by linarith)
+    refine step1 ok hm h0 ok.nil rfl rfl rfl rfl ?_
+    exact (hk (nx σ (mkSD .R 1 3 0 0) 0 0 0) 0 (ok.nx _ _ _ _) rfl h0 rfl
+      (heap_nx σ _ _ _ _) rfl rfl).mono (by linarith)
   · refine toOp (c := 0) ok hm hc hl fun σ1 ok1 hm1 h11 h12 h13 h14 hh1 hi1 => ?_
-    refine dstep ok1 hm1 h11 .d0 rfl (by decide) rfl rfl ?_
-    refine (hk (nx θ σ1 (.inl .d0) 0 0 0) (σ1.regs 2) (ok1.nx _ _ _ _) rfl rfl h14
-      (fun _ h => heap_nx σ1 _ _ _ _ (hh1 h)) ((inpA).trans hi1)
-      (h12.mono (heap_nx σ1 _ _ _ _))).mono (by linarith)
+    refine step1 ok1 hm1 h11 ok1.nil rfl rfl rfl rfl ?_
+    exact (hk (nx σ1 (mkSD .R 2 4 0 0) 0 0 0) (σ1.regs 2) (ok1.nx _ _ _ _) rfl rfl h14
+      (fun _ h => heap_nx σ1 _ _ _ _ (hh1 h)) hi1 (h12.mono (heap_nx σ1 _ _ _ _))).mono
+      (by linarith)
 
 theorem EvOK.id (x : Tree) : EvOK θ supp .id x [.det 1 x] := by
-  intro σ hσ m Bd B h
-  obtain ⟨ok, hm, ⟨c, hc, hF⟩, hx⟩ := hσ
+  intro σ ⟨ok, hm, ⟨c, hc, hF⟩, hx⟩ m Bd B h
   obtain ⟨hk, hB⟩ := h (.det 1 x) (by simp)
   have ht : tot m [.det 1 x] = m (.det 1 x) := by simp [tot, Run.det]
   rw [ht]
-  have hC := Cc_ge (supp := supp)
-  have hB' := Cc_det hB
+  have hC := Cc_ge (supp := supp); have hB' := Cc_det hB
   obtain ⟨o, a, rfl, hl⟩ := inv_id hF
   refine toOp (c := 1) ok hm hc hl fun σ1 ok1 hm1 h11 h12 h13 h14 hh1 hi1 => ?_
-  refine dstep ok1 hm1 h11 .d1 rfl (by decide) rfl rfl ?_
-  refine (hk (nx θ σ1 (.inl .d1) 0 0 0) (σ1.regs 3) (ok1.nx _ _ _ _) rfl rfl h14
-    (fun _ h => heap_nx σ1 _ _ _ _ (hh1 h)) ((inpA).trans hi1) ?_).mono (by linarith)
-  rw [h13]
-  exact hx.mono fun _ h => heap_nx σ1 _ _ _ _ (hh1 h)
+  refine step1 ok1 hm1 h11 ok1.nil rfl rfl rfl rfl ?_
+  refine (hk (nx σ1 (mkSD .R 3 4 0 0) 0 0 0) (σ1.regs 3) (ok1.nx _ _ _ _) rfl rfl h14
+    (fun _ h => heap_nx σ1 _ _ _ _ (hh1 h)) hi1 ?_).mono (by linarith)
+  rw [h13]; exact hx.mono fun _ h => heap_nx σ1 _ _ _ _ (hh1 h)
 
 /-- The machine fails on `fail`. A formula is `fail` when its opcode is 8, or 10, which no formula
-uses any more and which reads as `fail`, or larger than 10. The machine has a step for each of the
-opcodes up to 10, and stops at both 8 and 10, but through different rules of its table, so the two
-cases are proved apart; larger opcodes are not read as opcodes at all (`dstuck`). -/
+uses any more and which reads as `fail`, or larger than 10. The machine reads the opcodes up to 10
+and stops at both 8 and 10, for which its table has no step; larger numbers are not read as opcodes
+at all (`dstuck`). -/
 theorem EvOK.fail (x : Tree) : EvOK θ supp .fail x [] := by
-  intro σ hσ m Bd B h
-  obtain ⟨ok, hm, ⟨c, hc, hF⟩, hx⟩ := hσ
+  intro σ ⟨ok, hm, ⟨c, hc, hF⟩, hx⟩ m Bd B h
   rw [tot_nil]
   obtain ⟨o, a, rfl, hl | hl | hl⟩ := inv_fail hF
-  · refine toOp (c := 8) ok hm hc hl fun σ1 ok1 hm1 h11 h12 h13 h14 hh1 hi1 => ?_
-    exact sumTo_stuck ok1 hm1 (heap_laM hm1 h11 rfl ok1.nil) rfl (by simp) (by simp) (by simp) _
-  · refine toOp (c := 10) ok hm hc hl fun σ1 ok1 hm1 h11 h12 h13 h14 hh1 hi1 => ?_
-    exact sumTo_stuck ok1 hm1 (heap_laM hm1 h11 rfl ok1.nil) rfl (by simp) (by
-        rintro ⟨h, -⟩
-        injection h with h
-        exact absurd h (by decide)) (by simp) _
+  · refine toOp (c := 8) ok hm hc hl fun σ1 ok1 hm1 h11 _ _ _ _ _ => ?_
+    exact sumTo_stuck ok1 hm1 h11 ok1.nil rfl rfl (by simp) _
+  · refine toOp (c := 10) ok hm hc hl fun σ1 ok1 hm1 h11 _ _ _ _ _ => ?_
+    exact sumTo_stuck ok1 hm1 h11 ok1.nil rfl rfl (by simp) _
   · obtain ⟨p, q, s, hrec, hp, -⟩ := hc
-    have h2 := dstuck (θ := θ) (B := B - 1) o 0 (by omega) (nx θ σ (.inl .ec) p q s) p
-      (ok.nx _ _ _ _) rfl rfl (hp.mono (heap_nx σ _ _ _ _)) (by omega)
-    exact (sumTo_ruleA ok hm (heap_laM hm rfl rfl hrec) .ec rfl (by simp) (by simp) rfl rfl
-      h2).mono (by omega)
+    refine step1 ok hm rfl hrec rfl rfl rfl rfl ?_
+    exact dstuck (θ := θ) (B := B - 1) o 0 (by omega) _ p (ok.nx _ _ _ _) rfl rfl
+      (hp.mono (heap_nx σ _ _ _ _)) (by omega)
 
 end Nc.Uni
