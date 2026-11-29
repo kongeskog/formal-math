@@ -23,8 +23,8 @@ open Finset Nc Nc.G Nc.Dl Nc.Tow Nc.Vp Unc
 open Nc.Tower (U x NN ee)
 open NS1 (lg)
 
-variable {A : Type} [CommRing A] {Γ S Q : Type} [Fintype Γ] [DecidableEq Γ] [Fintype S]
-  [DecidableEq S] [Fintype Q] [DecidableEq Q]
+variable {A : Type} [CommRing A] {Γ S Q : Type} [Fintype Γ] [DecidableEq Γ] [Fintype S] [DecidableEq S] [Fintype Q]
+  [DecidableEq Q]
 
 section Identity
 
@@ -82,12 +82,12 @@ theorem prop_pieces_identity (hH : THypR FL) (hub : 1 ≤ ub) {cap : ℕ}
 end Identity
 
 open Classical in
-/-- The pieces of Proposition prop:pieces for the scale v, K blocks of T steps and the parameter k,
-with the exponent C and the list kinds of roles that may occur in moves. Symbols are written in
-the given code cb, with c bits for a symbol. An input word is cut into K consecutive parts of
-ℓ ≤ T symbols; ρ gives, for every node and side of a tape, the first and the last node that take
-the symbols of the node, n gives the numbers of units, o the outcomes, and grp says in which piece
-a node is. At the beginning a node holds at most load units. -/
+/-- The pieces of Proposition prop:pieces for the scale `v`, `K` blocks of `T` steps, the parameter
+`k`, and a given code `cb` of symbols (`c` bits each), with exponent `C` and the list `kinds` of
+roles that may occur in moves. An input word is cut into `K` consecutive parts of `ℓ ≤ T` symbols;
+`ρ` gives, for every node and side of a tape, the first and the last node that take the symbols of
+the node, `n` gives the numbers of units, `o` the outcomes, and `grp` says in which piece a node is.
+At the beginning a node holds at most `load` units. -/
 structure PieceCut (kinds : List (Σ L : G.Law A, L.Ro)) (mu : Nc.Letter S Unit Γ → Matrix Q Q A)
     {c : ℕ} (cb : Option Γ → Fin c → Bool) (v K T k C : ℕ) where
   /-- bits of a unit -/
@@ -125,29 +125,28 @@ structure PieceCut (kinds : List (Σ L : G.Law A, L.Ro)) (mu : Nc.Letter S Unit 
   /-- the program that computes units, moves, good outcomes and pieces from n and o -/
   tab : SlpTab plan grp D steps
   /-- it checks that no node has more than load units -/
-  tab_valid : ∀ n, tab.valid n ↔ ∀ p, ∑ d, ((n p d).val + (n d p).val) ≤ load
+  tab_valid : ∀ n, tab.valid n ↔ ∀ p, ∑ b, ((n p b).val + (n b p).val) ≤ load
   /-- its numbers have room for the units, the outcomes and the pieces -/
   digits : U0 < D ∧ U1 ≤ D ∧ num ≤ D ∧ 1 < D
   /-- every role at a move is from the fixed list, so its numbers of channels and slots are bounded -/
   kinds_mem : ∀ r : sys.R, ⟨sys.kind r.1, r.2⟩ ∈ kinds
   outcomes_le : Fintype.card sys.N ≤ v ^ C
   num_le : num ≤ k * lg v ^ C
-  blocks_le : ∀ n o, (∀ p, ∑ d, ((n p d).val + (n d p).val) ≤ load) → (∀ x, plan.good n o x) → ∀ g,
+  blocks_le : ∀ n o, (∀ p, ∑ b, ((n p b).val + (n b p).val) ≤ load) → (∀ x, plan.good n o x) → ∀ g,
     (univ.filter fun p : Fin (K + K) => grp n o (Fin.castAdd A' p) = g).card * k ≤ C * K
-  cut_le : ∀ n o, (∀ p, ∑ d, ((n p d).val + (n d p).val) ≤ load) → (∀ x, plan.good n o x) → ∀ g,
-    ((plan.cur n o E).filter (Nc.Plus.OneIn (hold0 sys.np) (hold1 sys.np) (grp n o) g)).card *
-        ub * v ^ 300 ≤ K * T * lg v ^ C
-  all_le : ∀ n o, (∀ p, ∑ d, ((n p d).val + (n d p).val) ≤ load) → (∀ x, plan.good n o x) → ∀ g,
+  cut_le : ∀ n o, (∀ p, ∑ b, ((n p b).val + (n b p).val) ≤ load) → (∀ x, plan.good n o x) → ∀ g,
+    ((plan.cur n o E).filter (Nc.Plus.OneIn (hold0 sys.np) (hold1 sys.np) (grp n o) g)).card * ub * v ^ 300 ≤
+      K * T * lg v ^ C
+  all_le : ∀ n o, (∀ p, ∑ b, ((n p b).val + (n b p).val) ≤ load) → (∀ x, plan.good n o x) → ∀ g,
     (evG grp n o g + pdG plan grp n o g) * ub * k ≤ K * T * lg v ^ C
   steps_le : D ≤ v ^ C ∧ steps ≤ v ^ C ∧ K + K + A' ≤ v ^ C ∧ E ≤ v ^ C ∧ U0 ≤ v ^ C ∧ U1 ≤ v ^ C
   value : ∀ (i e : Q) (u : Unit → List Γ) (ℓ : ℕ), ℓ ≤ T → (u ()).length ≤ K * ℓ →
     Nc.runVal mu i e (K * T) u = ∑ q : Fin (K + 1) → Q, if q 0 = i ∧ q (Fin.last K) = e then
       ∑ ρ : Option S → Fin (K + K) → Nc.Cut.RowData (K + K), if Nc.Cut.ValidRows ρ then
-        ∑ n : Dl.NN K U0, if ∀ p, ∑ d, ((n p d).val + (n d p).val) ≤ load then
+        ∑ n : Dl.NN K U0, if ∀ p, ∑ b, ((n p b).val + (n b p).val) ≤ load then
           ∑ o : sys.N → Fin U1, if ∀ x, plan.good n o x then
-            ∑ bb ∈ Nc.Common (none : Nc.UW ub)
-                (Nc.cutUnits (hold0 sys.np) (hold1 sys.np) (grp n o) (plan.cur n o E)),
-              ∏ g, grpVal mu T cb plan q (Nc.Cut.parts ℓ (u ())) ρ n o (grp n o) g bb
+            ∑ b ∈ Nc.Common (none : Nc.UW ub) (Nc.cutUnits (hold0 sys.np) (hold1 sys.np) (grp n o) (plan.cur n o E)),
+              ∏ g, grpVal mu T cb plan q (Nc.Cut.parts ℓ (u ())) ρ n o (grp n o) g b
           else 0
         else 0
       else 0
@@ -286,8 +285,8 @@ theorem piece_cut {cCop Dbd w : ℕ}
   generalize treeUp R FL Pl n o x +
     ∑ q ∈ univ.filter (fun q => q ≠ Pl.pt none ∧ treePar R FL Pl n o q = x),
       treeUp R FL Pl n o q = U at hc hu
-  refine le_trans (Nat.mul_le_mul_right w ((card_le_card
-    (t := (Plan.seenAt n o (Fintype.card (Mv R ch FL))).filter
+  refine le_trans (Nat.mul_le_mul_right w ((card_le_card (t :=
+    (Plan.seenAt n o (Fintype.card (Mv R ch FL))).filter
       (Holds (hold0 (sys R FL Pl).np) (hold1 (sys R FL Pl).np) x) ∪ deadU N o) ?_).trans
     (card_union_le _ _))) ?_
   · intro id hid
@@ -416,8 +415,7 @@ theorem piece_all {cCop Dbd w : ℕ}
 
 end Build
 
-theorem ind_ite {X : Type} {P : X → Prop} {x : X} {i : Decidable (P x)} :
-    ind P x = @ite ℕ (P x) i 1 0 := by
+theorem ind_ite {X : Type} {P : X → Prop} {x : X} {i : Decidable (P x)} : ind P x = @ite ℕ (P x) i 1 0 := by
   by_cases hp : P x
   · rw [ind_true hp, if_pos hp]
   · rw [ind_false hp, if_neg hp]
@@ -629,8 +627,7 @@ theorem pieces_numbers {c σ v e M a' T : ℕ} (hc : 1 ≤ c) (hσ : 1 ≤ σ)
     refine le_trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hM 2)) ?_
     rw [← pow_mul]
     exact hmul _ (by omega)
-  have hMub : M * ub ≤ T :=
-    (Nat.mul_le_mul_right _ (Nat.le_self_pow (by norm_num) M)).trans hM2
+  have hMub : M * ub ≤ T := (Nat.mul_le_mul_right _ (Nat.le_self_pow (by norm_num) M)).trans hM2
   have h2T : (T + M * σ) * c ≤ 2 * T * c := Nat.mul_le_mul_right _ (by omega)
   refine ⟨hub0, (Nat.le_mul_of_pos_right _ hp).trans hubT, ?_, hM2, ?_, ?_⟩
   · have h1 := Nat.div_mul_le_self ((T + M * σ) * c) ub
@@ -649,133 +646,125 @@ theorem pieces_numbers {c σ v e M a' T : ℕ} (hc : 1 ≤ c) (hσ : 1 ≤ σ)
     grw [h1, h2]
     linarith only [Nat.mul_le_mul_right (v ^ a') (show 8 * c + 2 ≤ v by omega)]
   · have h1 : (T + σ) * c / ub ≤ (T + M * σ) * c / ub :=
-      Nat.div_le_div_right (Nat.mul_le_mul_right _
-        (Nat.add_le_add_left (Nat.le_mul_of_pos_left _ hM1) _))
+      Nat.div_le_div_right (Nat.mul_le_mul_right _ (Nat.add_le_add_left (Nat.le_mul_of_pos_left _ hM1) _))
     omega
 
-section Sizes
-
-variable {h b J m Uu K N U1 : ℕ} {T : Tower h b J}
-  {R : Routes T m Uu} {ch : Fin (K + K) ↪ T.X 0} {FL : FlagLaws A T}
-  {Pl : Place T ch (extra T (K + K))}
-
-/-- The sizes of the tower in powers of `v`. Take a tower with the constant `ct` over
-`K + K ≤ v ^ (e + 1)` given nodes, with at most `ct * (K + K)` chambers at stage 0 and routes of
-length `m ≤ ct * (J + 1) ^ 7`, at most `N ≤ v ^ (a' + 1)` units at a node at the beginning, and
-outcomes below `U1`, the bound for the units of one move times `ct + ct`, plus one. If
-`ct + 25 ≤ v` and `7 * e + 13 ≤ a'`, then the dead units of any outcomes are at most
-`v ^ (42 * e + 91)`, `U1 ≤ v ^ (8 * (a' + 2))`, and `Y = v ^ (9 * (8 * (a' + 2)) + 2)` bounds
-all that the program of the tower plan asks for (`Bnd` and `Bnd2`: nodes, moves, targets,
-channels, slots, names of units, loads) and the quantity `(ct + 4) * (h * kbar …) + 1` that
-bounds the loads of a tree. -/
-theorem tower_sizes {laws : List (Law A)} {ct q v e a' : ℕ} (hct : TCst FL laws ct q)
-    (hX1 : K + K ≤ Fintype.card (T.X 0)) (hX2 : Fintype.card (T.X 0) ≤ ct * (K + K))
-    (hm1 : 1 ≤ m) (hm2 : m ≤ ct * (J + 1) ^ 7) (hUu : Uu ≤ 2 * Fintype.card (T.X 0) * m)
-    (hv : ct + 25 ≤ v) (hK : K + K ≤ v ^ (e + 1)) (ha : 7 * e + 13 ≤ a')
-    (hN : N ≤ v ^ (a' + 1))
-    (hU1 : U1 = capB ct m (Fintype.card (T.X 0)) N N * (ct + ct) + 1) :
-    (∀ o, (deadU (R := R) (FL := FL) (Pl := Pl) (U1 := U1) N o).card ≤ v ^ (42 * e + 91)) ∧
-      U1 ≤ v ^ (8 * (a' + 2)) ∧ Bnd R ch FL N U1 (v ^ (9 * (8 * (a' + 2)) + 2)) ∧
-      Bnd2 R FL Pl N U1 (v ^ (9 * (8 * (a' + 2)) + 2)) ∧
-      (ct + 4) * (h * kbar FL Uu (K + K) N) + 1 ≤ v ^ (9 * (8 * (a' + 2)) + 2) := by
-  classical
+/-- Size bookkeeping for the tower over `K + K` nodes when `m`, `load`, and `ct` lie below the
+stated powers of `v`: depth bound, dead-unit bound `v ^ (42 * e + 91)`, outcome bound
+`U1 ≤ v ^ bV`, the program cardinality bounds `Bnd` and `Bnd2` at `Y = v ^ bY`, the load bound
+`Yh ≤ Y`, and `|sys.N| ≤ Y`. -/
+theorem pieces_tower_bounds {h J m Uu K load U1 ct v e a' bV bY : ℕ} {T : Tower h (2 ^ ee h) J}
+    (R : Routes T m Uu) {ch : Fin (K + K) ↪ T.X 0} (FL : FlagLaws A T)
+    (Pl : Place T ch (extra T (K + K))) {laws : List (G.Law A)} (hct : TCst FL laws ct (ee h))
+    (hv : ct + 25 ≤ v) (he : 1 ≤ e) (ha' : 42 * e + 391 ≤ a') (hbV : bV = 8 * (a' + 2))
+    (hbY : bY = 9 * bV + 2) (hMv : K + K ≤ v ^ (e + 1)) (hX1 : K + K ≤ Fintype.card (T.X 0))
+    (hX2 : Fintype.card (T.X 0) ≤ ct * (K + K)) (hm1 : 1 ≤ m) (hm2 : m ≤ ct * (J + 1) ^ 7)
+    (hUu : Uu ≤ 2 * Fintype.card (T.X 0) * m) (hload : load ≤ v ^ (a' + 1))
+    (hU1 : U1 = capB ct m (Fintype.card (T.X 0)) load load * (ct + ct) + 1) :
+    J + 1 ≤ (2 * ct + 1) * lg (K + K) ∧
+      (∀ o, (deadU (R := R) (FL := FL) (Pl := Pl) (U1 := U1) load o).card ≤ v ^ (42 * e + 91)) ∧
+      U1 ≤ v ^ bV ∧
+      Bnd R ch FL load U1 (v ^ bY) ∧
+      Bnd2 R FL Pl load U1 (v ^ bY) ∧
+      (ct + 4) * (h * kbar FL Uu (K + K) load) + 1 ≤ v ^ bY ∧
+      Fintype.card (sys R FL Pl).N ≤ v ^ bY := by
   have hv1 : 1 ≤ v := by omega
   have vp : ∀ {x y}, x ≤ y → v ^ x ≤ v ^ y := fun h => Nat.pow_le_pow_right hv1 h
   have hJX := two_pow_le (T := T) (le_trans (by norm_num) hct.three) hct.bot_pos
+  have hdep : J + 1 ≤ (2 * ct + 1) * lg (K + K) :=
+    depth_le hJX (hX2.trans (Nat.mul_le_mul_left _ (by omega)))
   have hJ1 : J + 1 ≤ Fintype.card (T.X 0) :=
     Nat.succ_le_of_lt ((Nat.lt_two_pow_self (n := J)).trans_le hJX)
   have hX0v : Fintype.card (T.X 0) ≤ v ^ (e + 2) := by
     calc Fintype.card (T.X 0) ≤ ct * (K + K) := hX2
-      _ ≤ v * v ^ (e + 1) := Nat.mul_le_mul (by omega) hK
+      _ ≤ v * v ^ (e + 1) := Nat.mul_le_mul (by omega) hMv
       _ = v ^ (e + 2) := by rw [← pow_succ']
   have hmv : m ≤ v ^ (7 * e + 15) := by
     calc m ≤ ct * (J + 1) ^ 7 := hm2
       _ ≤ v * (v ^ (e + 2)) ^ 7 :=
           Nat.mul_le_mul (by omega) (Nat.pow_le_pow_left (hJ1.trans hX0v) 7)
       _ = v ^ (7 * e + 15) := by rw [← pow_mul, ← pow_succ']; congr 1; omega
-  have hdead_le : ∀ o, (deadU (R := R) (FL := FL) (Pl := Pl) (U1 := U1) N o).card ≤
+  have hdead_le : ∀ o, (deadU (R := R) (FL := FL) (Pl := Pl) (U1 := U1) load o).card ≤
       v ^ (42 * e + 91) := by
     intro o
     have hW1 : 1 ≤ v ^ (7 * e + 15) := Nat.pow_pos hv1
     have hctW : ct ≤ v ^ (7 * e + 15) := (by omega : ct ≤ v).trans (Nat.le_self_pow (by omega) v)
     obtain ⟨n1', -⟩ := cards_le (R := R) (ch := ch) (FL := FL) (Pl := Pl) (U0 := 0) (U1 := 0)
       hW1 (hct.h_le.trans hctW) hmv ((Nat.le_succ J).trans ((hJ1.trans hX0v).trans (vp (by omega))))
-      (hK.trans (vp (by omega))) (hX0v.trans (vp (by omega)))
+      (hMv.trans (vp (by omega))) (hX0v.trans (vp (by omega)))
       (hct.di_le.trans hctW) (hct.b_le.trans hctW) (fun d => (hct.sl_le d).trans hctW)
       (Nat.zero_le _) (Nat.zero_le _)
     refine (card_image_le.trans (le_of_eq card_univ)).trans (n1'.trans ?_)
     calc 17 * (v ^ (7 * e + 15)) ^ 6 ≤ v * (v ^ (7 * e + 15)) ^ 6 :=
           Nat.mul_le_mul_right _ (by omega)
       _ = v ^ (42 * e + 91) := by rw [← pow_mul, ← pow_succ']; congr 1; omega
-  -- everything is at most `V0`; `kapB` and `U1` are powers of it
   set V0 := v ^ (a' + 2) with hV0
   have hV0_1 : 1 ≤ V0 := Nat.pow_pos hv1
   have hctV0 : ct ≤ V0 := (by omega : ct ≤ v).trans (Nat.le_self_pow (by omega) v)
   have hmV0 : m ≤ V0 := hmv.trans (vp (by omega))
   have hX0V0 : Fintype.card (T.X 0) ≤ V0 := hX0v.trans (vp (by omega))
-  have hNV0 : N ≤ V0 := hN.trans (vp (by omega))
-  have hkapV : kapB ct m (Fintype.card (T.X 0)) N ≤ 3 * V0 ^ 5 := by
+  have hloadV0 : load ≤ V0 := hload.trans (vp (by omega))
+  have hkapV : kapB ct m (Fintype.card (T.X 0)) load ≤ 3 * V0 ^ 5 := by
     unfold kapB
-    have h1 : N + 2 * Fintype.card (T.X 0) ^ 2 ≤ 3 * V0 ^ 2 := by
-      have h2 : N ≤ V0 ^ 2 := hNV0.trans (Nat.le_self_pow (by norm_num) V0)
+    have h1 : load + 2 * Fintype.card (T.X 0) ^ 2 ≤ 3 * V0 ^ 2 := by
+      have h2 : load ≤ V0 ^ 2 := hloadV0.trans (Nat.le_self_pow (by norm_num) V0)
       have h3 : Fintype.card (T.X 0) ^ 2 ≤ V0 ^ 2 := Nat.pow_le_pow_left hX0V0 2
       omega
-    calc ct * (m * Fintype.card (T.X 0) * (N + 2 * Fintype.card (T.X 0) ^ 2)) ≤
+    calc ct * (m * Fintype.card (T.X 0) * (load + 2 * Fintype.card (T.X 0) ^ 2)) ≤
           V0 * (V0 * V0 * (3 * V0 ^ 2)) := by gcongr
       _ = 3 * V0 ^ 5 := by ring
-  set V := v ^ (8 * (a' + 2)) with hV
-  have hU1V : U1 ≤ V := by
-    have hcapV : capB ct m (Fintype.card (T.X 0)) N N ≤ 12 * V0 ^ 6 := by
+  have hU1V : U1 ≤ v ^ bV := by
+    have hcapV : capB ct m (Fintype.card (T.X 0)) load load ≤ 12 * V0 ^ 6 := by
       unfold capB
-      have h1 : N + 2 ≤ 3 * V0 ^ 6 := by
-        have h2 : N ≤ V0 ^ 6 := hNV0.trans (Nat.le_self_pow (by norm_num) V0)
+      have h1 : load + 2 ≤ 3 * V0 ^ 6 := by
+        have h2 : load ≤ V0 ^ 6 := hloadV0.trans (Nat.le_self_pow (by norm_num) V0)
         have h3 : 1 ≤ V0 ^ 6 := Nat.pow_pos hV0_1
         omega
-      calc N + 2 + 3 * ct * kapB ct m (Fintype.card (T.X 0)) N ≤
+      calc load + 2 + 3 * ct * kapB ct m (Fintype.card (T.X 0)) load ≤
             3 * V0 ^ 6 + 3 * V0 * (3 * V0 ^ 5) := by gcongr
         _ = 12 * V0 ^ 6 := by ring
-    rw [hU1, hV, Nat.mul_comm 8, pow_mul, ← hV0]
+    rw [hU1, hbV, Nat.mul_comm 8, pow_mul, ← hV0]
     have h1 : 1 ≤ V0 ^ 7 := Nat.pow_pos hV0_1
     have h2 : 25 ≤ V0 := (by omega : 25 ≤ v).trans (Nat.le_self_pow (by omega) v)
-    calc capB ct m (Fintype.card (T.X 0)) N N * (ct + ct) + 1 ≤
+    calc capB ct m (Fintype.card (T.X 0)) load load * (ct + ct) + 1 ≤
           12 * V0 ^ 6 * (V0 + V0) + V0 ^ 7 := by gcongr
       _ = 25 * V0 ^ 7 := by ring
       _ ≤ V0 * V0 ^ 7 := Nat.mul_le_mul_right _ h2
       _ = V0 ^ 8 := by rw [← pow_succ']
-  -- the cardinalities are at most `20 * V ^ 9`, which is at most `Y`
-  set Y := v ^ (9 * (8 * (a' + 2)) + 2) with hY
+  set V := v ^ bV with hV
+  set Y := v ^ bY with hY
   have hV_ge : V0 ≤ V := vp (by omega)
   have h20V : 20 * V ^ 9 ≤ Y := by
-    rw [hY, hV, ← pow_mul]
-    calc 20 * v ^ (8 * (a' + 2) * 9) ≤ v ^ 2 * v ^ (9 * (8 * (a' + 2))) := by
-          rw [Nat.mul_comm (8 * (a' + 2)) 9]
+    rw [hY, hV, hbY, ← pow_mul]
+    calc 20 * v ^ (bV * 9) ≤ v ^ 2 * v ^ (9 * bV) := by
+          rw [Nat.mul_comm bV 9]
           exact Nat.mul_le_mul_right _ (by nlinarith)
-      _ = v ^ (9 * (8 * (a' + 2)) + 2) := by rw [← pow_add, Nat.add_comm]
+      _ = v ^ (9 * bV + 2) := by rw [← pow_add, Nat.add_comm]
   have hV1 : 1 ≤ V := hV0_1.trans hV_ge
   have hV9_1 : 1 ≤ V ^ 9 := Nat.pow_pos hV1
   have hV_le9 : V ≤ V ^ 9 := Nat.le_self_pow (by norm_num) V
   have hctV : ct ≤ V := hctV0.trans hV_ge
-  have hKV : K + K ≤ V := hK.trans (vp (by omega))
   obtain ⟨n1, n2, n3, n4, n5, n6⟩ := cards_le (R := R) (ch := ch) (FL := FL) (Pl := Pl)
-    (U0 := N) (U1 := U1) hV1 (hct.h_le.trans hctV) (hmV0.trans hV_ge)
+    (U0 := load) (U1 := U1) hV1 (hct.h_le.trans hctV) (hmV0.trans hV_ge)
     ((Nat.le_succ J).trans ((hJ1.trans hX0V0).trans hV_ge))
-    hKV (hX0V0.trans hV_ge) (hct.di_le.trans hctV)
-    (hct.b_le.trans hctV) (fun d => (hct.sl_le d).trans hctV) (hNV0.trans hV_ge) hU1V
+    (hMv.trans (vp (by omega))) (hX0V0.trans hV_ge) (hct.di_le.trans hctV)
+    (hct.b_le.trans hctV) (fun d => (hct.sl_le d).trans hctV) (hloadV0.trans hV_ge) hU1V
   have n7 := card_Tg_le (T := T) (m := m) (AA := K + K) hV1 (hct.h_le.trans hctV)
     (hmV0.trans hV_ge) ((Nat.le_succ J).trans ((hJ1.trans hX0V0).trans hV_ge))
-    hKV (hX0V0.trans hV_ge) (hct.fl_le.trans hctV)
+    (hMv.trans (vp (by omega))) (hX0V0.trans hV_ge) (hct.fl_le.trans hctV)
   have pwV : ∀ a, a ≤ 9 → V ^ a ≤ V ^ 9 := fun a ha => Nat.pow_le_pow_right hV1 ha
   have hNM : Fintype.card (NM R ch FL) = Fintype.card (sys R FL Pl).N :=
     Fintype.card_congr eN.symm
   have hZM : Fintype.card (ZM R ch FL) = Fintype.card (sys R FL Pl).Z :=
     Fintype.card_congr eZ.symm
-  have hWb : Wb R ch FL N U1 = Fintype.card (Un R FL Pl N U1) := by
+  have hWb : Wb R ch FL load U1 = Fintype.card (Un R FL Pl load U1) := by
     rw [card_Un]; unfold Wb; rw [hNM]
   have hVY : V ≤ Y := hV_le9.trans (by omega)
   have hAA2 : (K + K) * (K + K) ≤ V ^ 2 := by
     rw [pow_two]
-    exact Nat.mul_le_mul hKV hKV
-  refine ⟨hdead_le, hU1V, {
+    exact Nat.mul_le_mul (hMv.trans (vp (show e + 1 ≤ bV by omega)))
+      (hMv.trans (vp (show e + 1 ≤ bV by omega)))
+  have hBd : Bnd R ch FL load U1 Y := {
     aa := hAA2.trans ((pwV 2 (by norm_num)).trans (by omega))
     w := by rw [hWb]; have := pwV 7 (by norm_num); omega
     nm := by rw [hNM]; have := pwV 6 (by norm_num); omega
@@ -789,50 +778,48 @@ theorem tower_sizes {laws : List (Law A)} {ct q v e a' : ℕ} (hct : TCst FL law
     t := by unfold tend; have := hmV0.trans hV_ge; omega
     tt := by
       rw [hWb]
-      have h1 : b * Fintype.card (Sym2 T.Fl) * Fintype.card (Un R FL Pl N U1) ≤
+      have h1 : 2 ^ ee h * Fintype.card (Sym2 T.Fl) * Fintype.card (Un R FL Pl load U1) ≤
           V * V * (18 * V ^ 7) := by
         have hbV' := hct.b_le.trans hctV
         have hflV' := hct.fl_le.trans hctV
         gcongr
       have h2 : V * V * (18 * V ^ 7) = 18 * V ^ 9 := by ring
-      omega }, {
+      omega }
+  have hB2 : Bnd2 R FL Pl load U1 Y := {
     zm := by rw [hZM]; have := pwV 5 (by norm_num); omega
-    un := by have := pwV 7 (by norm_num); omega }, ?_⟩
-  have h2 : h * kbar FL Uu (K + K) N ≤ ct * kapB ct m (Fintype.card (T.X 0)) N :=
-    Nat.mul_le_mul hct.h_le (kbar_kapB hct hm1 hUu hX1)
-  have h4 : (ct + 4) * (h * kbar FL Uu (K + K) N) ≤ 15 * V0 ^ 7 := by
+    un := by have := pwV 7 (by norm_num); omega }
+  have hYhY : (ct + 4) * (h * kbar FL Uu (K + K) load) + 1 ≤ Y := by
+    have h2 : h * kbar FL Uu (K + K) load ≤ ct * kapB ct m (Fintype.card (T.X 0)) load :=
+      Nat.mul_le_mul hct.h_le (kbar_kapB hct hm1 hUu hX1)
     have hct5 : ct + 4 ≤ 5 * V0 := by omega
-    calc (ct + 4) * (h * kbar FL Uu (K + K) N)
-        ≤ (5 * V0) * (V0 * (3 * V0 ^ 5)) :=
-          Nat.mul_le_mul hct5 (h2.trans (Nat.mul_le_mul hctV0 hkapV))
-      _ = 15 * V0 ^ 7 := by ring
-  have h5 : V0 ^ 7 ≤ V ^ 9 := (Nat.pow_le_pow_left hV_ge 7).trans (pwV 7 (by norm_num))
-  omega
-
-end Sizes
+    have h4 : (ct + 4) * (h * kbar FL Uu (K + K) load) ≤ 15 * V0 ^ 7 := by
+      calc (ct + 4) * (h * kbar FL Uu (K + K) load)
+          ≤ (5 * V0) * (V0 * (3 * V0 ^ 5)) :=
+            Nat.mul_le_mul hct5 (h2.trans (Nat.mul_le_mul hctV0 hkapV))
+        _ = 15 * V0 ^ 7 := by ring
+    have h5 : V0 ^ 7 ≤ V ^ 9 := (Nat.pow_le_pow_left hV_ge 7).trans (pwV 7 (by norm_num))
+    omega
+  exact ⟨hdep, hdead_le, hU1V, hBd, hB2, hYhY, by rw [← hNM]; exact hBd.nm⟩
 
 set_option maxHeartbeats 1600000 in
 /-- **Paper: Proposition prop:pieces.** "For every tape automaton over A there are constants a, e,
-C (a and e do not depend on the automaton) such that for all large v there is K with
-v^e ≤ K ≤ Cv^e and the following holds for all T ≥ v^a with lg T ≤ (lg v)² and all 2 ≤ k ≤ v^64.
-Cut an input word of at most KT′ symbols, T′ ≤ T, into K consecutive parts. The value of the
-automaton in KT steps is the sum, over boundary states, valid data ρ as in Lemma lem:runnet,
-numbers of units, good outcomes, and the contents of cut units, of products of the values of at
-most kΛ pieces. A piece has at most CK/k blocks and parts, at most KTΛ/v^300 bits in cut units,
-and at most KTΛ/k bits in all. The units, the pieces and what each table does are computed from
-the numbers of units and the outcomes by v^C binary operations on numbers below v^C."
-Here Λ = (lg v)^C, e ≥ 300 (as chosen in the printed proof) and the bound on lg T is not needed;
-bits in all count every copy that the nodes of the piece ever hold and the zeros in slots. What a
-table does is given by the units and the number of each move (cons and num), because the kind of
-each role is one of the fixed list of roles of the relay and the laws. A step is one binary
-operation on numbers below v^C, in a program that may depend on v, T and k.
-The code of symbols is given by the caller: any injective `cb` with `c ≥ 1` bits for a symbol.
-The constants `C` and `v₀` (how large v must be) are chosen after it and may depend on `c` and on
-the automaton; `a` and `e` depend on neither.
-The proof applies Lemma lem:runnet (Nc.G.start for the value, Nc.Dl.init_count for the units of a
-node), then the clauses of Theorem thm:tree on the tower itself: `tree_towers` gives the tower,
-`tower_sizes` its sizes in powers of v, `tree_value` the value (in `prop_pieces_identity`) and
-`tree_slp` the program (in `prop_pieces_program`); the nodes are called heavy as printed. -/
+C (a and e do not depend on the automaton) such that for all large v there is K with v^e ≤ K ≤ Cv^e
+and the following holds for all T ≥ v^a with lg T ≤ (lg v)² and all 2 ≤ k ≤ v^64. Cut an input word
+of at most KT′ symbols, T′ ≤ T, into K consecutive parts. The value of the automaton in KT steps is
+the sum, over boundary states, valid data ρ as in Lemma lem:runnet, numbers of units, good
+outcomes, and the contents of cut units, of products of the values of at most kΛ pieces. A piece
+has at most CK/k blocks and parts, at most KTΛ/v^300 bits in cut units, and at most KTΛ/k bits in
+all. The units, the pieces and what each table does are computed from the numbers of units and the
+outcomes by v^C binary operations on numbers below v^C."
+Here Λ = (lg v)^C, e ≥ 300 (as chosen in the printed proof), and the bound on lg T is not needed;
+the injective code `cb` of symbols (`c ≥ 1` bits each) is given by the caller; bits in all count
+every copy that the nodes of the piece ever hold and the zeros in slots. What a table does is given
+by the units and the number of each move (`cons` and `num`), because the kind of each role is one
+of the fixed list of roles of the relay and the laws. A step is one binary operation on numbers
+below v^C, in a program that may depend on v, T and k. The proof applies Lemma lem:runnet
+(`Nc.G.start` for the value, `Nc.Dl.init_count` for the units of a node), then `tree_towers` and
+`tree_value`, `tree_slp`, and the load and copy bounds directly on the tower, and calls the nodes
+heavy as printed. -/
 theorem prop_pieces {h : ℕ} [NeZero h]
     (VL : VLaws A (cNear (h := h)) (dNear (h := h)) (2 ^ ee h)) (h3 : 3 ≤ h)
     (hgain : 4 * (1 + 8 * VL.C₁) ≤ h) :
@@ -884,21 +871,15 @@ theorem prop_pieces {h : ℕ} [NeZero h]
   obtain ⟨ch⟩ := Function.Embedding.nonempty_of_card_le (α := Fin (K + K)) (β := Tw.X 0)
     (by rwa [Fintype.card_fin])
   obtain ⟨Pl⟩ := exists_place Tw ch
-  have hJX := two_pow_le (T := Tw) (le_trans (by norm_num) hct.three) hct.bot_pos
-  have hdep : J + 1 ≤ (2 * ct + 1) * lg (K + K) :=
-    depth_le hJX (hX2.trans (Nat.mul_le_mul_left _ (by omega)))
   obtain ⟨U1, hU1⟩ :
       ∃ U1, U1 = capB ct m (Fintype.card (Tw.X 0)) load load * (ct + ct) + 1 := ⟨_, rfl⟩
-  -- the sizes of the tower in powers of `v`
-  obtain ⟨hdead_le, hU1V, hBd, hB2, hYhY⟩ := tower_sizes (Pl := Pl) hct hX1 hX2 hm1 hm2 hUu
-    (by omega) hMv (show 7 * e + 13 ≤ a' by omega) b5 hU1
-  rw [hbV] at hU1V hBd hB2 hYhY
-  rw [hbY] at hBd hB2 hYhY
+  obtain ⟨hdep, hdead_le, hU1V, hBd, hB2, hYhY, hN_Y⟩ :=
+    pieces_tower_bounds Rt FL Pl hct (by omega) (by omega) (by omega) hbV.symm hbY.symm
+      hMv hX1 hX2 hm1 hm2 hUu b5 hU1
   have hdead_ub : v ^ (42 * e + 91) * v ^ 300 * ub ≤ T := by
     rw [← pow_add, Nat.mul_comm, hub]
     exact (Nat.mul_le_mul_left _ (vp (by omega))).trans (Nat.div_mul_le_self _ _)
   set Y := v ^ bY with hY
-  -- loads and logarithms
   set Yh := (ct + 4) * (h * kbar FL Uu (K + K) load) + 1 with hYh
   have hYh0 : 0 < Yh := Nat.succ_pos _
   have htot : ∀ (n : Dl.NN K load) (o : (sys Rt FL Pl).N → Fin U1),
@@ -922,11 +903,8 @@ theorem prop_pieces {h : ℕ} [NeZero h]
     ((Finset.single_le_sum (fun _ _ => Nat.zero_le _) (mem_univ p)).trans (htot n o)).trans hYhY
   obtain ⟨g1, g2, g3, tab, htab⟩ := prop_pieces_program Rt FL Pl ct Yh k
     (le_trans (by omega) (Nat.le_self_pow (show bY ≠ 0 by omega) v)) hBd hB2
-    (b5.trans_lt (Nat.pow_lt_pow_right (by omega) (by omega))) (hU1V.trans (vp (by omega)))
-    hBd.j hupY
-  have hNM : Fintype.card (NM Rt ch FL) = Fintype.card (sys Rt FL Pl).N :=
-    Fintype.card_congr eN.symm
-  have hN_Y : Fintype.card (sys Rt FL Pl).N ≤ Y := by rw [← hNM]; exact hBd.nm
+    (lt_of_le_of_lt b5 (Nat.pow_lt_pow_right (by omega) (by omega)))
+    (hU1V.trans (vp (by omega))) hBd.j hupY
   have hNd_Y : Fintype.card (Nd Tw) ≤ Y := hBd.nd
   have hMv_Y : Fintype.card (Mv Rt ch FL) ≤ Y := hBd.mv
   have hk64 : k ≤ v ^ 300 := hk'.trans (vp (by norm_num))
@@ -1086,7 +1064,7 @@ theorem prop_pieces {h : ℕ} [NeZero h]
       b5.trans (vp (by omega)), hU1V.trans (vp (by omega))⟩
     · rw [hY, ← pow_mul]; exact vp (by omega)
     · rw [hY, ← pow_mul]; exact vp (by omega)
-  · have hU : (T + (Fintype.card S + 1)) * c / ub + 1 ≤ load := by rwa [hσ]
+  · have hU : (T + (Fintype.card S + 1)) * c / ub + 1 ≤ load := by rw [hσ]; exact b6
     rw [Nc.G.start hcb hc0 b1 hU (sys Rt FL Pl).np i e' u hℓ hu]
     refine Finset.sum_congr rfl fun q _ => if_congr Iff.rfl ?_ rfl
     refine Finset.sum_congr rfl fun ρ _ => if_congr Iff.rfl ?_ rfl

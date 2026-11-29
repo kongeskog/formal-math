@@ -8,17 +8,13 @@ import Nc.Tow.Cst
 import Paper.Laws
 
 /-!
-# The paper, section "Networks are sums of thin trees": the parts of Theorem thm:tree
+# The paper, section "Networks are sums of thin trees"
 
-For numbers of units between pairs of nodes, the moves of the tower plan rewrite a product of
-initial tables, one for every node, as a sum, over good outcomes, of products over the pieces of
-a tree on the nodes.
-
-The theorem itself is not stated in this file. It provides its parts for one tower: the tree
-(`treePar`, `treeUp`, `cur_tree`), the value `tree_value` for any family of initial tables, the
-program `tree_slp` of the plan, the parents and the loads, the bounds (`tree_up_node`,
-`tree_up_total`, `thm_tree_copies`), and the towers of all sizes `tree_towers`. They are applied
-one by one in the proof of Proposition prop:pieces in Paper/Pieces.lean.
+Provides the tower plan consequences used directly in `Paper/Pieces.lean`: `tree_value` (the
+network value identity for any family of initial node tables depending on the given units),
+`tree_slp` and `par_computed` (the straight-line program for the plan, parents, and loads), the
+node-load and copy bounds (`tree_up_node`, `tree_up_total`, `thm_tree_copies`), and `tree_towers`
+(towers of all sizes). The clauses of Theorem thm:tree are applied directly in `Paper/Pieces.lean`.
 -/
 
 set_option linter.unusedSectionVars false
@@ -499,12 +495,9 @@ theorem thm_tree_copies {n : Fin AA → Fin AA → Fin (N + 1)}
     _ = _ := by ring
 
 open Classical in
-/-- The network is the sum of the networks on trees. Here the network is any family `init` of
-initial tables, one for every node, such that `init a` depends only on the contents of the given
-units and is zero unless every given unit at `a` has a content. The value of the starting
-position with the product of these tables is the sum, over good outcomes `o` and over the
-contents of the units that are current at the end and cut by the grouping `grp o` of the nodes,
-of the product of the values of the groups. -/
+/-- Rewrites the value of a network on the tower plan as a sum over good outcomes of products of
+grouped tree-node tables (`grp`), for any family `init` of initial tables that depends only on the
+given units and vanishes unless every given unit at its node is present. -/
 theorem tree_value (hH : THypR FL) (hℓ : 1 ≤ ℓ) {cap : ℕ} (hcap : capN FL N Uu AA N ≤ cap)
     (hlen : ∀ d, (FL.L d).Le c ∧ (FL.L d).lam ≤ c) (hc : 1 ≤ c) (hU1 : U1 = cap * (c + c) + 1)
     {n : Fin AA → Fin AA → Fin (N + 1)} {num : ℕ}
