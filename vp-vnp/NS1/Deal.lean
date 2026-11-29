@@ -8,8 +8,9 @@ import NS1.Util
 /-!
 # Steps and templates
 
-A state is a trie. Steps: choose an option (a list of assignments) from a table, look up an operation, guess a bit
-list, check. Templates: trees with holes that are filled from the state.
+A state is a trie. Steps: choose an option (a list of assignments) from the list the step carries,
+look up an operation in a table, guess a bit list if a value equals a given tree, reject unless a
+value equals a given tree. Templates: trees with holes that are filled from the state.
 -/
 
 set_option linter.unusedSectionVars false
