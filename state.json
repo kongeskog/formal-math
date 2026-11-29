@@ -46,7 +46,7 @@
       }
     ]
   },
-  "updated_at": "2026-11-29T04:51:41.377716104Z",
+  "updated_at": "2026-11-29T04:53:51.775824096Z",
   "baseline": {
     "sha": "0b4130288a66fa4c0451f239ff9f7a3c236acc97",
     "at": "2026-11-24T00:00:46.348761212Z",
@@ -1812,7 +1812,7 @@
         "decls": 4071,
         "files": 308,
         "bytes": 2805265,
-        "build_seconds": 211
+        "build_seconds": 240
       },
       "base_metrics": {
         "tokens": 738977,
@@ -1906,7 +1906,7 @@
       ],
       "idea": 248,
       "url": "https://github.com/kongeskog/formal-math/pull/249",
-      "run_url": "https://github.com/kongeskog/formal-math/actions/runs/46225719195",
+      "run_url": "https://github.com/kongeskog/formal-math/actions/runs/46225812295",
       "merge_sha": null,
       "reason": null,
       "technique": "restructure",
