@@ -1,6 +1,6 @@
 {
   "claims": {},
-  "comments_seen_until": "2026-11-29T04:33:02Z",
+  "comments_seen_until": "2026-11-29T04:54:15Z",
   "dispatched": {
     "249@f17fe7dde732032deff635d436455c0692e6c1ec": "2026-11-29T04:39:53.623963509Z"
   },
@@ -29,15 +29,8 @@
       "contains": true,
       "has_merged": null
     },
-    "249@805f81b7a4c6aed14e23323a1e1504f8075351bf": {
-      "at": "2026-11-29T02:39:23Z",
-      "names": null,
-      "on": [],
-      "contains": true,
-      "has_merged": null
-    },
-    "249@f17fe7dde732032deff635d436455c0692e6c1ec": {
-      "at": "2026-11-29T04:40:15Z",
+    "247@e1f5e370207453307b8d1309469ddb1c7f94c32c": {
+      "at": "2026-11-29T04:55:22Z",
       "names": null,
       "on": [],
       "contains": true,
