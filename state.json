@@ -46,7 +46,7 @@
       }
     ]
   },
-  "updated_at": "2026-11-29T03:40:10.243573531Z",
+  "updated_at": "2026-11-29T04:17:51.766081409Z",
   "baseline": {
     "sha": "0b4130288a66fa4c0451f239ff9f7a3c236acc97",
     "at": "2026-11-24T00:00:46.348761212Z",
@@ -1783,8 +1783,8 @@
         {
           "key": "review",
           "label": "Independent review",
-          "status": "pending",
-          "detail": "0 of 1 approvals from vetted reviewers"
+          "status": "fail",
+          "detail": "Changes requested by kongeskog"
         }
       ],
       "idea": 246,
@@ -1898,8 +1898,8 @@
         {
           "key": "review",
           "label": "Independent review",
-          "status": "pending",
-          "detail": "0 of 1 approvals from vetted reviewers"
+          "status": "fail",
+          "detail": "Changes requested by kongeskog"
         }
       ],
       "idea": 248,
@@ -1914,28 +1914,14 @@
       "pr": 251,
       "title": "restructure(alt): replace transversality and vector exchange with elementary transvections",
       "author": "kongeskog",
-      "head_sha": "4a4b1f687f1f06b88efa8620df38ce435eecdebf",
-      "base_sha": "f2199b3451556afc0d25f3422c6ea6d2088437db",
-      "status": "awaiting_review",
+      "head_sha": "122a5a940b608a7c6ba5e5917b0df992ff07a47d",
+      "base_sha": null,
+      "status": "verifying",
       "created_at": "2026-11-29T03:27:11Z",
       "decided_at": null,
-      "metrics": {
-        "tokens": 738977,
-        "loc": 48862,
-        "decls": 4077,
-        "files": 309,
-        "bytes": 2812829,
-        "build_seconds": 207
-      },
-      "base_metrics": {
-        "tokens": 742505,
-        "loc": 49100,
-        "decls": 4127,
-        "files": 311,
-        "bytes": 2833252,
-        "build_seconds": null
-      },
-      "delta": -3528,
+      "metrics": null,
+      "base_metrics": null,
+      "delta": null,
       "gates": [
         {
           "key": "format",
@@ -1943,83 +1929,75 @@
           "status": "pass"
         },
         {
-          "key": "quota",
-          "label": "Within the open-change limit",
-          "status": "pass"
-        },
-        {
           "key": "frozen",
           "label": "Frozen files untouched",
-          "status": "pass"
+          "status": "pending"
         },
         {
           "key": "scope",
           "label": "Changes stay in scope",
-          "status": "pass",
-          "detail": "4 files changed"
+          "status": "pending"
         },
         {
           "key": "deny",
           "label": "No banned constructs",
-          "status": "pass"
+          "status": "pending"
         },
         {
           "key": "no_increase",
           "label": "No more long lines or exceptions",
-          "status": "pass"
+          "status": "pending"
         },
         {
           "key": "added_lines",
           "label": "Added lines are clean",
-          "status": "pass"
+          "status": "pending"
         },
         {
           "key": "deleted_names",
           "label": "No deleted name still mentioned",
-          "status": "pass"
+          "status": "pending"
         },
         {
           "key": "conduct",
           "label": "Automation within the stated limits",
-          "status": "pass"
+          "status": "pending"
         },
         {
           "key": "comments",
           "label": "Added text within limits",
-          "status": "pass",
-          "detail": "the added lines hold 1754 characters of comments and strings"
+          "status": "pending"
         },
         {
           "key": "improves",
           "label": "Score improves",
-          "status": "pass",
-          "detail": "tokens 742505 → 738977 (-3528)"
+          "status": "pending"
         },
         {
           "key": "compiles",
           "label": "Project compiles",
-          "status": "pass"
+          "status": "pending"
         },
         {
           "key": "same_theorems",
           "label": "Same theorems proved",
-          "status": "pass"
+          "status": "pending"
         },
         {
           "key": "fresh",
           "label": "Verified on current main",
-          "status": "pass"
+          "status": "pending"
         },
         {
           "key": "review",
           "label": "Independent review",
-          "status": "pending",
-          "detail": "0 of 1 approvals from vetted reviewers"
+          "status": "fail",
+          "detail": "Changes requested by kongeskog"
         }
       ],
       "idea": 250,
       "url": "https://github.com/kongeskog/formal-math/pull/251",
-      "run_url": "https://github.com/kongeskog/formal-math/actions/runs/46220421208",
+      "run_url": null,
       "merge_sha": null,
       "reason": null,
       "technique": "restructure",
