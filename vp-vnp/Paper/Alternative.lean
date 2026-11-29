@@ -4,22 +4,20 @@ Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
 import Paper.Curvature
-import Nc.Flag.Exchange
+import Nc.Flag.Para
 import Nc.Flag.Cases
 
 /-!
 # The paper, section "Flat or contracting"
 
-The definitions, then the steps of the proof of Theorem thm:alt in the order of the paper. The
-theorem itself, "one of the two cases occurs", is the case split in `approx_rate_closed`
-(Paper/Approximate). The paper's n_a(W) = |a, a+W|² is `nn w a W`, its B_a(W, W') is
-`BB w a W W'`, D(r)² is `meanSq w r`, and u xᵀ is `vecMulVec u x`.
+The definitions, then the steps of the proof of Theorem thm:alt. The theorem itself, "one of the
+two cases occurs", is the case split in `approx_rate_closed` (Paper/Approximate). The paper's
+n_a(W) = |a, a+W|² is `nn w a W`, its B_a(W, W') is `BB w a W W'`, and D(r)² is `meanSq w r`.
 -/
 
 namespace Paper
 
 open Finset Filter Topology Nc.Price Nc.Flag
-open Matrix (vecMulVec)
 
 variable {K : Type} [Field K] {μ : ℕ} {w : Mt μ → Mt μ → ℝ}
 
@@ -44,47 +42,6 @@ prices on Mat_μ(F₂)". -/
 def Contracting (K : Type) [Field K] : Prop :=
   ∃ (μ : ℕ) (s : ℝ), 2 ≤ μ ∧ 1 ≤ s ∧ s ^ 2 < μ ∧
     ∀ w : Mt μ → Mt μ → ℝ, IsPrice K w → distAtRank w μ ≤ s * distAtRank w 1
-
-/-- Two matrices are transversal if and only if, after multiplication by invertible matrices p and q, they are diagonal
-matrices with entries 0 and 1 and with disjoint supports. -/
-theorem transversal_pair {W W' : Mt μ} : Transversal ![W, W'] ↔
-    ∃ (p q : GLM (Fin μ)) (S T : Finset (Fin μ)), Disjoint S T ∧ W = X p q S ∧ W' = X p q T := by
-  rw [transversal_iff]
-  constructor
-  · rintro ⟨p, q, S, hd, hW⟩
-    exact ⟨p, q, S 0, S 1, hd 0 1 (by decide), hW 0, hW 1⟩
-  · rintro ⟨p, q, S, T, hd, h1, h2⟩
-    refine ⟨p, q, ![S, T], fun k l hkl => ?_, fun k => ?_⟩
-    · fin_cases k <;> fin_cases l <;> first | exact absurd rfl hkl | exact hd | exact hd.symm
-    · fin_cases k
-      exacts [h1, h2]
-
-/-- The same for three matrices. -/
-theorem transversal_triple {W₁ W₂ W₃ : Mt μ} : Transversal ![W₁, W₂, W₃] ↔
-    ∃ (p q : GLM (Fin μ)) (S₁ S₂ S₃ : Finset (Fin μ)), Disjoint S₁ S₂ ∧ Disjoint S₁ S₃ ∧ Disjoint S₂ S₃ ∧
-      W₁ = X p q S₁ ∧ W₂ = X p q S₂ ∧ W₃ = X p q S₃ := by
-  rw [transversal_iff]
-  constructor
-  · rintro ⟨p, q, S, hd, hW⟩
-    exact ⟨p, q, S 0, S 1, S 2, hd 0 1 (by decide), hd 0 2 (by decide), hd 1 2 (by decide), hW 0, hW 1, hW 2⟩
-  · rintro ⟨p, q, S₁, S₂, S₃, h12, h13, h23, h1, h2, h3⟩
-    refine ⟨p, q, ![S₁, S₂, S₃], fun k l hkl => ?_, fun k => ?_⟩
-    · fin_cases k <;> fin_cases l <;>
-        first | exact absurd rfl hkl | exact h12 | exact h13 | exact h23 | exact h12.symm | exact h13.symm | exact h23.symm
-    · fin_cases k
-      exacts [h1, h2, h3]
-
-theorem transversal_symm {W W' : Mt μ} (h : Transversal ![W, W']) : Transversal ![W', W] := by
-  obtain ⟨p, q, S, T, hd, h1, h2⟩ := transversal_pair.1 h
-  exact transversal_pair.2 ⟨p, q, T, S, hd.symm, h2, h1⟩
-
-theorem transversal_X (p q : GLM (Fin μ)) {S T : Finset (Fin μ)} (h : Disjoint S T) :
-    Transversal ![X p q S, X p q T] :=
-  transversal_pair.2 ⟨p, q, S, T, h, rfl, rfl⟩
-
-theorem transversal_dg {S T : Finset (Fin μ)} (h : Disjoint S T) : Transversal ![(dg S : Mt μ), dg T] := by
-  have := transversal_X 1 1 h
-  rwa [X_one, X_one] at this
 
 /-! ## Matrices of one rank -/
 
@@ -351,21 +308,21 @@ theorem thm_alt_ranks {r : ℕ} (hr : r ≤ μ) : meanSq w r = r := by
   rw [Nat.cast_sub hr] at h2
   linarith
 
-/-- "So equality holds for all these quadrangles, that is, for every a and every transversal pair": the squared sides of
-a, a+W, a+W+W', a+W' add up to the squared diagonals. -/
-theorem thm_alt_equality {W W' : Mt μ} (h : Transversal ![W, W']) (a : Mt μ) :
-    w a (a + W) ^ 2 + w (a + W) (a + W + W') ^ 2 + w (a + W + W') (a + W') ^ 2 + w a (a + W') ^ 2 =
-      w a (a + W + W') ^ 2 + w (a + W) (a + W') ^ 2 := by
-  obtain ⟨p, q, S, T, hd, rfl, rfl⟩ := transversal_pair.1 h
+/-- Equality holds for every `a` and every pair `X p q S`, `X p q T` with disjoint `S, T`. -/
+theorem thm_alt_equality (p q : GLM (Fin μ)) {S T : Finset (Fin μ)} (hd : Disjoint S T) (a : Mt μ) :
+    w a (a + X p q S) ^ 2 + w (a + X p q S) (a + X p q S + X p q T) ^ 2 +
+      w (a + X p q S + X p q T) (a + X p q T) ^ 2 + w a (a + X p q T) ^ 2 =
+      w a (a + X p q S + X p q T) ^ 2 + w (a + X p q S) (a + X p q T) ^ 2 := by
   have hq := hx.price
   have hc : S.card + T.card ≤ μ := by
     rw [← card_union_of_disjoint hd]
     simpa using card_le_univ (S ∪ T)
   have h4 := thm_alt_mean_defect hx.price hd
-  rw [thm_alt_ranks hx hc, thm_alt_ranks hx (by omega : S.card ≤ μ), thm_alt_ranks hx (by omega : T.card ≤ μ)] at h4
+  rw [thm_alt_ranks hx hc, thm_alt_ranks hx (by omega : S.card ≤ μ),
+    thm_alt_ranks hx (by omega : T.card ≤ μ)] at h4
   push_cast at h4
-  rw [sub_self, mul_zero, sum_eq_zero_iff_of_nonneg (fun _ _ => sum_nonneg fun _ _ => sum_nonneg fun _ _ =>
-    defect_nonneg hq _ _ _)] at h4
+  rw [sub_self, mul_zero, sum_eq_zero_iff_of_nonneg (fun _ _ => sum_nonneg fun _ _ =>
+    sum_nonneg fun _ _ => defect_nonneg hq _ _ _)] at h4
   have h5 := h4 p (mem_univ p)
   rw [sum_eq_zero_iff_of_nonneg (fun _ _ => sum_nonneg fun _ _ => defect_nonneg hq _ _ _)] at h5
   have h6 := h5 q (mem_univ q)
@@ -374,19 +331,21 @@ theorem thm_alt_equality {W W' : Mt μ} (h : Transversal ![W, W']) (a : Mt μ) :
   unfold defect at h7
   linarith
 
-/-- "For transversal W, W', opposite sides are equal: n_{a+W'}(W) = n_a(W)." -/
-theorem thm_alt_opposite {W W' : Mt μ} (h : Transversal ![W, W']) (a : Mt μ) :
-    nn w (a + W') W = nn w a W := by
-  have h1 := ((thm_alt_quadrangle hx.price a (a + W + W') (a + W) (a + W')).2 (thm_alt_equality hx h a).symm).1
+/-- Opposite sides of a quadrangle in one frame are equal: `n_{a + W'}(W) = n_a(W)`. -/
+theorem thm_alt_opposite (p q : GLM (Fin μ)) {S T : Finset (Fin μ)} (hd : Disjoint S T)
+    (a : Mt μ) : nn w (a + X p q T) (X p q S) = nn w a (X p q S) := by
+  have h1 := ((thm_alt_quadrangle hx.price a (a + X p q S + X p q T) (a + X p q S)
+    (a + X p q T)).2 (thm_alt_equality hx p q hd a).symm).1
   unfold nn
   rw [add_right_comm, hx.price.symm, ← h1]
 
-/-- "Also all quadrangles have equality, so |a+W, a+W'|² = 2n_a(W) + 2n_a(W') − n_a(W+W')." -/
-theorem thm_alt_diagonal {W W' : Mt μ} (h : Transversal ![W, W']) (a : Mt μ) :
-    w (a + W) (a + W') ^ 2 = 2 * nn w a W + 2 * nn w a W' - nn w a (W + W') := by
-  have h1 := thm_alt_equality hx h a
-  have h2 := thm_alt_opposite hx (transversal_symm h) a
-  have h3 := thm_alt_opposite hx h a
+/-- Squared diagonal formula: `|a+W, a+W'|² = 2n_a(W) + 2n_a(W') − n_a(W+W')`. -/
+theorem thm_alt_diagonal (p q : GLM (Fin μ)) {S T : Finset (Fin μ)} (hd : Disjoint S T)
+    (a : Mt μ) : w (a + X p q S) (a + X p q T) ^ 2 =
+      2 * nn w a (X p q S) + 2 * nn w a (X p q T) - nn w a (X p q S + X p q T) := by
+  have h1 := thm_alt_equality hx p q hd a
+  have h2 := thm_alt_opposite hx p q hd.symm a
+  have h3 := thm_alt_opposite hx p q hd a
   unfold nn at h2 h3 ⊢
   rw [add_right_comm, hx.price.symm] at h3
   rw [← add_assoc]
@@ -394,28 +353,22 @@ theorem thm_alt_diagonal {W W' : Mt μ} (h : Transversal ![W, W']) (a : Mt μ) :
 
 /-! ## The proof of Theorem thm:alt: rank one -/
 
-/-- "Insert this into the quadrangle at a+W₂ with sides W₁, W₂+W₃, whose other vertices are a+W₁+W₂, a+W₃ and a+W₁+W₃. This
-gives, for transversal W₁, W₂, W₃, … B_a(W₁, W₂+W₃) = B_a(W₁, W₂) + B_a(W₁, W₃)." -/
-theorem thm_alt_additive {W₁ W₂ W₃ : Mt μ} (h : Transversal ![W₁, W₂, W₃]) (a : Mt μ) :
-    BB w a W₁ (W₂ + W₃) = BB w a W₁ W₂ + BB w a W₁ W₃ := by
-  obtain ⟨p, q, S₁, S₂, S₃, h12, h13, h23, rfl, rfl, rfl⟩ := transversal_triple.1 h
-  have t1 : Transversal ![X p q S₁, X p q S₂ + X p q S₃] := by
-    rw [← X_union p q h23]
-    exact transversal_X p q (disjoint_union_right.2 ⟨h12, h13⟩)
-  have t2 : Transversal ![X p q S₂, X p q S₁ + X p q S₃] := by
-    rw [← X_union p q h13]
-    exact transversal_X p q (disjoint_union_right.2 ⟨h12.symm, h23⟩)
-  have t3 : Transversal ![X p q S₁ + X p q S₂, X p q S₃] := by
-    rw [← X_union p q h12]
-    exact transversal_X p q (disjoint_union_left.2 ⟨h13, h23⟩)
+/-- Additivity of `B_a` on pairwise disjoint index sets in one frame. -/
+theorem thm_alt_additive (p q : GLM (Fin μ)) {S₁ S₂ S₃ : Finset (Fin μ)}
+    (h12 : Disjoint S₁ S₂) (h13 : Disjoint S₁ S₃) (h23 : Disjoint S₂ S₃) (a : Mt μ) :
+    BB w a (X p q S₁) (X p q S₂ + X p q S₃) =
+      BB w a (X p q S₁) (X p q S₂) + BB w a (X p q S₁) (X p q S₃) := by
   set M := X p q S₁
   set N := X p q S₂
   set P := X p q S₃
-  have e1 := thm_alt_diagonal hx t1 (a + N)
-  have e2 := thm_alt_diagonal hx t2 a
-  have e3 := thm_alt_diagonal hx t3 a
-  have e4 := thm_alt_diagonal hx (transversal_X p q h23) a
-  have e5 := thm_alt_opposite hx (transversal_X p q h12) a
+  have e1 := thm_alt_diagonal hx p q (disjoint_union_right.2 ⟨h12, h13⟩) (a + N)
+  have e2 := thm_alt_diagonal hx p q (disjoint_union_right.2 ⟨h12.symm, h23⟩) a
+  have e3 := thm_alt_diagonal hx p q (disjoint_union_left.2 ⟨h13, h23⟩) a
+  rw [X_union p q h23] at e1
+  rw [X_union p q h13] at e2
+  rw [X_union p q h12] at e3
+  have e4 := thm_alt_diagonal hx p q h23 a
+  have e5 := thm_alt_opposite hx p q h12 a
   have f1 : nn w (a + N) (N + P) = w (a + N) (a + P) ^ 2 := by
     unfold nn
     rw [add_assoc, add_cancel_left]
@@ -435,177 +388,270 @@ theorem thm_alt_additive {W₁ W₂ W₃ : Mt μ} (h : Transversal ![W₁, W₂,
   rw [← add_assoc]
   linarith
 
-end
-
-theorem exists_singleton {p q : GLM (Fin μ)} {S : Finset (Fin μ)} (h : (X p q S).rank = 1) : ∃ i, S = {i} := by
-  rw [rank_X] at h
-  exact card_eq_one.1 h
-
-/-- A matrix of rank one is u xᵀ with vectors u, x ≠ 0. -/
-theorem exists_vec {V : Mt μ} (h : V.rank = 1) : ∃ u x : Fin μ → F2, u ≠ 0 ∧ x ≠ 0 ∧ V = vecMulVec u x := by
-  obtain ⟨p, q, S, rfl⟩ := exists_X V
-  obtain ⟨i, rfl⟩ := exists_singleton h
-  exact ⟨_, _, col_ne_zero p i, row_ne_zero q i, X_singleton p q i⟩
-
-/-- "Now u₁x₁ᵀ + u₂x₂ᵀ = u₁(x₁+x₂)ᵀ + (u₁+u₂)x₂ᵀ." -/
-theorem thm_alt_identity (u₁ u₂ x₁ x₂ : Fin μ → F2) :
-    vecMulVec u₁ x₁ + vecMulVec u₂ x₂ = vecMulVec u₁ (x₁ + x₂) + vecMulVec (u₁ + u₂) x₂ := by
-  rw [Matrix.vecMulVec_add, Matrix.add_vecMulVec, add_assoc, ← add_assoc (vecMulVec u₁ x₂), madd_self, zero_add]
-
-section Exchange
-
-/-! The exchange is used twice: for Φ = B_a(W, ·), which is additive by `thm_alt_additive`, and "with W = 0 and n_a in place of
-B_a". So it is stated for a matrix W and any function Φ with Φ(V₁ + V₂) = Φ(V₁) + Φ(V₂) for transversal W, V₁, V₂; the paper's
-χ(u, x) is Φ(u xᵀ). -/
-
-variable {W : Mt μ} {Φ : Mt μ → ℝ}
-
-/-- "Let W, u₁x₁ᵀ, u₂x₂ᵀ be transversal … For χ(u,x) = B_a(W, uxᵀ) this gives
-χ(u₁,x₁) − χ(u₁,x₁+x₂) = χ(u₁+u₂,x₂) − χ(u₂,x₂). The right side does not depend on x₁, and the left side changes sign when x₁
-becomes x₁+x₂; both vanish." The matrices u₁x₁ᵀ and u₂x₂ᵀ have rank one, that is, they are not zero. -/
-theorem thm_alt_exchange (hΦ : ∀ V₁ V₂, Transversal ![W, V₁, V₂] → Φ (V₁ + V₂) = Φ V₁ + Φ V₂)
-    {u₁ u₂ x₁ x₂ : Fin μ → F2} (h : Transversal ![W, vecMulVec u₁ x₁, vecMulVec u₂ x₂])
-    (h1 : vecMulVec u₁ x₁ ≠ 0) (h2 : vecMulVec u₂ x₂ ≠ 0) :
-    Φ (vecMulVec u₁ x₁) - Φ (vecMulVec u₁ (x₁ + x₂)) = 0 ∧
-      Φ (vecMulVec (u₁ + u₂) x₂) - Φ (vecMulVec u₂ x₂) = 0 := by
-  obtain ⟨hu, hx⟩ := (transversal_vec_iff h1 h2).1 h
-  -- the displayed equation, for every x₁
-  have key : ∀ {x₁ : Fin μ → F2}, Indep2 (rowSpace W) x₁ x₂ →
-      Φ (vecMulVec u₁ x₁) - Φ (vecMulVec u₁ (x₁ + x₂)) = Φ (vecMulVec (u₁ + u₂) x₂) - Φ (vecMulVec u₂ x₂) := by
-    intro x₁ hx
-    have e1 := hΦ _ _ (transversal_of_indep2 hu hx)
-    have e2 := hΦ _ _ (transversal_of_indep2 hu.add_right hx.add_left)
-    rw [thm_alt_identity] at e1
-    linarith
-  have k1 := key hx
-  have k2 := key hx.add_left
-  rw [add_assoc, vadd_self, add_zero] at k2
-  constructor <;> linarith
-
-/-- "So x may be changed by any vector outside its span with the row space of W, and likewise u." Here u xᵀ ≠ 0 is
-transversal to W, that is, u is outside the column space and x outside the row space of W, and rk W + 2 ≤ μ. -/
-theorem thm_alt_move (hΦ : ∀ V₁ V₂, Transversal ![W, V₁, V₂] → Φ (V₁ + V₂) = Φ V₁ + Φ V₂) (hW : W.rank + 2 ≤ μ)
-    {u x : Fin μ → F2} (hu : u ∉ colSpace W) (hx : x ∉ rowSpace W) :
-    (∀ y, y ∉ rowSpace W ⊔ Submodule.span F2 {x} → Φ (vecMulVec u (x + y)) = Φ (vecMulVec u x)) ∧
-      ∀ v, v ∉ colSpace W ⊔ Submodule.span F2 {u} → Φ (vecMulVec (u + v) x) = Φ (vecMulVec u x) := by
-  constructor
-  · intro y hy
-    obtain ⟨v, hv⟩ := exists_indep2 (by rw [finrank_colSpace]; exact hW) hu
-    have hxy : Indep2 (rowSpace W) x y := indep2_iff.2 ⟨hx, hy⟩
-    have := (thm_alt_exchange hΦ (transversal_of_indep2 hv hxy) (vec_ne_zero.2 ⟨hv.ne_zero.1, hxy.ne_zero.1⟩)
-      (vec_ne_zero.2 ⟨hv.ne_zero.2, hxy.ne_zero.2⟩)).1
-    linarith
-  · intro v hv
-    obtain ⟨y, hy⟩ := exists_indep2 (by rw [finrank_rowSpace]; exact hW) hx
-    have huv : Indep2 (colSpace W) u v := indep2_iff.2 ⟨hu, hv⟩
-    have := (thm_alt_exchange hΦ (transversal_of_indep2 huv.symm hy.symm)
-      (vec_ne_zero.2 ⟨huv.ne_zero.2, hy.ne_zero.2⟩) (vec_ne_zero.2 ⟨huv.ne_zero.1, hy.ne_zero.1⟩)).2
-    rw [add_comm u v]
-    linarith
-
-/-- "As μ ≥ 3, such moves connect all vectors outside the column, respectively row space of a rank-one W": so Φ has one
-value on the matrices of rank one that are transversal to W. (What is used of μ ≥ 3 and rk W = 1 is rk W + 2 ≤ μ.) -/
-theorem thm_alt_connect (hΦ : ∀ V₁ V₂, Transversal ![W, V₁, V₂] → Φ (V₁ + V₂) = Φ V₁ + Φ V₂) (hW : W.rank + 2 ≤ μ)
-    {V V' : Mt μ} (hV : Transversal ![W, V]) (hV' : Transversal ![W, V']) (h1 : V.rank = 1) (h2 : V'.rank = 1) :
-    Φ V = Φ V' := by
-  obtain ⟨u, x, hu, hx, rfl⟩ := exists_vec h1
-  obtain ⟨u', x', hu', hx', rfl⟩ := exists_vec h2
-  obtain ⟨cu, cx⟩ := (transversal_vec hu hx).1 hV
-  obtain ⟨cu', cx'⟩ := (transversal_vec hu' hx').1 hV'
-  calc Φ (vecMulVec u x) = Φ (vecMulVec u x') :=
-        connect (by rw [finrank_rowSpace]; exact hW) (g := fun x => Φ (vecMulVec u x))
-          (fun x y h => (thm_alt_move hΦ hW cu h.1).1 y (indep2_iff.1 h).2) cx cx'
-    _ = Φ (vecMulVec u' x') :=
-        connect (by rw [finrank_colSpace]; exact hW) (g := fun u => Φ (vecMulVec u x'))
-          (fun u v h => (thm_alt_move hΦ hW h.1 cx').2 v (indep2_iff.1 h).2) cu cu'
-
-end Exchange
-
-/-- "… and any two matrices of rank one are both transversal to a third", as μ ≥ 3. -/
-theorem thm_alt_third (hμ : 3 ≤ μ) {V W : Mt μ} (hV : V.rank = 1) (hW : W.rank = 1) :
-    ∃ Z : Mt μ, Z.rank = 1 ∧ Transversal ![V, Z] ∧ Transversal ![W, Z] := by
-  have hc : Module.finrank F2 (colSpace V ⊔ colSpace W : Submodule F2 (Fin μ → F2)) < μ := by
-    have := Submodule.finrank_add_le_finrank_add_finrank (colSpace V) (colSpace W)
-    rw [finrank_colSpace, finrank_colSpace] at this
-    omega
-  have hr : Module.finrank F2 (rowSpace V ⊔ rowSpace W : Submodule F2 (Fin μ → F2)) < μ := by
-    have := Submodule.finrank_add_le_finrank_add_finrank (rowSpace V) (rowSpace W)
-    rw [finrank_rowSpace, finrank_rowSpace] at this
-    omega
-  obtain ⟨u, hu⟩ := exists_notMem hc
-  obtain ⟨x, hx⟩ := exists_notMem hr
-  have hu0 : u ≠ 0 := fun e => hu (e ▸ Submodule.zero_mem _)
-  have hx0 : x ≠ 0 := fun e => hx (e ▸ Submodule.zero_mem _)
-  exact ⟨vecMulVec u x, rank_vec hu0 hx0,
-    (transversal_vec hu0 hx0).2 ⟨fun h => hu (Submodule.mem_sup_left h), fun h => hx (Submodule.mem_sup_left h)⟩,
-    (transversal_vec hu0 hx0).2 ⟨fun h => hu (Submodule.mem_sup_right h), fun h => hx (Submodule.mem_sup_right h)⟩⟩
-
-section
-
-variable (hx : Extremal K w) (hμ : 3 ≤ μ)
-include hx hμ
-
-/-- "As B_a is symmetric, it has one value λ(a) on all transversal pairs of rank one." -/
-theorem thm_alt_lambda (a : Mt μ) {V V' W W' : Mt μ} (hV : Transversal ![V, V'])
-    (hW : Transversal ![W, W']) (h1 : V.rank = 1) (h2 : V'.rank = 1) (h3 : W.rank = 1) (h4 : W'.rank = 1) :
-    BB w a V V' = BB w a W W' := by
-  have con : ∀ {Z U U' : Mt μ}, Z.rank = 1 → U.rank = 1 → U'.rank = 1 → Transversal ![Z, U] → Transversal ![Z, U'] →
-      BB w a Z U = BB w a Z U' := fun hZ hU hU' t t' =>
-    thm_alt_connect (Φ := BB w a _) (fun _ _ h => thm_alt_additive hx h a) (by omega) t t' hU hU'
-  obtain ⟨Z, hZ, t1, t2⟩ := thm_alt_third hμ h1 h3
-  calc BB w a V V' = BB w a V Z := con h1 h2 hZ hV t1
-    _ = BB w a Z V := BB_comm _ _ _
-    _ = BB w a Z W := con hZ h1 h3 (transversal_symm t1) (transversal_symm t2)
-    _ = BB w a W Z := BB_comm _ _ _
-    _ = BB w a W W' := con h3 hZ h4 t2 hW
-
-omit hμ in
-/-- "Since n_{a+V}(V) = n_a(V), n_{a+V}(W') = n_a(W') and n_{a+V}(V+W') = |a+V, a+W'|², the display of the first step gives
-B_{a+V}(V, W') = −B_a(V, W')", for transversal V, W'. -/
-theorem thm_alt_reflect {V W' : Mt μ} (h : Transversal ![V, W']) (a : Mt μ) :
-    BB w (a + V) V W' = - BB w a V W' := by
-  have e1 := thm_alt_diagonal hx h a
-  have e2 := thm_alt_opposite hx (transversal_symm h) a
-  have f1 : nn w (a + V) (V + W') = w (a + V) (a + W') ^ 2 := by
+/-- Reflection identity: `B_{a+V}(V, W') = −B_a(V, W')` for disjoint sets in one frame. -/
+theorem thm_alt_reflect (p q : GLM (Fin μ)) {S T : Finset (Fin μ)} (hd : Disjoint S T)
+    (a : Mt μ) : BB w (a + X p q S) (X p q S) (X p q T) = - BB w a (X p q S) (X p q T) := by
+  have e1 := thm_alt_diagonal hx p q hd a
+  have e2 := thm_alt_opposite hx p q hd.symm a
+  have f1 : nn w (a + X p q S) (X p q S + X p q T) = w (a + X p q S) (a + X p q T) ^ 2 := by
     unfold nn
     rw [add_assoc, add_cancel_left]
-  have f2 : nn w (a + V) V = nn w a V := by
+  have f2 : nn w (a + X p q S) (X p q S) = nn w a (X p q S) := by
     unfold nn
     rw [add_assoc, madd_self, add_zero, hx.price.symm]
   unfold BB
   rw [f1, f2, e1, e2]
   ring
 
-/-- "So λ = 0": B_a vanishes on the transversal pairs of rank one. The proof is the printed one, "By additivity this value is
-2λ if V has rank two; so we get λ(a+V) = −λ(a) for V of rank one or two; but two steps of rank one give λ(a+V) = λ(a)", for
-the matrices V = dg{i}, dg{j} and dg{i} + dg{j}. -/
-theorem thm_alt_orthogonal (a : Mt μ) {W W' : Mt μ} (h : Transversal ![W, W'])
-    (h1 : W.rank = 1) (h2 : W'.rank = 1) : BB w a W W' = 0 := by
-  set i : Fin μ := ⟨0, by omega⟩ with hi
-  set j : Fin μ := ⟨1, by omega⟩ with hj
-  set k : Fin μ := ⟨2, by omega⟩ with hk
-  have hij : i ≠ j := by simp [hi, hj, Fin.ext_iff]
-  have hik : i ≠ k := by simp [hi, hk, Fin.ext_iff]
-  have hjk : j ≠ k := by simp [hj, hk, Fin.ext_iff]
-  have r1 : ∀ l : Fin μ, (dg {l} : Mt μ).rank = 1 := fun l => by rw [rank_dg, card_singleton]
-  have tr : ∀ {l l' : Fin μ}, l ≠ l' → Transversal ![(dg {l} : Mt μ), dg {l'}] := fun h =>
-    transversal_dg (by simpa using h)
-  -- λ(b), and all transversal pairs of rank one have this value
-  have lam : ∀ (b : Mt μ) {l l' : Fin μ}, l ≠ l' → BB w b (dg {l}) (dg {l'}) = BB w b (dg {i}) (dg {j}) :=
-    fun b l l' h => thm_alt_lambda hx hμ b (tr h) (tr hij) (r1 _) (r1 _) (r1 _) (r1 _)
-  have s1 : ∀ b, BB w (b + dg {i}) (dg {i}) (dg {j}) = - BB w b (dg {i}) (dg {j}) :=
-    fun b => thm_alt_reflect hx (tr hij) b
-  have s2 : ∀ b, BB w (b + dg {j}) (dg {i}) (dg {j}) = - BB w b (dg {i}) (dg {j}) := fun b => by
-    rw [← lam _ hij.symm, ← lam b hij.symm]
-    exact thm_alt_reflect hx (tr hij.symm) b
-  have two : ∀ b, BB w b (dg {i} + dg {j}) (dg {k}) = 2 * BB w b (dg {i}) (dg {j}) := fun b => by
-    rw [BB_comm, thm_alt_additive hx (transversal_triple.2 ⟨1, 1, {k}, {i}, {j}, by simpa using hik.symm,
-      by simpa using hjk.symm, by simpa using hij, (X_one _).symm, (X_one _).symm, (X_one _).symm⟩), lam b hik.symm, lam b hjk.symm]
+end
+
+/-! ### Elementary transvections and frame invariance -/
+
+theorem single_mul_ne {i j k l : Fin μ} (h : j ≠ k) :
+    Matrix.single i j (1 : F2) * Matrix.single k l 1 = 0 := by
+  ext a b
+  simp only [Matrix.mul_apply, Matrix.single_apply, Matrix.zero_apply]
+  refine sum_eq_zero fun x _ => ?_
+  by_cases hx : j = x
+  · subst hx
+    simp [h.symm]
+  · simp [hx]
+
+/-- Elementary transvection `1 + E_{i,j}` over `F2`, an involution in `GLM (Fin μ)`. -/
+def tv (i j : Fin μ) (hij : i ≠ j) : GLM (Fin μ) :=
+  have hsq : Matrix.transvection i j (1 : F2) * Matrix.transvection i j 1 = 1 := by
+    simp only [Matrix.transvection, Matrix.mul_add, Matrix.add_mul, Matrix.mul_one,
+      Matrix.one_mul, single_mul_ne hij.symm, add_zero]
+    rw [add_assoc, madd_self, add_zero]
+  ⟨Matrix.transvection i j 1, Matrix.transvection i j 1, hsq, hsq⟩
+
+theorem tv_inv {i j : Fin μ} (hij : i ≠ j) : (tv i j hij)⁻¹ = tv i j hij := rfl
+
+theorem tv_mul_self {i j : Fin μ} (hij : i ≠ j) : tv i j hij * tv i j hij = 1 :=
+  mul_inv_cancel (tv i j hij)
+
+theorem tv_mul_dg {i j : Fin μ} (hij : i ≠ j) {S : Finset (Fin μ)} (hj : j ∉ S) :
+    (tv i j hij : Mt μ) * dg S = dg S := by
+  rw [tv, Units.val_mk, Matrix.transvection, Matrix.add_mul, Matrix.one_mul]
+  suffices Matrix.single i j (1 : F2) * dg S = 0 by rw [this, add_zero]
+  ext a b
+  simp only [dg, Matrix.mul_diagonal, Matrix.single_apply, Matrix.zero_apply,
+    mul_ite, mul_one, mul_zero, ite_eq_right_iff]
+  rintro hb ⟨rfl, rfl⟩
+  exact absurd hb hj
+
+theorem dg_mul_tv {i j : Fin μ} (hij : i ≠ j) {S : Finset (Fin μ)} (hi : i ∉ S) :
+    dg S * (tv i j hij : Mt μ) = dg S := by
+  rw [tv, Units.val_mk, Matrix.transvection, Matrix.mul_add, Matrix.mul_one]
+  suffices dg S * Matrix.single i j (1 : F2) = 0 by rw [this, add_zero]
+  ext a b
+  simp only [dg, Matrix.diagonal_mul, Matrix.single_apply, Matrix.zero_apply,
+    ite_mul, one_mul, zero_mul, ite_eq_right_iff]
+  rintro ha ⟨rfl, rfl⟩
+  exact absurd ha hi
+
+theorem tv_mul_dg_pair {i j : Fin μ} (hij : i ≠ j) :
+    (tv i j hij : Mt μ) * dg {i, j} = dg {i, j} * (tv i j hij : Mt μ) := by
+  rw [tv, Units.val_mk, Matrix.transvection, Matrix.add_mul, Matrix.mul_add,
+    Matrix.one_mul, Matrix.mul_one]
+  congr 1
+  ext a b
+  simp only [dg, Matrix.mul_diagonal, Matrix.diagonal_mul, Matrix.single_apply,
+    mem_insert, mem_singleton]
+  by_cases h : i = a ∧ j = b <;> simp [h]
+
+theorem X_tv_right (p q : GLM (Fin μ)) {i j : Fin μ} (hij : i ≠ j) {S : Finset (Fin μ)}
+    (hj : j ∉ S) : X (p * tv i j hij) q S = X p q S := by
+  rw [X, Units.val_mul, Matrix.mul_assoc (p : Mt μ), tv_mul_dg hij hj, X]
+
+theorem X_tv_left (p q : GLM (Fin μ)) {i j : Fin μ} (hij : i ≠ j) {S : Finset (Fin μ)}
+    (hi : i ∉ S) : X p (tv i j hij * q) S = X p q S := by
+  rw [X, Units.val_mul, ← Matrix.mul_assoc, Matrix.mul_assoc (p : Mt μ), dg_mul_tv hij hi, X]
+
+theorem X_tv_pair_eq (p q : GLM (Fin μ)) {i j : Fin μ} (hij : i ≠ j) :
+    X (p * tv i j hij) q {i, j} = X p (tv i j hij * q) {i, j} := by
+  rw [X, X, Units.val_mul, Units.val_mul, Matrix.mul_assoc (p : Mt μ), tv_mul_dg_pair hij,
+    ← Matrix.mul_assoc (p : Mt μ), Matrix.mul_assoc]
+
+theorem X_tv_pair_conj (p q : GLM (Fin μ)) {i j : Fin μ} (hij : i ≠ j) :
+    X (p * tv i j hij) (tv i j hij * q) {i, j} = X p q {i, j} := by
+  rw [X_tv_pair_eq p (tv i j hij * q) hij, ← mul_assoc, tv_mul_self hij, one_mul]
+
+theorem X_tv_swap (p q : GLM (Fin μ)) {i j : Fin μ} (hij : i ≠ j) :
+    let s := tv i j hij * tv j i hij.symm * tv i j hij
+    X (p * s) (s * q) {i} = X p q {j} := by
+  intro s
+  have dgs : ∀ k : Fin μ, (dg {k} : Mt μ) = Matrix.single k k 1 := fun k => by
+    ext a b
+    simp only [dg, Matrix.diagonal_apply, mem_singleton, Matrix.single_apply]
+    rcases eq_or_ne a k with rfl | h
+    · simp
+    · simp [h, h.symm]
+  have h1 : (s : Mt μ) * Matrix.single i i 1 = Matrix.single j i 1 := by
+    simp only [s, tv, Units.val_mul, Matrix.transvection,
+      Matrix.add_mul, Matrix.one_mul, Matrix.mul_add, Matrix.single_mul_single_same,
+      single_mul_ne hij.symm, mul_one, add_zero]
+    rw [add_comm (Matrix.single j i 1), add_cancel_left]
+  have h2 : Matrix.single j i 1 * (s : Mt μ) = Matrix.single j j 1 := by
+    have h2a : Matrix.single j i 1 * ((tv i j hij : Mt μ) * (tv j i hij.symm : Mt μ)) =
+        Matrix.single j j 1 := by
+      simp only [tv, Matrix.transvection, ← Matrix.mul_assoc, Matrix.mul_add,
+        Matrix.add_mul, Matrix.single_mul_single_same,
+        single_mul_ne hij, mul_one, zero_add]
+      rw [add_right_comm, madd_self, zero_add]
+    calc Matrix.single j i 1 * (s : Mt μ)
+        = (Matrix.single j i 1 * ((tv i j hij : Mt μ) * (tv j i hij.symm : Mt μ))) *
+            (tv i j hij : Mt μ) := by simp only [s, Units.val_mul, Matrix.mul_assoc]
+      _ = dg {j} * (tv i j hij : Mt μ) := by rw [h2a, dgs]
+      _ = Matrix.single j j 1 := by rw [dg_mul_tv hij (by simpa using hij), dgs]
+  rw [X, X, Units.val_mul, Units.val_mul]
+  calc (p : Mt μ) * (s : Mt μ) * dg {i} * ((s : Mt μ) * (q : Mt μ))
+      = (p : Mt μ) * (((s : Mt μ) * Matrix.single i i 1) * (s : Mt μ)) * (q : Mt μ) := by
+          rw [dgs]; simp only [Matrix.mul_assoc]
+    _ = (p : Mt μ) * dg {j} * (q : Mt μ) := by rw [h1, h2, dgs]
+
+/-- Every invertible matrix over `F2` is a product of elementary transvections `tv`. -/
+theorem GLM_tv_ind {P : GLM (Fin μ) → Prop} (h1 : P 1)
+    (hstep : ∀ p i j (hij : i ≠ j), P p → P (p * tv i j hij)) (p : GLM (Fin μ)) : P p := by
+  obtain ⟨L, L', D, hM⟩ :=
+    Matrix.Pivot.exists_list_transvec_mul_diagonal_mul_list_transvec (p : Mt μ)
+  have hL : ∀ L : List (Matrix.TransvectionStruct (Fin μ) F2),
+      ∃ u : GLM (Fin μ), (u : Mt μ) = (L.map Matrix.TransvectionStruct.toMatrix).prod ∧
+        ∀ g, P g → P (g * u) := by
+    intro L
+    induction L with
+    | nil => exact ⟨1, by simp, fun g hg => by simpa using hg⟩
+    | cons t L ih =>
+      obtain ⟨u, hu, hPu⟩ := ih
+      have hc : ∀ a : F2, a = 0 ∨ a = 1 := by decide
+      rcases hc t.c with h0 | h1c
+      · refine ⟨u, ?_, hPu⟩
+        rw [List.map_cons, List.prod_cons, Matrix.TransvectionStruct.toMatrix, h0,
+          Matrix.transvection_zero, one_mul, hu]
+      · refine ⟨tv t.i t.j t.hij * u, ?_, fun g hg => ?_⟩
+        · rw [Units.val_mul, List.map_cons, List.prod_cons, hu,
+            Matrix.TransvectionStruct.toMatrix, h1c]
+          rfl
+        · rw [← mul_assoc]
+          exact hPu _ (hstep g t.i t.j t.hij hg)
+  obtain ⟨u, hu, hPu⟩ := hL L
+  obtain ⟨v, hv, hPv⟩ := hL L'
+  rw [← hu, ← hv] at hM
+  have hD : Matrix.diagonal D = 1 := by
+    have hEq : ((u⁻¹ * p * v⁻¹ : GLM (Fin μ)) : Mt μ) = Matrix.diagonal D := by
+      simp only [Units.val_mul, hM]
+      rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, Units.inv_mul, Matrix.one_mul,
+        Matrix.mul_assoc, Units.mul_inv, Matrix.mul_one]
+    have hd : IsUnit (∏ i, D i) := by
+      rw [← Matrix.det_diagonal, ← hEq]
+      exact (Matrix.isUnit_iff_isUnit_det _).1 (Units.isUnit _)
+    ext i j
+    by_cases hij : i = j
+    · subst hij
+      have hne : D i ≠ 0 := fun h0 => not_isUnit_zero (prod_eq_zero (mem_univ i) h0 ▸ hd)
+      have h2 : ∀ a : F2, a ≠ 0 → a = 1 := by decide
+      simp [h2 (D i) hne]
+    · simp [Matrix.one_apply_ne hij, Matrix.diagonal_apply_ne _ hij]
+  rw [hD, mul_one] at hM
+  have hp : p = u * v := Units.ext hM
+  rw [hp]
+  exact hPv u (by simpa using hPu 1 h1)
+
+/-- Elementary 2×2 transvection invariance: if `Φ` is additive on `{i}, {j}` in all frames sharing
+`X p q S₀`, then `Φ` is unchanged by an elementary transvection `tv i j` on `q` or `p`. -/
+theorem thm_alt_tv_inv {Φ : Mt μ → ℝ} {S₀ : Finset (Fin μ)} {p q : GLM (Fin μ)}
+    {i j : Fin μ} (hij : i ≠ j) (hi : i ∉ S₀) (hj : j ∉ S₀)
+    (hΦ : ∀ p' q' : GLM (Fin μ), X p' q' S₀ = X p q S₀ →
+      Φ (X p' q' {i, j}) = Φ (X p' q' {i}) + Φ (X p' q' {j})) :
+    Φ (X p (tv i j hij * q) {i}) = Φ (X p q {i}) ∧
+      Φ (X (p * tv i j hij) q {j}) = Φ (X p q {j}) := by
+  set T := tv i j hij
+  have e1 := hΦ p q rfl
+  have e2 := hΦ (p * T) (T * q) (by rw [X_tv_left _ _ hij hi, X_tv_right _ _ hij hj])
+  have e3 := hΦ (p * T) q (X_tv_right p q hij hj)
+  have e4 := hΦ p (T * q) (X_tv_left p q hij hi)
+  have hji : j ∉ ({i} : Finset (Fin μ)) := by simpa using hij.symm
+  have hij' : i ∉ ({j} : Finset (Fin μ)) := by simpa using hij
+  rw [X_tv_pair_conj p q hij, X_tv_right p (T * q) hij hji, X_tv_left (p * T) q hij hij'] at e2
+  rw [X_tv_right p q hij (S := {i}) hji] at e3
+  rw [← X_tv_pair_eq p q hij, X_tv_left p q hij (S := {j}) hij'] at e4
+  constructor <;> linarith
+
+/-- Swapping `i` and `j` via three transvections preserves `Φ (X p q {i})`. -/
+theorem thm_alt_swap {Φ : Mt μ → ℝ} {S₀ : Finset (Fin μ)} {p q : GLM (Fin μ)}
+    {i j : Fin μ} (hij : i ≠ j) (hi : i ∉ S₀) (hj : j ∉ S₀)
+    (hΦ : ∀ p' q' : GLM (Fin μ), X p' q' S₀ = X p q S₀ →
+      Φ (X p' q' {i, j}) = Φ (X p' q' {i}) + Φ (X p' q' {j})) :
+    Φ (X p q {i}) = Φ (X p q {j}) := by
+  set T₁ := tv i j hij
+  set T₂ := tv j i hij.symm
+  set s := T₁ * T₂ * T₁
+  have hL : ∀ p' q', X p' q' S₀ = X p q S₀ → Φ (X p' (T₁ * q') {i}) = Φ (X p' q' {i}) :=
+    fun p' q' hs => (thm_alt_tv_inv hij hi hj fun a b hab => hΦ a b (hab.trans hs)).1
+  have hR : ∀ p' q', X p' q' S₀ = X p q S₀ → Φ (X (p' * T₂) q' {i}) = Φ (X p' q' {i}) := by
+    intro p' q' hs
+    refine (thm_alt_tv_inv hij.symm hj hi fun a b hab => ?_).2
+    rw [pair_comm, hΦ a b (hab.trans hs), add_comm]
+  have hs1 : X p (T₂ * (T₁ * q)) S₀ = X p q S₀ := by
+    rw [X_tv_left _ _ hij.symm hj, X_tv_left _ _ hij hi]
+  have hs2 : X (p * T₁) (s * q) S₀ = X p q S₀ := by
+    rw [X_tv_right _ _ hij hj]
+    simp only [s, mul_assoc]
+    rw [X_tv_left _ _ hij hi, hs1]
+  have hji : j ∉ ({i} : Finset (Fin μ)) := by simpa using hij.symm
+  calc Φ (X p q {i})
+      = Φ (X p (T₁ * q) {i}) := (hL p q rfl).symm
+    _ = Φ (X p (T₂ * (T₁ * q)) {i}) := by rw [X_tv_left p (T₁ * q) hij.symm hji]
+    _ = Φ (X p (s * q) {i}) := by
+        simpa [s, mul_assoc] using (hL p (T₂ * (T₁ * q)) hs1).symm
+    _ = Φ (X (p * T₁) (s * q) {i}) := by rw [X_tv_right p (s * q) hij hji]
+    _ = Φ (X (p * T₁ * T₂) (s * q) {i}) := (hR (p * T₁) (s * q) hs2).symm
+    _ = Φ (X (p * s) (s * q) {i}) := by
+        rw [show p * s = p * T₁ * T₂ * T₁ from by simp [s, mul_assoc],
+          X_tv_right (p * T₁ * T₂) (s * q) hij hji]
+    _ = Φ (X p q {j}) := by rw [X_tv_swap p q hij]
+
+section
+
+variable (hx : Extremal K w) (hμ : 3 ≤ μ)
+include hx hμ
+
+/-- `B_a` vanishes on distinct rank-one matrices in any frame `(p, q)`. -/
+theorem thm_alt_orthogonal (a : Mt μ) (p q : GLM (Fin μ)) {i j : Fin μ} (hij : i ≠ j) :
+    BB w a (X p q {i}) (X p q {j}) = 0 := by
+  have hcard : ({i, j} : Finset (Fin μ)).card < (univ : Finset (Fin μ)).card := by
+    rw [card_univ, Fintype.card_fin]
+    have := card_le_two (a := i) (b := j)
+    omega
+  obtain ⟨k, -, hk⟩ := exists_mem_notMem_of_card_lt_card hcard
+  rw [mem_insert, mem_singleton, not_or] at hk
+  have hki : k ≠ i := hk.1
+  have hkj : k ≠ j := hk.2
+  have eq_pair : ∀ (b : Mt μ) {r s t : Fin μ}, r ≠ s → r ≠ t → s ≠ t →
+      BB w b (X p q {r}) (X p q {s}) = BB w b (X p q {r}) (X p q {t}) := by
+    intro b r s t hrs hrt hst
+    refine thm_alt_swap (Φ := BB w b (X p q {r})) (S₀ := {r}) hst (by simpa using hrs.symm)
+      (by simpa using hrt.symm) fun p' q' hEq => ?_
+    rw [← hEq, show ({s, t} : Finset (Fin μ)) = {s} ∪ {t} from rfl,
+      X_union p' q' (by simpa using hst)]
+    exact thm_alt_additive hx p' q' (by simpa using hrs) (by simpa using hrt)
+      (by simpa using hst) b
+  have h1 : ∀ b, BB w b (X p q {k}) (X p q {i}) = BB w b (X p q {i}) (X p q {j}) := fun b => by
+    rw [BB_comm, eq_pair b hki.symm hij hkj]
+  have h2 : ∀ b, BB w b (X p q {k}) (X p q {j}) = BB w b (X p q {i}) (X p q {j}) := fun b => by
+    rw [BB_comm, eq_pair b hkj.symm hij.symm hki, BB_comm]
+  have s1 := thm_alt_reflect hx p q (by simpa using hij : Disjoint ({i} : Finset (Fin μ)) {j}) a
+  have s2 := thm_alt_reflect hx p q
+    (by simpa using hij.symm : Disjoint ({j} : Finset (Fin μ)) {i}) (a + X p q {i})
+  rw [BB_comm, BB_comm _ (X p q {j})] at s2
+  have two : ∀ b, BB w b (X p q {i} + X p q {j}) (X p q {k}) =
+      2 * BB w b (X p q {i}) (X p q {j}) := fun b => by
+    rw [BB_comm, thm_alt_additive hx p q (by simpa using hki) (by simpa using hkj)
+      (by simpa using hij), h1 b, h2 b]
     ring
-  have s3 := thm_alt_reflect hx (V := dg {i} + dg {j}) (W' := dg {k})
-    (by rw [← dg_union (by simpa using hij)]; exact transversal_dg (by simp [hik.symm, hjk.symm])) a
-  rw [two, two, ← add_assoc, s2, s1] at s3
-  rw [thm_alt_lambda hx hμ a h (tr hij) h1 h2 (r1 _) (r1 _)]
+  have s3 := thm_alt_reflect hx p q (S := {i, j}) (T := {k}) (by simp [hki, hkj]) a
+  rw [show ({i, j} : Finset (Fin μ)) = {i} ∪ {j} from rfl,
+    X_union p q (by simpa using hij), two, two, ← add_assoc, s2, s1] at s3
   linarith
 
 /-- So n_a(p·dg(S)·q) is the sum of the n_a(p·dg{i}·q) over i in S. -/
@@ -614,68 +660,104 @@ theorem nn_X (a : Mt μ) (p q : GLM (Fin μ)) (S : Finset (Fin μ)) :
   induction S using Finset.induction_on with
   | empty => simp [nn, X_empty, hx.price.self]
   | insert i S hi ih =>
-    -- by additivity, B_a vanishes on p·dg{i}·q and p·dg(S)·q, as i is not in S
     have h1 : BB w a (X p q {i}) (X p q S) = 0 := by
+      -- Drop the outer induction hypothesis before inducting on `S` again.
       clear ih
       induction S using Finset.induction_on with
       | empty => simp [BB, nn, X_empty, hx.price.self]
       | insert j S hj ih =>
         rw [mem_insert, not_or] at hi
         have hd : Disjoint {j} S := by simpa using hj
-        have hij : Disjoint ({i} : Finset (Fin μ)) {j} := by simpa using hi.1
-        rw [insert_eq, X_union p q hd, thm_alt_additive hx (transversal_triple.2
-            ⟨p, q, {i}, {j}, S, hij, by simpa using hi.2, hd, rfl, rfl, rfl⟩), ih hi.2,
-          thm_alt_orthogonal hx hμ a (transversal_X p q hij) (by simp [rank_X]) (by simp [rank_X]),
-          add_zero]
+        rw [insert_eq, X_union p q hd, thm_alt_additive hx p q (by simpa using hi.1)
+          (by simpa using hi.2) hd, ih hi.2, thm_alt_orthogonal hx hμ a p q hi.1, add_zero]
     unfold BB at h1
     rw [sum_insert hi, insert_eq, X_union p q (by simpa using hi), ← ih]
     linarith
 
-/-- "By additivity n_a is additive on transversal sums." -/
-theorem thm_alt_sum (a : Mt μ) {W W' : Mt μ} (h : Transversal ![W, W']) :
-    nn w a (W + W') = nn w a W + nn w a W' := by
-  obtain ⟨p, q, S, T, hd, rfl, rfl⟩ := transversal_pair.1 h
-  rw [← X_union p q hd, nn_X hx hμ, nn_X hx hμ, nn_X hx hμ, sum_union hd]
+/-- `n_a` takes a single value on all rank-one matrices `X p q {i}`. -/
+theorem thm_alt_one_value (a : Mt μ) (p q : GLM (Fin μ)) (i : Fin μ) :
+    nn w a (X p q {i}) = nn w a (dg {⟨0, by omega⟩}) := by
+  have hpair : ∀ (p' q' : GLM (Fin μ)) {r s : Fin μ} (hrs : r ≠ s),
+      nn w a (X p' q' {r, s}) = nn w a (X p' q' {r}) + nn w a (X p' q' {s}) := by
+    intro p' q' r s hrs
+    rw [nn_X hx hμ, sum_pair hrs]
+  have hR : ∀ (p' q' : GLM (Fin μ)) (r s : Fin μ) (hrs : r ≠ s) (k : Fin μ),
+      nn w a (X (p' * tv r s hrs) q' {k}) = nn w a (X p' q' {k}) := by
+    intro p' q' r s hrs k
+    by_cases hks : k = s
+    · subst hks
+      exact (thm_alt_tv_inv (Φ := nn w a) (S₀ := ∅) hrs (notMem_empty _) (notMem_empty _)
+        fun a' b' _ => hpair a' b' hrs).2
+    · rw [X_tv_right p' q' hrs (by simpa using Ne.symm hks)]
+  have hL : ∀ (p' q' : GLM (Fin μ)) (r s : Fin μ) (hrs : r ≠ s) (k : Fin μ),
+      nn w a (X p' (tv r s hrs * q') {k}) = nn w a (X p' q' {k}) := by
+    intro p' q' r s hrs k
+    by_cases hkr : k = r
+    · subst hkr
+      exact (thm_alt_tv_inv (Φ := nn w a) (S₀ := ∅) hrs (notMem_empty _) (notMem_empty _)
+        fun a' b' _ => hpair a' b' hrs).1
+    · rw [X_tv_left p' q' hrs (by simpa using Ne.symm hkr)]
+  have hp : nn w a (X p q {i}) = nn w a (X 1 q {i}) :=
+    GLM_tv_ind (P := fun g => nn w a (X g q {i}) = nn w a (X 1 q {i}))
+      rfl (fun p' r s hrs ih => by rw [hR p' q r s hrs i, ih]) p
+  have hq : nn w a (X 1 q {i}) = nn w a (X 1 1 {i}) := by
+    have hinv : ∀ g : GLM (Fin μ), nn w a (X 1 g⁻¹ {i}) = nn w a (X 1 1 {i}) :=
+      GLM_tv_ind (P := fun g => nn w a (X 1 g⁻¹ {i}) = nn w a (X 1 1 {i}))
+        (by simp) fun g r s hrs ih => by
+          rw [mul_inv_rev, tv_inv, hL 1 g⁻¹ r s hrs i, ih]
+    simpa using hinv q⁻¹
+  rw [hp, hq]
+  by_cases hi0 : i = ⟨0, by omega⟩
+  · subst hi0
+    rw [X_one]
+  · rw [thm_alt_swap (Φ := nn w a) (S₀ := ∅) hi0 (notMem_empty _) (notMem_empty _)
+      fun a' b' _ => hpair a' b' hi0, X_one]
 
-/-- "The same exchange, with W = 0 and n_a in place of B_a, shows that n_a has one value on rank one". -/
-theorem thm_alt_one_value (a : Mt μ) {V V' : Mt μ} (h1 : V.rank = 1)
-    (h2 : V'.rank = 1) : nn w a V = nn w a V' :=
-  thm_alt_connect (W := 0) (fun _ _ h => thm_alt_sum hx hμ a h.tail) (by rw [Matrix.rank_zero]; omega)
-    (transversal_zero V) (transversal_zero V') h1 h2
-
-/-- "… as n_{a+W'}(W) = n_a(W), it does not depend on a". -/
-theorem thm_alt_base_point (a b : Mt μ) {V : Mt μ} (hV : V.rank = 1) :
-    nn w a V = nn w b V := by
-  -- a step of rank one
-  have shift : ∀ (a : Mt μ) {Z : Mt μ}, Z.rank = 1 → nn w (a + Z) V = nn w a V := by
-    intro a Z hZ
-    obtain ⟨Z', hZ', t, -⟩ := thm_alt_third hμ hZ hZ
-    rw [thm_alt_one_value hx hμ (a + Z) hV hZ', thm_alt_one_value hx hμ a hV hZ']
-    exact thm_alt_opposite hx (transversal_symm t) a
-  -- every matrix is a sum of matrices of rank one
+/-- `n_a` on rank-one matrices does not depend on the base point `a`. -/
+theorem thm_alt_base_point (a b : Mt μ) :
+    nn w a (dg {⟨0, by omega⟩}) = nn w b (dg {⟨0, by omega⟩}) := by
+  have shift : ∀ (c : Mt μ) (p q : GLM (Fin μ)) (i : Fin μ),
+      nn w (c + X p q {i}) (dg {⟨0, by omega⟩}) = nn w c (dg {⟨0, by omega⟩}) := by
+    intro c p q i
+    set j : Fin μ := if i = ⟨0, by omega⟩ then ⟨1, by omega⟩ else ⟨0, by omega⟩
+    have hji : j ≠ i := by
+      simp only [j]
+      split_ifs with h
+      · rw [h]
+        simp [Fin.ext_iff]
+      · exact Ne.symm h
+    rw [← thm_alt_one_value hx hμ (c + X p q {i}) p q j, ← thm_alt_one_value hx hμ c p q j]
+    exact thm_alt_opposite hx p q (by simpa using hji) c
   obtain ⟨p, q, S, hS⟩ := exists_X (b + a)
-  have h1 : ∀ S : Finset (Fin μ), nn w (b + X p q S) V = nn w b V := by
+  have h1 : ∀ S : Finset (Fin μ),
+      nn w (b + X p q S) (dg {⟨0, by omega⟩}) = nn w b (dg {⟨0, by omega⟩}) := by
     intro S
     induction S using Finset.induction_on with
     | empty => rw [X_empty, add_zero]
     | insert j S hj ih =>
-      rw [insert_eq, union_comm, X_union p q (by simpa using hj), ← add_assoc, shift _ (by simp [rank_X]), ih]
+      rw [insert_eq, union_comm, X_union p q (by simpa using hj), ← add_assoc, shift, ih]
   rw [← h1 S, ← hS, add_cancel_left]
 
-/-- "… so it is 1": the mean of n_a(W) over all a and all W of rank one is D(1)² = 1. -/
-theorem thm_alt_rank_one (a : Mt μ) {W : Mt μ} (hW : W.rank = 1) : nn w a W = 1 := by
-  have all : ∀ (b V : Mt μ), V.rank = 1 → nn w b V = nn w a W := fun b V hV => by
-    rw [thm_alt_one_value hx hμ b hV hW, thm_alt_base_point hx hμ b a hW]
+/-- Every rank-one step has squared length `1`, since `D(1)² = 1`. -/
+theorem thm_alt_rank_one (a : Mt μ) (p q : GLM (Fin μ)) (i : Fin μ) :
+    nn w a (X p q {i}) = 1 := by
+  set z : Mt μ := dg {⟨0, by omega⟩}
+  have all : ∀ (b V : Mt μ), V.rank = 1 → nn w b V = nn w 0 z := by
+    intro b V hV
+    obtain ⟨p', q', S, rfl⟩ := exists_X V
+    obtain ⟨j, rfl⟩ := card_eq_one.1 (rank_X p' q' S ▸ hV)
+    rw [thm_alt_one_value hx hμ b p' q' j, thm_alt_base_point hx hμ b 0]
   have hn : (0 : ℝ) < ((univ : Finset (Mt μ)).filter fun W => W.rank = 1).card := by
-    exact_mod_cast card_pos.2 ⟨W, mem_filter.2 ⟨mem_univ _, hW⟩⟩
+    exact_mod_cast card_pos.2 ⟨z, mem_filter.2 ⟨mem_univ _, by simp [z, rank_dg]⟩⟩
   have h1 := hx.one
-  have h5 : ∑ b : Mt μ, ∑ V ∈ (univ : Finset (Mt μ)).filter (fun V => V.rank = 1), w b (b + V) ^ 2 =
-      ∑ _b : Mt μ, ∑ _V ∈ (univ : Finset (Mt μ)).filter (fun V => V.rank = 1), nn w a W :=
+  have h5 : ∑ b : Mt μ, ∑ V ∈ (univ : Finset (Mt μ)).filter (fun V => V.rank = 1),
+      w b (b + V) ^ 2 =
+      ∑ _b : Mt μ, ∑ _V ∈ (univ : Finset (Mt μ)).filter (fun V => V.rank = 1), nn w 0 z :=
     sum_congr rfl fun b _ => sum_congr rfl fun V hV => all b V (mem_filter.1 hV).2
   rw [meanSq, h5] at h1
   simp only [sum_const, card_univ, nsmul_eq_mul] at h1
   rw [← mul_assoc, mul_div_cancel_left₀ _ (by positivity)] at h1
-  exact h1
+  rw [thm_alt_one_value hx hμ a p q i, thm_alt_base_point hx hμ a 0, h1]
 
 /-- "Hence |a, a'|² = rk(a − a')." -/
 theorem thm_alt_rank (a a' : Mt μ) : w a a' ^ 2 = (a - a').rank := by
@@ -684,7 +766,7 @@ theorem thm_alt_rank (a a' : Mt μ) : w a a' ^ 2 = (a - a').rank := by
     exact CharTwo.sub_eq_add _ _
   obtain ⟨p, q, S, hS⟩ := exists_X (a + a')
   have h1 : w a a' ^ 2 = nn w a (a + a') := by rw [nn, add_cancel_left]
-  rw [h1, e, hS, rank_X, nn_X hx hμ, sum_congr rfl fun i _ => thm_alt_rank_one hx hμ a (by simp [rank_X])]
+  rw [h1, e, hS, rank_X, nn_X hx hμ, sum_congr rfl fun i _ => thm_alt_rank_one hx hμ a p q i]
   simp
 
 end

@@ -8,9 +8,8 @@ import Nc.Flag.Len
 /-!
 # Section "Flat or contracting": quadrangles in a metric on the matrices over F₂
 
-Definitions and lemmas for the proof of Theorem thm:alt (Paper/Alternative.lean). `nn w a W` is the paper's
-n_a(W) = |a, a+W|², `BB w a W W'` is its B_a(W, W'), and `X p q S` is the matrix p·dg(S)·q: the matrices `X p q S` for
-disjoint sets S, in one frame (p, q), are the transversal families (Nc/Flag/Transversal.lean).
+Definitions and lemmas for the proof of Theorem thm:alt (Paper/Alternative.lean). `nn w a W` is the
+paper's n_a(W) = |a, a+W|², `BB w a W W'` is its B_a(W, W'), and `X p q S` is the matrix p·dg(S)·q.
 -/
 
 open Finset Matrix
