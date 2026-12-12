@@ -46,7 +46,7 @@
       }
     ]
   },
-  "updated_at": "2026-12-12T08:41:19.538564800Z",
+  "updated_at": "2026-12-12T09:21:08.096667526Z",
   "baseline": {
     "sha": "0b4130288a66fa4c0451f239ff9f7a3c236acc97",
     "at": "2026-11-24T00:00:46.348761212Z",
@@ -76,7 +76,7 @@
     "rejected": 4,
     "open": 0,
     "contributors": 2,
-    "ideas_open": 1
+    "ideas_open": 0
   },
   "leaderboard": [
     {
@@ -152,7 +152,7 @@
     {
       "number": 243,
       "title": "Idea: restructure(*): the pieces and the one cut pass on three statements as they are produced and read",
-      "status": "open",
+      "status": "closed",
       "author": "kongeskog",
       "claimed_by": null,
       "lease_expires": null,
